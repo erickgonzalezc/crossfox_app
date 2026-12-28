@@ -173,5 +173,24 @@
     "revocarSi": "Sí, retirar y borrar mi ficha",
     "error": "No se pudo completar. Revisa tu conexión y vuelve a probar.",
     "errorCargar": "No pudimos cargar tus consentimientos. Recarga la página."
+  },
+  "contactos": {
+    "titulo": "Contactos de emergencia",
+    "resumen": "A quién llamar si te pasa algo en el gym",
+    "detalle": "{{gym}} llamará a estas personas si tienes una emergencia mientras entrenas. Necesitas al menos uno para completar tu perfil.",
+    "ninguno": "Todavía no tienes contactos de emergencia. Agrega al menos uno.",
+    "agregar": "Agregar contacto",
+    "maximo": "Puedes tener hasta {{maximo}} contactos. Solo los ven tú, el admin y los coaches de tus clases.",
+    "nombre": "Nombre completo",
+    "parentesco": "Parentesco",
+    "parentescoEjemplo": "Ej.: madre, pareja, amigo",
+    "telefono": "Teléfono",
+    "telefonoAyuda": "Solo números, espacios, guiones, paréntesis y un + al inicio",
+    "guardar": "Guardar contacto",
+    "editar": "Editar a {{nombre}}",
+    "borrar": "Borrar a {{nombre}}",
+    "borrarSi": "Sí, borrar",
+    "error": "No se pudo guardar. Revisa el teléfono y tu conexión.",
+    "errorCargar": "No pudimos cargar tus contactos. Recarga la página."
   }
 }

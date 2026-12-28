@@ -173,5 +173,24 @@
     "revocarSi": "Yes, withdraw and delete my form",
     "error": "Could not complete. Check your connection and try again.",
     "errorCargar": "We could not load your consents. Reload the page."
+  },
+  "contactos": {
+    "titulo": "Emergency contacts",
+    "resumen": "Who to call if something happens at the gym",
+    "detalle": "{{gym}} will call these people if you have an emergency while training. You need at least one to complete your profile.",
+    "ninguno": "You have no emergency contacts yet. Add at least one.",
+    "agregar": "Add contact",
+    "maximo": "You can have up to {{maximo}} contacts. Only you, the admin and the coaches of your classes can see them.",
+    "nombre": "Full name",
+    "parentesco": "Relationship",
+    "parentescoEjemplo": "E.g. mother, partner, friend",
+    "telefono": "Phone",
+    "telefonoAyuda": "Only digits, spaces, dashes, parentheses and a leading +",
+    "guardar": "Save contact",
+    "editar": "Edit {{nombre}}",
+    "borrar": "Delete {{nombre}}",
+    "borrarSi": "Yes, delete",
+    "error": "Could not save. Check the phone number and your connection.",
+    "errorCargar": "We could not load your contacts. Reload the page."
   }
 }

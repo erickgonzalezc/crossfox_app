@@ -76,6 +76,7 @@ export type Database = {
           tipo: string
           version_documento: string
         }
+        ComputedFields: never
         Insert: {
           aceptado_en?: string
           gym_id: string
@@ -93,6 +94,47 @@ export type Database = {
           revocado_en?: string | null
           tipo?: string
           version_documento?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consentimientos_gym_id_miembro_id_fkey"
+            columns: ["gym_id", "miembro_id"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
+          },
+        ]
+      }
+      contactos_emergencia: {
+        Row: {
+          actualizado_en: string
+          creado_en: string
+          gym_id: string
+          id: string
+          miembro_id: string
+          nombre: string
+          parentesco: string
+          telefono: string
+        }
+        Insert: {
+          actualizado_en?: string
+          creado_en?: string
+          gym_id: string
+          id?: string
+          miembro_id: string
+          nombre: string
+          parentesco?: string
+          telefono: string
+        }
+        Update: {
+          actualizado_en?: string
+          creado_en?: string
+          gym_id?: string
+          id?: string
+          miembro_id?: string
+          nombre?: string
+          parentesco?: string
+          telefono?: string
         }
         Relationships: []
       }
@@ -257,6 +299,7 @@ export type Database = {
         Args: { p_codigo: string; p_slug: string }
         Returns: boolean
       }
+      completar_perfil: { Args: { p_gym_id: string }; Returns: string[] }
       gym_publico: {
         Args: { p_slug: string }
         Returns: {

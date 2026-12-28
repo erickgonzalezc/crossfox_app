@@ -1,4 +1,4 @@
-import { Camera, ChevronRight, FileCheck, HeartPulse, type LucideIcon } from 'lucide-react'
+import { Camera, ChevronRight, FileCheck, HeartPulse, Phone, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -68,6 +68,12 @@ export function Perfil() {
             icono={HeartPulse}
             titulo={t('salud.titulo')}
             resumen={t('salud.resumen')}
+          />
+          <EnlaceSeccion
+            a={rutasAtleta.contactos(gym.slug)}
+            icono={Phone}
+            titulo={t('contactos.titulo')}
+            resumen={t('contactos.resumen')}
           />
           <EnlaceSeccion
             a={rutasAtleta.consentimientos(gym.slug)}
