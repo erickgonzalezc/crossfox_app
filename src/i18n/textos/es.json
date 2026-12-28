@@ -1,0 +1,49 @@
+{
+  "app": {
+    "nombre": "CrossFit App",
+    "entraConEnlace": "Entra con el enlace que te dio tu gym."
+  },
+  "idioma": {
+    "etiqueta": "Idioma",
+    "es": "Español",
+    "en": "English"
+  },
+  "nav": {
+    "inicio": "Inicio",
+    "reservas": "Reservas",
+    "wod": "WOD",
+    "muro": "Muro",
+    "perfil": "Perfil",
+    "panel": "Panel",
+    "clases": "Clases",
+    "atletas": "Atletas",
+    "pagos": "Pagos",
+    "planes": "Planes"
+  },
+  "pantallas": {
+    "entrar": "Entrar",
+    "registro": "Crear cuenta",
+    "inicio": "Inicio",
+    "reservas": "Reservas",
+    "wod": "WOD del día",
+    "muro": "Muro",
+    "perfil": "Perfil",
+    "pagos": "Pagos",
+    "panel": "Panel",
+    "clases": "Clases",
+    "editorWod": "WOD",
+    "atletas": "Atletas",
+    "pagosAdmin": "Pagos",
+    "planes": "Planes",
+    "muroAdmin": "Muro"
+  },
+  "pendiente": {
+    "detalle": "Gym: {{gym}} · Pantalla pendiente ({{ticket}})."
+  },
+  "errores": {
+    "noEncontradaTitulo": "Página no encontrada",
+    "noEncontradaDetalle": "Revisa la dirección o pide el enlace de tu gym.",
+    "generalTitulo": "Algo salió mal",
+    "generalDetalle": "Recarga la página. Si el problema sigue, avísale al gym."
+  }
+}

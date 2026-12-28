@@ -1,0 +1,49 @@
+{
+  "app": {
+    "nombre": "CrossFit App",
+    "entraConEnlace": "Sign in with the link your gym gave you."
+  },
+  "idioma": {
+    "etiqueta": "Language",
+    "es": "Español",
+    "en": "English"
+  },
+  "nav": {
+    "inicio": "Home",
+    "reservas": "Bookings",
+    "wod": "WOD",
+    "muro": "Feed",
+    "perfil": "Profile",
+    "panel": "Dashboard",
+    "clases": "Classes",
+    "atletas": "Athletes",
+    "pagos": "Payments",
+    "planes": "Plans"
+  },
+  "pantallas": {
+    "entrar": "Sign in",
+    "registro": "Create account",
+    "inicio": "Home",
+    "reservas": "Bookings",
+    "wod": "Today's WOD",
+    "muro": "Feed",
+    "perfil": "Profile",
+    "pagos": "Payments",
+    "panel": "Dashboard",
+    "clases": "Classes",
+    "editorWod": "WOD",
+    "atletas": "Athletes",
+    "pagosAdmin": "Payments",
+    "planes": "Plans",
+    "muroAdmin": "Feed"
+  },
+  "pendiente": {
+    "detalle": "Gym: {{gym}} · Screen coming soon ({{ticket}})."
+  },
+  "errores": {
+    "noEncontradaTitulo": "Page not found",
+    "noEncontradaDetalle": "Check the address or ask your gym for the link.",
+    "generalTitulo": "Something went wrong",
+    "generalDetalle": "Reload the page. If the problem continues, let your gym know."
+  }
+}

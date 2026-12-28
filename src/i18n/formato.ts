@@ -1,0 +1,37 @@
+// Fechas, horas y dinero según el idioma elegido, siempre en hora del gym.
+// En F1-02 la zona y la moneda vendrán de la configuración del gym.
+import i18n from './index'
+
+const ZONA_HORARIA = 'America/Costa_Rica'
+const MONEDA = 'CRC'
+
+const locale = () => (i18n.resolvedLanguage === 'en' ? 'en-US' : 'es-CR')
+
+/** "lunes, 28 de diciembre" */
+export function formatearFecha(fecha: Date): string {
+  return new Intl.DateTimeFormat(locale(), {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: ZONA_HORARIA,
+  }).format(fecha)
+}
+
+/** "6:00 a. m." */
+export function formatearHora(fecha: Date): string {
+  return new Intl.DateTimeFormat(locale(), {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: ZONA_HORARIA,
+  }).format(fecha)
+}
+
+/** "₡25 000" en español, "₡25,000" en inglés */
+export function formatearMonto(monto: number): string {
+  return new Intl.NumberFormat(locale(), {
+    style: 'currency',
+    currency: MONEDA,
+    currencyDisplay: 'narrowSymbol', // ₡ también en inglés, no "CRC"
+    maximumFractionDigits: 0,
+  }).format(monto)
+}
