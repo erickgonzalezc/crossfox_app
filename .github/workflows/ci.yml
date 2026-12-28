@@ -36,6 +36,9 @@ jobs:
       - name: Tipos
         run: npm run typecheck
 
+      - name: Textos completos en todos los idiomas
+        run: npm run textos:verificar
+
       - name: Build
         run: npm run build
 
