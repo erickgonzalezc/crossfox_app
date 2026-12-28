@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(8);
+select plan(9);
 
 select has_extension('pg_cron', 'pg_cron está instalado');
 select has_extension('pg_net', 'pg_net está instalado');
@@ -25,11 +25,16 @@ select is(
   'la ejecución quedó registrada'
 );
 
--- Lo interno no es accesible desde la app.
+-- Lo interno no es accesible desde la app. authenticated puede usar el esquema
+-- privado solo para las funciones de apoyo de las políticas (F1-02), no para
+-- la tarea ni su tabla.
 select ok(
-  not has_schema_privilege('anon', 'privado', 'usage')
-    and not has_schema_privilege('authenticated', 'privado', 'usage'),
-  'anon y authenticated no pueden usar el esquema privado'
+  not has_schema_privilege('anon', 'privado', 'usage'),
+  'anon no puede usar el esquema privado'
+);
+select ok(
+  not has_table_privilege('authenticated', 'privado.latidos_reloj', 'select'),
+  'authenticated no puede leer los latidos'
 );
 select ok(
   not has_function_privilege('authenticated', 'privado.registrar_latido()', 'execute'),
