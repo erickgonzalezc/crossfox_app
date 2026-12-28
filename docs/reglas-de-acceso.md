@@ -163,6 +163,11 @@ Cada política tiene pruebas de pgTAP que corren en CI. Cada prueba arma dos gym
 - nadie del gym A ve **nada** del gym B, ni con consultas directas;
 - `anon` no lee ninguna tabla.
 
+Además, `supabase/tests/110_matriz_acceso.test.sql` revisa la matriz completa de una vez:
+
+- **Estructura:** toda función `security definer` fija su `search_path`; `anon` solo ejecuta `gym_publico`, `codigo_registro_valido` e `invitacion_publica`, y no tiene ningún permiso sobre tablas ni sobre el esquema `privado`; `authenticated` solo tiene los permisos de tabla de la matriz (el resto es por columna o por función); nadie cambia `roles` ni `estado` con un `update` directo; ningún bucket es público.
+- **Por persona:** con datos en todas las tablas del gym A, cuenta cuántas filas ve cada persona (atleta, coach, admin, cuenta inactiva, los tres roles del gym B y una sesión sin gym). Recorre todas las tablas de `public` que tienen `gym_id`, así que una tabla nueva entra sola: si se crea sin políticas correctas, esta prueba falla.
+
 Un PR que agrega una tabla sin sus pruebas de acceso no cumple la definición de terminado del plan.
 
 ## Decisiones tomadas

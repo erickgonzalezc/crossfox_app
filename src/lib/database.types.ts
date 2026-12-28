@@ -372,6 +372,7 @@ export type Database = {
           resuelta_por: string | null
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           creada_en?: string
           estado?: string
@@ -416,12 +417,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      exportar_mis_datos: { Args: { p_gym_id: string }; Returns: Json }
-      pedir_eliminacion: { Args: { p_gym_id: string }; Returns: string }
-      resolver_eliminacion: {
-        Args: { p_aprobar: boolean; p_motivo?: string; p_solicitud_id: string }
-        Returns: undefined
-      }
       aceptar_consentimiento: {
         Args: { p_gym_id: string; p_tipo: string; p_version: string }
         Returns: string
@@ -447,6 +442,7 @@ export type Database = {
         Args: { p_correo: string; p_gym_id: string; p_roles: string[] }
         Returns: string
       }
+      exportar_mis_datos: { Args: { p_gym_id: string }; Returns: Json }
       gym_publico: {
         Args: { p_slug: string }
         Returns: {
@@ -487,6 +483,11 @@ export type Database = {
           nombre: string
           roles: string[]
         }[]
+      }
+      pedir_eliminacion: { Args: { p_gym_id: string }; Returns: string }
+      resolver_eliminacion: {
+        Args: { p_aprobar: boolean; p_motivo?: string; p_solicitud_id: string }
+        Returns: undefined
       }
       revocar_consentimiento: {
         Args: { p_gym_id: string; p_tipo: string }
