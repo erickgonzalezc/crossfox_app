@@ -4,6 +4,7 @@ import { Entrar } from '@/paginas/entrar'
 import { InicioApp } from '@/paginas/inicio-app'
 import { ErrorDeRuta, NoEncontrado } from '@/paginas/no-encontrado'
 import { Pendiente } from '@/paginas/pendiente'
+import { Perfil } from '@/paginas/perfil'
 import { Registro } from '@/paginas/registro'
 import { GymRaiz } from './gym'
 import { LayoutAdmin, LayoutAtleta } from './layouts'
@@ -33,7 +34,7 @@ export const router = createBrowserRouter([
                   { path: 'reservas', element: <Pendiente pantalla="reservas" ticket="F3-07" /> },
                   { path: 'wod', element: <Pendiente pantalla="wod" ticket="F4-04" /> },
                   { path: 'muro', element: <Pendiente pantalla="muro" ticket="F7-07" /> },
-                  { path: 'perfil', element: <Pendiente pantalla="perfil" ticket="F1-05" /> },
+                  { path: 'perfil', Component: Perfil },
                   { path: 'pagos', element: <Pendiente pantalla="pagos" ticket="F2-09" /> },
                 ],
               },

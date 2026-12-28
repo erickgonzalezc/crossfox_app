@@ -135,13 +135,17 @@ Nadie puede editar ni borrar la auditoría, tampoco el admin. Solo escriben en e
 
 ## Archivos (Supabase Storage)
 
-Los tres buckets son privados. Los archivos se muestran con URLs firmadas que vencen en minutos. La ruta de cada archivo empieza con el gym, y las políticas de Storage la usan igual que `gym_id` en las tablas.
+Los tres buckets son privados. `fotos-perfil` existe desde F1-05; los otros dos llegan con sus tickets. Los archivos se muestran con URLs firmadas que vencen en minutos. La ruta de cada archivo empieza con el gym, y las políticas de Storage la usan igual que `gym_id` en las tablas.
 
 | Bucket | Ruta | Quién sube | Quién ve | Límite |
 |---|---|---|---|---|
-| `fotos-perfil` | `{gym_id}/{miembro_id}/...` | El propio atleta | Miembros del gym | Imagen, 1 MB |
+| `fotos-perfil` | `{gym_id}/{miembro_id}/...` | El propio atleta (también la cambia y la borra); el admin puede borrarla | Miembros del gym | JPEG, PNG o WebP, 1 MB |
 | `comprobantes` | `{gym_id}/{miembro_id}/...` | El propio atleta | El atleta y el admin | Imagen o PDF, 2 MB (comprimido en el navegador, F2-06) |
 | `muro` | `{gym_id}/...` | Coach y admin | Miembros del gym | Imagen, 2 MB |
+
+- Las políticas leen el gym y el miembro de la ruta con `privado.uuid_o_nulo()`: una ruta con otro formato no da acceso, en vez de romper la consulta.
+- `miembros.foto_path` solo puede apuntar a la carpeta del propio miembro (restricción `miembros_foto_path_propia`): nadie pone como suya la foto de otra persona.
+- La app recorta la foto en el navegador a 512 × 512 px en JPEG (unos 50 KB) y la sube con un nombre nuevo cada vez; después borra la anterior.
 
 ## Cómo se prueba (F0-12 y F1-10)
 

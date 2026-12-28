@@ -2,6 +2,7 @@ import { supabase } from '@/lib/supabase'
 
 export type MiMembresia = {
   id: string
+  gymId: string
   roles: string[]
   estado: 'pendiente' | 'activo' | 'inactivo'
 }
@@ -13,7 +14,7 @@ export type MiMembresia = {
 export async function cargarMiMembresia(slug: string, usuarioId: string): Promise<MiMembresia | null> {
   const { data, error } = await supabase
     .from('miembros')
-    .select('id, roles, estado, gyms!inner(slug)')
+    .select('id, gym_id, roles, estado, gyms!inner(slug)')
     .eq('usuario_id', usuarioId)
     .eq('gyms.slug', slug)
     .maybeSingle()
@@ -21,7 +22,7 @@ export async function cargarMiMembresia(slug: string, usuarioId: string): Promis
   if (error) {
     throw error
   }
-  return data ? { id: data.id, roles: data.roles, estado: data.estado as MiMembresia['estado'] } : null
+  return data ? { id: data.id, gymId: data.gym_id, roles: data.roles, estado: data.estado as MiMembresia['estado'] } : null
 }
 
 export const esStaff = (m: MiMembresia) => m.roles.includes('admin') || m.roles.includes('coach')

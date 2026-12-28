@@ -89,5 +89,17 @@
       "demasiados": "Too many attempts. Wait a few minutes and try again.",
       "general": "Couldn't finish. Check your connection and try again."
     }
+  },
+  "perfil": {
+    "foto": "Your profile photo",
+    "cambiarFoto": "Change photo",
+    "subiendoFoto": "Uploading photo…",
+    "errorFoto": "The photo could not be uploaded. Try another image or check your connection.",
+    "telefono": "Phone",
+    "fechaNacimiento": "Date of birth",
+    "guardar": "Save changes",
+    "guardado": "Done, your profile is saved.",
+    "errorGuardar": "Could not save. Check your connection and try again.",
+    "errorCargar": "We could not load your profile. Reload the page."
   }
 }
