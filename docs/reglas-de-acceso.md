@@ -2,7 +2,7 @@
 
 Define qué puede leer y cambiar cada rol en cada tabla del [modelo de datos](modelo-de-datos.md), y las convenciones para escribir las políticas de RLS. Las políticas se crean en cada fase, junto con sus tablas. La primera vez será en F1-02.
 
-Estado: **propuesta, pendiente de aprobación.**
+Estado: **decisiones tomadas el 2026-12-28 (ver la última sección), pendiente de aprobación final.**
 
 ## Principios
 
@@ -33,7 +33,7 @@ Viven en un esquema `privado`, que la API de Supabase no expone. Son `security d
 | `privado.mi_miembro(gym_id)` | El `id` de mi fila en `miembros` de ese gym, si estoy activo o pendiente |
 | `privado.tengo_rol(gym_id, rol)` | `true` si tengo ese rol en ese gym y estoy activo |
 | `privado.soy_staff(gym_id)` | `true` si soy coach o admin en ese gym |
-| `privado.es_mi_atleta(gym_id, miembro_id)` | `true` si ese atleta está en una clase que doy (ver la decisión 1) |
+| `privado.es_mi_atleta(gym_id, miembro_id)` | `true` si ese atleta está inscrito en una sesión que doy, desde ayer hasta 7 días adelante |
 | `privado.hoy(gym_id)` | La fecha de hoy en la zona horaria del gym |
 
 Así se ve una política típica:
@@ -60,7 +60,7 @@ El `(select ...)` alrededor de cada función no es decorativo: hace que Postgres
 | Tabla | Atleta | Coach | Admin |
 |---|---|---|---|
 | `gyms` | L (su gym) | L | L, E |
-| `miembros` | L, E propio (solo datos de perfil) | L (todos los del gym) | L, E; roles y estado por F |
+| `miembros` | L, E propio (solo datos de perfil); nombre y foto de quienes van a su misma clase, por F | L (todos los del gym) | L, E; roles y estado por F |
 | `invitaciones` | — | — | L, C, B |
 | `fichas_salud` | L, C, E propio | F, de sus atletas (queda en auditoría) | F (queda en auditoría) |
 | `contactos_emergencia` | L, C, E, B propio | L de sus atletas | L |
@@ -90,7 +90,7 @@ El `(select ...)` alrededor de cada función no es decorativo: hace que Postgres
 | `penalizaciones` | L propio | L de sus atletas | L; levantar por F |
 
 - **Reservar a nombre de un atleta:** la misma función `reservar_clase` recibe el atleta como parámetro. Si quien llama no es ese atleta, la función exige que sea coach o admin del gym, y aplica todas las reglas al atleta, no a quien llama.
-- **Cupos:** el atleta ve cuántos lugares quedan en cada sesión, con una vista que solo cuenta reservas. Si ve también los nombres de los inscritos depende de la decisión 3.
+- **Con quién entreno:** al abrir una sesión, el atleta ve cuántos lugares quedan y el nombre y la foto de los inscritos. Lo hace con la función `inscritos_sesion(sesion_id)`, que devuelve solo el nombre, la inicial del apellido y la foto, nunca el teléfono, la ficha de salud ni el plan. No se abre la tabla `miembros` a los atletas.
 
 ### WOD
 
@@ -153,10 +153,10 @@ Cada política tiene pruebas de pgTAP que corren en CI. Cada prueba arma dos gym
 
 Un PR que agrega una tabla sin sus pruebas de acceso no cumple la definición de terminado del plan.
 
-## Decisiones que necesito de ti
+## Decisiones tomadas
 
-1. **¿Qué atletas cuentan como "de su clase" para un coach?** Esto decide qué fichas de salud, contactos y resultados ve. Hay dos opciones:
-    - **A (recomendada):** los atletas inscritos en sesiones que ese coach da, desde ayer hasta 7 días adelante. Es lo más estricto con los datos de salud, pero un coach que cubre a otro de último minuto solo los ve cuando el admin le asigna la sesión.
-    - **B:** todos los atletas del gym. Es más simple, pero cualquier coach puede ver la ficha de salud de cualquier atleta.
-2. **¿El coach ve si la membresía de un atleta está vigente?** Propongo que sí, sin montos ni pagos, para que sepa en el pase de lista si el atleta puede entrenar. Los pagos los ve solo el admin.
-3. **¿Los atletas ven los nombres de quienes están inscritos en una clase,** o solo cuántos lugares quedan? Ver los nombres es común en apps de CrossFit ("¿quién va a las 6?"), pero expone a qué hora entrena cada persona. Propongo que solo vean cuántos lugares quedan, y más adelante, si se quiere, agregar que cada atleta elija si su nombre aparece.
+Las tomó el dueño del gym el 2026-12-28.
+
+1. **El coach ve solo a sus atletas:** los inscritos en sesiones que él da, desde ayer hasta 7 días adelante. Eso aplica a las fichas de salud, los contactos de emergencia, los resultados y las penalizaciones. Un coach que cubre una clase de último minuto ve a esos atletas cuando el admin le asigna la sesión.
+2. **El coach ve si la membresía de un atleta está vigente,** sin montos ni pagos. Los pagos los ve solo el admin.
+3. **Los atletas ven con quién van a entrenar:** el nombre, la inicial del apellido y la foto de los inscritos en la clase que seleccionan. La política de privacidad (F8-06) debe mencionarlo.
