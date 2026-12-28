@@ -17,7 +17,8 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
-    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource/barlow-condensed": "^6.0.1",
     "@supabase/supabase-js": "^2.121.0",
     "@tailwindcss/vite": "^4.3.5",
     "class-variance-authority": "^0.7.1",

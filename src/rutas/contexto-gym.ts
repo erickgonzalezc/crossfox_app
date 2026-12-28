@@ -1,8 +1,11 @@
 import { createContext, useContext } from 'react'
 
 export type Gym = {
-  /** El slug de la URL. En F1-02 se agregan los datos del gym leídos de la base. */
+  /** El slug de la URL. */
   slug: string
+  /** Color de acento del gym (src/tema/acento.ts). */
+  acento: string
+  // En F1-02 se agregan el nombre y el logo, leídos de la tabla gyms.
 }
 
 export const GymContext = createContext<Gym | null>(null)

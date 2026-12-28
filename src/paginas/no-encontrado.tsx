@@ -6,7 +6,7 @@ export function NoEncontrado() {
 
   return (
     <main className="flex min-h-svh flex-col items-center justify-center gap-2 p-4 text-center">
-      <h1 className="text-2xl font-bold">{t('errores.noEncontradaTitulo')}</h1>
+      <h1 className="titulo text-4xl">{t('errores.noEncontradaTitulo')}</h1>
       <p className="text-muted-foreground">{t('errores.noEncontradaDetalle')}</p>
     </main>
   )
@@ -23,7 +23,7 @@ export function ErrorDeRuta() {
 
   return (
     <main className="flex min-h-svh flex-col items-center justify-center gap-2 p-4 text-center">
-      <h1 className="text-2xl font-bold">{t('errores.generalTitulo')}</h1>
+      <h1 className="titulo text-4xl">{t('errores.generalTitulo')}</h1>
       <p className="text-muted-foreground">{t('errores.generalDetalle')}</p>
     </main>
   )

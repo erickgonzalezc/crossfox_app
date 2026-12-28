@@ -34,11 +34,11 @@ export function LayoutAtleta() {
 
   return (
     <div className="flex min-h-svh flex-col">
-      <main className="flex-1 p-4 pb-24">
-        <SelectorIdioma className="mb-2 justify-end" />
+      <EncabezadoGym slug={slug} />
+      <main className="flex-1 px-5 pt-1 pb-24">
         <Outlet />
       </main>
-      <Navegacion enlaces={enlaces} className="fixed inset-x-0 bottom-0" />
+      <Navegacion enlaces={enlaces} className="fixed inset-x-0 bottom-0 h-[72px] items-center" />
     </div>
   )
 }
@@ -66,11 +66,27 @@ export function LayoutAdmin() {
         enlaces={enlaces}
         className="sticky top-0 overflow-x-auto md:h-svh md:w-56 md:flex-col md:justify-start md:border-t-0 md:border-r"
       />
-      <main className="flex-1 p-4 md:p-8">
-        <SelectorIdioma className="mb-2 justify-end" />
-        <Outlet />
-      </main>
+      <div className="flex-1">
+        <EncabezadoGym slug={slug} />
+        <main className="px-5 pt-1 pb-8 md:px-8">
+          <Outlet />
+        </main>
+      </div>
     </div>
+  )
+}
+
+/** Logo y nombre del gym arriba de cada pantalla, con el selector de idioma. */
+function EncabezadoGym({ slug }: { slug: string }) {
+  return (
+    <header className="flex items-center justify-between gap-3 px-5 pt-4 pb-2 md:px-8">
+      <div className="flex min-w-0 items-center gap-2.5">
+        {/* F1-02: el logo y el nombre real vienen de la configuración del gym. */}
+        <span aria-hidden className="size-9 shrink-0 rounded-[10px] bg-elevada" />
+        <span className="titulo truncate text-xl tracking-wide">{slug.replaceAll('-', ' ')}</span>
+      </div>
+      <SelectorIdioma />
+    </header>
   )
 }
 
@@ -78,7 +94,7 @@ function Navegacion({ enlaces, className }: { enlaces: Enlace[]; className?: str
   const { t } = useTranslation()
 
   return (
-    <nav className={cn('flex justify-around border-t bg-background', className)}>
+    <nav className={cn('flex justify-around border-t bg-card', className)}>
       {enlaces.map(({ a, texto, icono: Icono, exacto }) => (
         <NavLink
           key={a}
@@ -87,11 +103,11 @@ function Navegacion({ enlaces, className }: { enlaces: Enlace[]; className?: str
           className={({ isActive }) =>
             cn(
               'flex min-w-16 flex-col items-center gap-1 px-2 py-2 text-xs md:flex-row md:gap-3 md:px-4 md:py-3 md:text-sm',
-              isActive ? 'font-semibold text-foreground' : 'text-muted-foreground',
+              isActive ? 'font-bold text-primary' : 'text-muted-foreground hover:text-foreground',
             )
           }
         >
-          <Icono className="size-5" aria-hidden />
+          <Icono className="size-[22px]" aria-hidden />
           {t(`nav.${texto}`)}
         </NavLink>
       ))}
