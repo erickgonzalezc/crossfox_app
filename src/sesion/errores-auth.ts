@@ -2,6 +2,9 @@ import type es from '@/i18n/textos/es.json'
 
 export type ErrorAuth = keyof typeof es.auth.errores
 
+/** Largo mínimo de la contraseña; Supabase Auth exige lo mismo. */
+export const CLAVE_MINIMA = 8
+
 /** Traduce el código de error de Supabase Auth a una llave de texto (auth.errores.*). */
 export function errorAuth(error: { code?: string; status?: number } | null | undefined): ErrorAuth {
   switch (error?.code) {
@@ -14,6 +17,8 @@ export function errorAuth(error: { code?: string; status?: number } | null | und
       return 'yaExiste'
     case 'weak_password':
       return 'claveDebil'
+    case 'same_password':
+      return 'mismaClave'
     case 'over_email_send_rate_limit':
     case 'over_request_rate_limit':
       return 'demasiados'

@@ -4,8 +4,10 @@ import { PanelAdmin } from '@/paginas/admin/panel'
 import { Entrar } from '@/paginas/entrar'
 import { InicioApp } from '@/paginas/inicio-app'
 import { ErrorDeRuta, NoEncontrado } from '@/paginas/no-encontrado'
+import { NuevaClave } from '@/paginas/nueva-clave'
 import { Pendiente } from '@/paginas/pendiente'
 import { Perfil } from '@/paginas/perfil'
+import { Recuperar } from '@/paginas/recuperar'
 import { Registro } from '@/paginas/registro'
 import { GymRaiz } from './gym'
 import { LayoutAdmin, LayoutAtleta } from './layouts'
@@ -21,9 +23,11 @@ export const router = createBrowserRouter([
         path: '/:gym',
         Component: GymRaiz,
         children: [
-          // Sin sesión: entrar y crear cuenta.
+          // Sin sesión: entrar, crear cuenta y recuperar la contraseña.
           { path: 'entrar', Component: Entrar },
           { path: 'registro', Component: Registro },
+          { path: 'recuperar', Component: Recuperar },
+          { path: 'nueva-clave', Component: NuevaClave },
           {
             // Con sesión: las secciones de atleta y admin.
             Component: RequiereSesion,

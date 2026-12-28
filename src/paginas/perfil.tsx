@@ -1,11 +1,14 @@
 import { Camera } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
 import { Aviso, BotonPrincipal, Campo } from '@/components/formulario'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { supabase } from '@/lib/supabase'
 import { borrarFoto, prepararFoto, subirFoto, urlFoto } from '@/perfil/foto'
+import { useGym } from '@/rutas/contexto-gym'
+import { rutasAtleta } from '@/rutas/rutas'
 import { useSesion } from '@/sesion/contexto-sesion'
 import { useMembresia } from '@/sesion/contexto-membresia'
 
@@ -152,6 +155,7 @@ function FotoPerfil({ fotoInicial, nombre }: { fotoInicial: string | null; nombr
 
 function FormularioPerfil({ inicial }: { inicial: Datos }) {
   const { t } = useTranslation()
+  const gym = useGym()
   const membresia = useMembresia()
   const sesion = useSesion()
   const correo = sesion.estado === 'con-sesion' ? (sesion.sesion.user.email ?? '') : ''
@@ -223,6 +227,9 @@ function FormularioPerfil({ inicial }: { inicial: Datos }) {
       <BotonPrincipal type="submit" ocupado={guardando} textoOcupado={t('auth.enviando')}>
         {t('perfil.guardar')}
       </BotonPrincipal>
+      <Link to={rutasAtleta.nuevaClave(gym.slug)} className={buttonVariants({ variant: 'outline', className: 'h-11 rounded-xl' })}>
+        {t('auth.cambiarClave')}
+      </Link>
       <Button type="button" variant="ghost" className="h-11 rounded-xl" onClick={() => void supabase.auth.signOut()}>
         {t('auth.salir')}
       </Button>
