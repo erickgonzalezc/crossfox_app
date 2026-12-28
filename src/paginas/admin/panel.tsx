@@ -10,6 +10,7 @@ import { Pendiente } from '@/paginas/pendiente'
 import { useGym } from '@/rutas/contexto-gym'
 import { rutasAtleta } from '@/rutas/rutas'
 import { useMembresia } from '@/sesion/contexto-membresia'
+import { SolicitudesDatos } from './solicitudes-datos'
 
 /** /{gym}/admin. Por ahora solo el enlace de registro; el resumen llega en F6-01. */
 export function PanelAdmin() {
@@ -18,6 +19,7 @@ export function PanelAdmin() {
   return (
     <div className="flex flex-col gap-6">
       <Pendiente pantalla="panel" ticket="F6-01" />
+      {membresia.roles.includes('admin') && <SolicitudesDatos />}
       {membresia.roles.includes('admin') && <EnlaceRegistro />}
     </div>
   )

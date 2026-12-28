@@ -8,6 +8,7 @@ import { Entrar } from '@/paginas/entrar'
 import { FichaSalud } from '@/paginas/ficha-salud'
 import { Inicio } from '@/paginas/inicio'
 import { Invitacion } from '@/paginas/invitacion'
+import { MisDatos } from '@/paginas/mis-datos'
 import { InicioApp } from '@/paginas/inicio-app'
 import { ErrorDeRuta, NoEncontrado } from '@/paginas/no-encontrado'
 import { NuevaClave } from '@/paginas/nueva-clave'
@@ -49,6 +50,7 @@ export const router = createBrowserRouter([
                   { path: 'perfil', Component: Perfil },
                   { path: 'perfil/salud', Component: FichaSalud },
                   { path: 'perfil/contactos', Component: ContactosEmergencia },
+                  { path: 'perfil/datos', Component: MisDatos },
                   { path: 'perfil/consentimientos', Component: Consentimientos },
                   { path: 'pagos', element: <Pendiente pantalla="pagos" ticket="F2-09" /> },
                 ],

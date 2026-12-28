@@ -20,6 +20,7 @@ Toda la app vive en **un solo dominio**, y el gym va en la primera parte de la U
 | `/{gym}/perfil/salud` | Atleta | Ficha de salud | F1-06 |
 | `/{gym}/perfil/contactos` | Atleta | Contactos de emergencia | F1-07 |
 | `/{gym}/perfil/consentimientos` | Atleta | Descargo y permiso de datos de salud | F1-08 |
+| `/{gym}/perfil/datos` | Atleta | Descargar sus datos o pedir que los borren | F1-17 |
 | `/{gym}/pagos` | Atleta | Historial y reporte de pagos | F2-09 |
 | `/{gym}/admin` | Admin | Panel | F6-01 |
 | `/{gym}/admin/clases` | Admin | Plantillas y sesiones | F3-01 |
