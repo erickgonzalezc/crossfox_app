@@ -116,6 +116,7 @@ export type Database = {
           parentesco: string
           telefono: string
         }
+        ComputedFields: never
         Insert: {
           actualizado_en?: string
           creado_en?: string
@@ -136,7 +137,15 @@ export type Database = {
           parentesco?: string
           telefono?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "contactos_emergencia_gym_id_miembro_id_fkey"
+            columns: ["gym_id", "miembro_id"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
+          },
+        ]
       }
       fichas_salud: {
         Row: {

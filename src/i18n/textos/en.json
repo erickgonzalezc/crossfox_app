@@ -192,5 +192,26 @@
     "borrarSi": "Yes, delete",
     "error": "Could not save. Check the phone number and your connection.",
     "errorCargar": "We could not load your contacts. Reload the page."
+  },
+  "bienvenida": {
+    "hola": "Hi, {{nombre}}",
+    "holaSinNombre": "Welcome",
+    "cuentaPendiente": "Your account is pending. {{gym}} activates it once it checks your payment matches one of its plans. Meanwhile, complete your profile.",
+    "completaTitulo": "Complete your profile",
+    "progreso": "{{hechos}} of {{total}}",
+    "completaDetalle": "We need these details before your first class. Tap each one to fill it in.",
+    "requisitos": {
+      "nombre": "Your name in your profile",
+      "descargo": "Accept the liability waiver",
+      "fichaSalud": "Fill in your health form",
+      "contacto": "Add an emergency contact"
+    },
+    "hecho": "done",
+    "falta": "missing",
+    "completo": "Your profile is complete.",
+    "reservar": "Book a class",
+    "reservarIncompleto": "Complete your profile to book.",
+    "reservarPendiente": "You can book once the gym activates your account.",
+    "errorCargar": "We could not load your home screen. Reload the page."
   }
 }
