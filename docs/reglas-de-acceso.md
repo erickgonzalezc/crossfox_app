@@ -87,6 +87,8 @@ El `(select ...)` alrededor de cada función no es decorativo: hace que Postgres
 | `congelamientos` | L propio | — | L; crear por F |
 | `pagos` | L propio; reportar por F | — | L; aprobar y rechazar por F |
 
+- **Planes (F2-01):** el atleta ve los planes activos, también si su cuenta está pendiente, porque necesita elegir un plan para pagar. El coach los ve todos. Solo el admin crea y edita planes y tipos de clase, y nadie los borra: se desactivan.
+
 ### Clases y reservas
 
 | Tabla | Atleta | Coach | Admin |
