@@ -34,7 +34,7 @@ export function LayoutAtleta() {
 
   return (
     <div className="flex min-h-svh flex-col">
-      <EncabezadoGym slug={slug} />
+      <EncabezadoGym />
       <main className="flex-1 px-5 pt-1 pb-24">
         <Outlet />
       </main>
@@ -67,7 +67,7 @@ export function LayoutAdmin() {
         className="sticky top-0 overflow-x-auto md:h-svh md:w-56 md:flex-col md:justify-start md:border-t-0 md:border-r"
       />
       <div className="flex-1">
-        <EncabezadoGym slug={slug} />
+        <EncabezadoGym />
         <main className="px-5 pt-1 pb-8 md:px-8">
           <Outlet />
         </main>
@@ -77,13 +77,15 @@ export function LayoutAdmin() {
 }
 
 /** Logo y nombre del gym arriba de cada pantalla, con el selector de idioma. */
-function EncabezadoGym({ slug }: { slug: string }) {
+function EncabezadoGym() {
+  const { nombre } = useGym()
+
   return (
     <header className="flex items-center justify-between gap-3 px-5 pt-4 pb-2 md:px-8">
       <div className="flex min-w-0 items-center gap-2.5">
-        {/* F1-02: el logo y el nombre real vienen de la configuración del gym. */}
+        {/* F1-05: el logo del gym, cuando existan los archivos en Storage. */}
         <span aria-hidden className="size-9 shrink-0 rounded-[10px] bg-elevada" />
-        <span className="titulo truncate text-xl tracking-wide">{slug.replaceAll('-', ' ')}</span>
+        <span className="titulo truncate text-xl tracking-wide">{nombre}</span>
       </div>
       <SelectorIdioma />
     </header>

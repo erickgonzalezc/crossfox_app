@@ -44,6 +44,8 @@
     "noEncontradaTitulo": "Page not found",
     "noEncontradaDetalle": "Check the address or ask your gym for the link.",
     "generalTitulo": "Something went wrong",
-    "generalDetalle": "Reload the page. If the problem continues, let your gym know."
+    "generalDetalle": "Reload the page. If the problem continues, let your gym know.",
+    "cargaGymTitulo": "We couldn't load your gym",
+    "cargaGymDetalle": "Check your connection and reload the page."
   }
 }
