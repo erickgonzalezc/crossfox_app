@@ -89,5 +89,17 @@
       "demasiados": "Demasiados intentos. Espera unos minutos y vuelve a probar.",
       "general": "No se pudo completar. Revisa tu conexión y vuelve a probar."
     }
+  },
+  "perfil": {
+    "foto": "Tu foto de perfil",
+    "cambiarFoto": "Cambiar foto",
+    "subiendoFoto": "Subiendo foto…",
+    "errorFoto": "No se pudo subir la foto. Prueba con otra imagen o revisa tu conexión.",
+    "telefono": "Teléfono",
+    "fechaNacimiento": "Fecha de nacimiento",
+    "guardar": "Guardar cambios",
+    "guardado": "Listo, guardamos tu perfil.",
+    "errorGuardar": "No se pudo guardar. Revisa tu conexión y vuelve a probar.",
+    "errorCargar": "No pudimos cargar tu perfil. Recarga la página."
   }
 }
