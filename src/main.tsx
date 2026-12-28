@@ -5,9 +5,12 @@ import { RouterProvider } from 'react-router'
 import './i18n'
 import './index.css'
 import { router } from './rutas/router'
+import { ProveedorSesion } from './sesion/proveedor-sesion'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <ProveedorSesion>
+      <RouterProvider router={router} />
+    </ProveedorSesion>
   </StrictMode>,
 )

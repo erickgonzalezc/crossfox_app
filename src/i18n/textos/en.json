@@ -47,5 +47,41 @@
     "generalDetalle": "Reload the page. If the problem continues, let your gym know.",
     "cargaGymTitulo": "We couldn't load your gym",
     "cargaGymDetalle": "Check your connection and reload the page."
+  },
+  "auth": {
+    "correo": "Email",
+    "clave": "Password",
+    "claveAyuda": "At least 8 characters",
+    "nombre": "First name",
+    "apellidos": "Last name",
+    "entrarTitulo": "Sign in",
+    "entrarBoton": "Sign in",
+    "conClave": "With password",
+    "conEnlace": "With email link",
+    "enviarEnlace": "Send me the link",
+    "enlaceEnviado": "We sent a link to {{correo}}. Open it on this same phone to sign in.",
+    "sinCuenta": "Don't have an account yet?",
+    "crearCuenta": "Create account",
+    "conCuenta": "Already have an account?",
+    "irEntrar": "Sign in",
+    "registroTitulo": "Create account",
+    "registroBoton": "Create my account",
+    "registroEnviado": "We sent an email to {{correo}} to confirm your account. Then sign in here with your email and password.",
+    "enviando": "One moment…",
+    "salir": "Sign out",
+    "noMiembroTitulo": "Your account isn't in this gym",
+    "noMiembroDetalle": "You can join {{gym}}. Your account will be pending until the gym activates it.",
+    "unirme": "Join {{gym}}",
+    "otraCuenta": "Sign in with another account",
+    "inactivoTitulo": "Your account is inactive in this gym",
+    "inactivoDetalle": "Talk to the gym to reactivate it.",
+    "errores": {
+      "credenciales": "Wrong email or password.",
+      "sinConfirmar": "First confirm your email with the link we sent you.",
+      "yaExiste": "There's already an account with that email. Sign in with your password.",
+      "claveDebil": "The password is too weak. Use at least 8 characters.",
+      "demasiados": "Too many attempts. Wait a few minutes and try again.",
+      "general": "Couldn't finish. Check your connection and try again."
+    }
   }
 }
