@@ -26,6 +26,10 @@ insert into public.miembros (id, gym_id, usuario_id, roles, estado) values
   ('00000000-0000-0000-0000-0000000a0005', '00000000-0000-0000-0000-0000000000a0', '00000000-0000-0000-0000-00000000a005', '{atleta}', 'inactivo'),
   ('00000000-0000-0000-0000-0000000b0004', '00000000-0000-0000-0000-0000000000b0', '00000000-0000-0000-0000-00000000b004', '{admin}', 'activo');
 
+-- El atleta 1 aceptó el permiso de datos de salud vigente (F1-08).
+insert into public.consentimientos (gym_id, miembro_id, tipo, version_documento) values
+  ('00000000-0000-0000-0000-0000000000a0', '00000000-0000-0000-0000-0000000a0001', 'datos_salud', privado.version_vigente('datos_salud'));
+
 -- Ficha que ya existe: la del atleta 2 y la del inactivo.
 insert into public.fichas_salud (miembro_id, gym_id, lesiones) values
   ('00000000-0000-0000-0000-0000000a0002', '00000000-0000-0000-0000-0000000000a0', 'Rodilla derecha'),
