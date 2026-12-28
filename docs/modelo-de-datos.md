@@ -139,8 +139,9 @@ erDiagram
         uuid id PK
         uuid gym_id FK
         text nombre
+        text descripcion
         numeric precio
-        text moneda "CRC"
+        text moneda "CRC | USD"
         text tipo_limite "ilimitado | por_semana | paquete"
         int clases_por_semana "si es por_semana"
         int clases_paquete "si es paquete"
@@ -197,6 +198,8 @@ erDiagram
     }
 ```
 
+- **Planes (F2-01):** cada `tipo_limite` lleva su número y solo el suyo: `por_semana` exige `clases_por_semana` y `paquete` exige `clases_paquete`; `ilimitado` no lleva ninguno. Dos planes activos del mismo gym no pueden llamarse igual. Un plan no se borra: se desactiva, y deja de verlo el atleta. Crear y editar un plan queda en la auditoría.
+- **Tipos de clase permitidos:** un plan sin filas en `planes_tipos_clase` permite todos los tipos. La tabla `tipos_clase` se creó en F2-01, antes que el resto de la sección 3, porque los planes la necesitan.
 - **Versionado de planes (F2-10):** la membresía copia las condiciones del plan al momento de asignarlo. Si después el admin cambia el precio o el límite del plan, las membresías activas no se afectan. Por eso no hace falta guardar versiones de `planes`.
 - **Una sola membresía vigente por atleta (F2-03):** lo garantiza una restricción de exclusión sobre el rango `[inicio, fin]` (extensión `btree_gist`). Dos membresías del mismo atleta no pueden traslaparse en fechas.
 - **Estado activa / por vencer / vencida (F2-08):** no se guarda. Se calcula con una vista a partir de `fin` y la fecha de hoy, así cambia solo al llegar la fecha, sin tareas programadas.

@@ -90,7 +90,9 @@ select is(
   ),
   'auditoria:select, consentimientos:select, contactos_emergencia:delete, '
   'contactos_emergencia:insert, contactos_emergencia:select, fichas_salud:insert, '
-  'fichas_salud:select, miembros:select, solicitudes_datos:select',
+  'fichas_salud:select, miembros:select, planes:select, planes_tipos_clase:delete, '
+  'planes_tipos_clase:insert, planes_tipos_clase:select, solicitudes_datos:select, '
+  'tipos_clase:select',
   'authenticated solo tiene los permisos de tabla de la matriz'
 );
 
@@ -158,6 +160,16 @@ insert into public.invitaciones (gym_id, correo, roles, token_hash, creada_por) 
 insert into public.solicitudes_datos (gym_id, miembro_id, tipo, estado, resuelta_en) values
   ('00000000-0000-0000-0000-0000000000a0', '00000000-0000-0000-0000-0000000a0001', 'exportar', 'resuelta', now());
 
+-- Un tipo de clase, un plan activo que lo permite y uno desactivado. Los dos
+-- planes dejan su fila en auditoría (crear_plan).
+insert into public.tipos_clase (id, gym_id, nombre) values
+  ('00000000-0000-0000-0000-00000000a0c1', '00000000-0000-0000-0000-0000000000a0', 'CrossFit');
+insert into public.planes (id, gym_id, nombre, precio, tipo_limite, vigencia_dias, activo) values
+  ('00000000-0000-0000-0000-00000000a0d1', '00000000-0000-0000-0000-0000000000a0', 'Ilimitado', 35000, 'ilimitado', 30, true),
+  ('00000000-0000-0000-0000-00000000a0d2', '00000000-0000-0000-0000-0000000000a0', 'Plan viejo', 30000, 'ilimitado', 30, false);
+insert into public.planes_tipos_clase (gym_id, plan_id, tipo_clase_id) values
+  ('00000000-0000-0000-0000-0000000000a0', '00000000-0000-0000-0000-00000000a0d1', '00000000-0000-0000-0000-00000000a0c1');
+
 insert into storage.objects (bucket_id, name) values
   ('fotos-perfil', '00000000-0000-0000-0000-0000000000a0/00000000-0000-0000-0000-0000000a0001/foto.jpg');
 
@@ -214,7 +226,7 @@ begin
   end if;
 
   return array_to_string(
-    array(select p from unnest(v_partes) p order by p),
+    array(select p from unnest(v_partes) p order by p collate "C"),
     ', '
   );
 end;
@@ -229,21 +241,22 @@ set local role authenticated;
 -- ---------------------------------------------------------------------------
 
 -- Atleta: solo lo propio (su fila, su ficha, sus contactos...), su gym y las
--- fotos del gym. No ve a los demás miembros, ni invitaciones, ni auditoría.
+-- fotos del gym, los tipos de clase y los planes activos. No ve a los demás miembros, ni invitaciones, ni auditoría.
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000a001","role":"authenticated"}', true);
 select is(
   pruebas.filas_visibles('00000000-0000-0000-0000-0000000000a0'),
-  'consentimientos=2, contactos_emergencia=1, fichas_salud=1, fotos=1, gyms=1, miembros=1, solicitudes_datos=1',
-  'el atleta solo ve lo suyo'
+  'consentimientos=2, contactos_emergencia=1, fichas_salud=1, fotos=1, gyms=1, miembros=1, '
+  'planes=1, planes_tipos_clase=1, solicitudes_datos=1, tipos_clase=1',
+  'el atleta solo ve lo suyo, y los planes activos'
 );
 
--- Coach: el gym y todos los miembros. Fichas y contactos solo de sus atletas
+-- Coach: el gym, todos los miembros y todos los planes. Fichas y contactos solo de sus atletas
 -- (ninguno hasta que existan las reservas, F3).
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000a002","role":"authenticated"}', true);
 select is(
   pruebas.filas_visibles('00000000-0000-0000-0000-0000000000a0'),
-  'fotos=1, gyms=1, miembros=4',
-  'el coach ve el gym y los miembros, nada más'
+  'fotos=1, gyms=1, miembros=4, planes=2, planes_tipos_clase=1, tipos_clase=1',
+  'el coach ve el gym, los miembros y los planes, nada más'
 );
 select throws_ok(
   $$ select public.miembros_con_correo('00000000-0000-0000-0000-0000000000a0') $$,
@@ -257,7 +270,8 @@ select throws_ok(
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000a003","role":"authenticated"}', true);
 select is(
   pruebas.filas_visibles('00000000-0000-0000-0000-0000000000a0'),
-  'auditoria=1, consentimientos=3, contactos_emergencia=2, fotos=1, gyms=1, invitaciones=1, miembros=4, solicitudes_datos=1',
+  'auditoria=3, consentimientos=3, contactos_emergencia=2, fotos=1, gyms=1, invitaciones=1, '
+  'miembros=4, planes=2, planes_tipos_clase=1, solicitudes_datos=1, tipos_clase=1',
   'el admin ve todo su gym salvo las fichas de salud'
 );
 
