@@ -20,7 +20,8 @@
     "pagos": "Payments",
     "planes": "Plans",
     "irAdmin": "Go to admin",
-    "irAtleta": "Go to athlete view"
+    "irAtleta": "Go to athlete view",
+    "equipo": "Team"
   },
   "pantallas": {
     "entrar": "Sign in",
@@ -37,7 +38,8 @@
     "atletas": "Athletes",
     "pagosAdmin": "Payments",
     "planes": "Plans",
-    "muroAdmin": "Feed"
+    "muroAdmin": "Feed",
+    "equipo": "Team"
   },
   "pendiente": {
     "detalle": "Gym: {{gym}} · Screen coming soon ({{ticket}})."
@@ -216,5 +218,58 @@
     "errorCargar": "We could not load your home screen. Reload the page.",
     "completoTitulo": "Profile 100% complete",
     "completoPendiente": "You are all set. The gym just needs to activate your account."
+  },
+  "equipo": {
+    "soloAdmin": "This section is only for the gym admin.",
+    "invitarTitulo": "Invite someone",
+    "invitarDetalle": "Create a link for a coach or an admin. It only works for that email, once, and expires in 7 days.",
+    "rolesTitulo": "Roles",
+    "roles": {
+      "admin": "Admin",
+      "coach": "Coach",
+      "atleta": "Athlete"
+    },
+    "rolesAyuda": {
+      "coach": "Teaches classes, takes attendance and books for athletes.",
+      "admin": "Runs the whole gym: plans, payments, schedule and team.",
+      "atleta": "Also trains and books their own classes."
+    },
+    "crearEnlace": "Create invitation link",
+    "enlaceListo": "Done. Send this link to {{correo}}:",
+    "enlaceUnaVez": "For security, the link is only shown now. If you lose it, cancel the invitation and create another.",
+    "invitacionesTitulo": "Invitations",
+    "venceEl": "expires on {{fecha}}",
+    "estadoInvitacion": {
+      "aceptada": "accepted",
+      "anulada": "cancelled",
+      "vencida": "expired",
+      "abierta": "open"
+    },
+    "anular": "Cancel",
+    "miembrosTitulo": "Members",
+    "miembrosDetalle": "Change any member’s roles or status. Activating a pending athlete lets them book.",
+    "estados": {
+      "pendiente": "Pending",
+      "activo": "Active",
+      "inactivo": "Inactive"
+    },
+    "estadoDe": "Status of {{nombre}}",
+    "rolesDe": "Roles of {{nombre}}",
+    "guardar": "Save",
+    "guardado": "Saved.",
+    "sinAdmin": "The gym needs at least one active admin.",
+    "sinNombre": "No name",
+    "error": "Could not complete. Check the details and your connection."
+  },
+  "invitacion": {
+    "titulo": "Invitation",
+    "detalle": "{{gym}} invites you to join as {{roles}}.",
+    "paraCorreo": "The invitation is for {{correo}}. Use that email to create your account or sign in.",
+    "crearCuenta": "Create my account",
+    "yaTengoCuenta": "I have an account, sign in",
+    "aceptar": "Accept the invitation",
+    "otraCuenta": "You signed in as {{actual}}, but the invitation is for {{correo}}. Sign in with that account.",
+    "noSirve": "This invitation no longer works: it expired, was used or was cancelled. Ask the {{gym}} admin for a new one.",
+    "error": "The invitation could not be accepted. Ask the gym admin for a new one."
   }
 }

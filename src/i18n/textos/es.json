@@ -20,7 +20,8 @@
     "pagos": "Pagos",
     "planes": "Planes",
     "irAdmin": "Ir a administración",
-    "irAtleta": "Ir a la vista de atleta"
+    "irAtleta": "Ir a la vista de atleta",
+    "equipo": "Equipo"
   },
   "pantallas": {
     "entrar": "Entrar",
@@ -37,7 +38,8 @@
     "atletas": "Atletas",
     "pagosAdmin": "Pagos",
     "planes": "Planes",
-    "muroAdmin": "Muro"
+    "muroAdmin": "Muro",
+    "equipo": "Equipo"
   },
   "pendiente": {
     "detalle": "Gym: {{gym}} · Pantalla pendiente ({{ticket}})."
@@ -216,5 +218,58 @@
     "errorCargar": "No pudimos cargar tu inicio. Recarga la página.",
     "completoTitulo": "Perfil completo al 100%",
     "completoPendiente": "Ya tienes todo listo. Solo falta que el gym active tu cuenta."
+  },
+  "equipo": {
+    "soloAdmin": "Esta sección es solo para el admin del gym.",
+    "invitarTitulo": "Invitar a alguien",
+    "invitarDetalle": "Crea un enlace para un coach o un admin. Solo sirve para ese correo, una vez, y vence en 7 días.",
+    "rolesTitulo": "Roles",
+    "roles": {
+      "admin": "Admin",
+      "coach": "Coach",
+      "atleta": "Atleta"
+    },
+    "rolesAyuda": {
+      "coach": "Da clases, pasa lista y reserva a nombre de atletas.",
+      "admin": "Maneja todo el gym: planes, pagos, horarios y equipo.",
+      "atleta": "También entrena y reserva sus propias clases."
+    },
+    "crearEnlace": "Crear enlace de invitación",
+    "enlaceListo": "Listo. Envía este enlace a {{correo}}:",
+    "enlaceUnaVez": "Por seguridad, el enlace solo se muestra ahora. Si lo pierdes, anula la invitación y crea otra.",
+    "invitacionesTitulo": "Invitaciones",
+    "venceEl": "vence el {{fecha}}",
+    "estadoInvitacion": {
+      "aceptada": "aceptada",
+      "anulada": "anulada",
+      "vencida": "vencida",
+      "abierta": "abierta"
+    },
+    "anular": "Anular",
+    "miembrosTitulo": "Miembros",
+    "miembrosDetalle": "Cambia los roles o el estado de cualquier miembro. Activar a un atleta pendiente le permite reservar.",
+    "estados": {
+      "pendiente": "Pendiente",
+      "activo": "Activo",
+      "inactivo": "Inactivo"
+    },
+    "estadoDe": "Estado de {{nombre}}",
+    "rolesDe": "Roles de {{nombre}}",
+    "guardar": "Guardar",
+    "guardado": "Guardado.",
+    "sinAdmin": "El gym necesita al menos un admin activo.",
+    "sinNombre": "Sin nombre",
+    "error": "No se pudo completar. Revisa los datos y tu conexión."
+  },
+  "invitacion": {
+    "titulo": "Invitación",
+    "detalle": "{{gym}} te invita a unirte como {{roles}}.",
+    "paraCorreo": "La invitación es para {{correo}}. Usa ese correo para crear tu cuenta o entrar.",
+    "crearCuenta": "Crear mi cuenta",
+    "yaTengoCuenta": "Ya tengo cuenta, entrar",
+    "aceptar": "Aceptar la invitación",
+    "otraCuenta": "Entraste con {{actual}}, pero la invitación es para {{correo}}. Entra con esa cuenta.",
+    "noSirve": "Esta invitación ya no sirve: venció, ya se usó o la anularon. Pide una nueva al admin de {{gym}}.",
+    "error": "No se pudo aceptar la invitación. Pide una nueva al admin del gym."
   }
 }

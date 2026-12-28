@@ -13,6 +13,8 @@ export const rutasAtleta = {
   pagos: (gym: string) => `/${gym}/pagos`,
   entrar: (gym: string) => `/${gym}/entrar`,
   recuperar: (gym: string) => `/${gym}/recuperar`,
+  /** El enlace que el admin envía a un coach (F1-04). */
+  invitacion: (gym: string, token: string) => `/${gym}/invitacion?token=${encodeURIComponent(token)}`,
   nuevaClave: (gym: string) => `/${gym}/nueva-clave`,
   /** Con el código, el enlace que comparte el admin abre el formulario directo. */
   registro: (gym: string, codigo?: string) =>
@@ -27,4 +29,5 @@ export const rutasAdmin = {
   pagos: (gym: string) => `/${gym}/admin/pagos`,
   planes: (gym: string) => `/${gym}/admin/planes`,
   muro: (gym: string) => `/${gym}/admin/muro`,
+  equipo: (gym: string) => `/${gym}/admin/equipo`,
 }

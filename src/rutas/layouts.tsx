@@ -9,6 +9,7 @@ import {
   Megaphone,
   Tags,
   User,
+  UserCog,
   Users,
   type LucideIcon,
 } from 'lucide-react'
@@ -58,6 +59,7 @@ export function LayoutAtleta() {
  */
 export function LayoutAdmin() {
   const { slug } = useGym()
+  const admin = useMembresia().roles.includes('admin')
   const enlaces: Enlace[] = [
     { a: rutasAdmin.panel(slug), texto: 'panel', icono: LayoutDashboard, exacto: true },
     { a: rutasAdmin.clases(slug), texto: 'clases', icono: CalendarDays },
@@ -66,6 +68,7 @@ export function LayoutAdmin() {
     { a: rutasAdmin.pagos(slug), texto: 'pagos', icono: CreditCard },
     { a: rutasAdmin.planes(slug), texto: 'planes', icono: Tags },
     { a: rutasAdmin.muro(slug), texto: 'muro', icono: Megaphone },
+    ...(admin ? [{ a: rutasAdmin.equipo(slug), texto: 'equipo' as const, icono: UserCog }] : []),
   ]
 
   return (

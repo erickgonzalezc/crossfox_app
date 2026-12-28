@@ -61,13 +61,15 @@ El `(select ...)` alrededor de cada función no es decorativo: hace que Postgres
 |---|---|---|---|
 | `gyms` | L (su gym, sin el código de registro) | L (sin el código) | L, E; leer y cambiar el código por F |
 | `miembros` | L, E propio (solo datos de perfil); nombre y foto de quienes van a su misma clase, por F | L (todos los del gym) | L, E; roles y estado por F |
-| `invitaciones` | — | — | L, C, B |
+| `invitaciones` | — | — | L (sin el hash del token); crear y anular por F |
 | `fichas_salud` | L, C, E propio | F, de sus atletas (queda en auditoría) | F (queda en auditoría) |
 | `contactos_emergencia` | L, C, E, B propio | L de sus atletas | L |
 | `consentimientos` | L propio; aceptar y revocar por F | — | L |
 | `solicitudes_datos` | L, C propio | — | L; resolver por F |
 
 - **El código de registro solo lo ve el admin (F1-11).** El permiso de lectura de `gyms` es por columna y deja fuera `codigo_registro`. El admin lo lee con `mi_codigo_registro()` y lo cambia con `rotar_codigo_registro()`. Antes de mostrar el formulario, `/registro` pregunta con `codigo_registro_valido()` si el código sirve: la respuesta es sí o no, nunca el código. `unirme_al_gym()` exige el código vigente a quien todavía no es miembro.
+- **Invitaciones (F1-04):** el admin crea un enlace con `crear_invitacion(gym, correo, roles)`. La base guarda solo el hash del token. El enlace sirve una vez, vence en 7 días y solo lo acepta la cuenta con ese correo, con `aceptar_invitacion()`, que la deja activa con esos roles (o se los suma si ya era miembro). `invitacion_publica()` le muestra a quien tiene el enlace para qué correo y roles es.
+- **Roles y estado** solo los cambia el admin con `asignar_roles(miembro, roles, estado)`, que deja auditoría y nunca deja al gym sin un admin activo.
 - **El atleta no puede cambiar sus propios roles ni su estado.** El permiso de `update` sobre `miembros` se da solo por columna (nombre, apellidos, teléfono, fecha de nacimiento, foto).
 - **Ni el coach ni el admin leen `fichas_salud` directo.** La consultan con `leer_ficha_salud(miembro_id)`, que registra cada consulta en la auditoría, como pide F1-16. Crear y editar la ficha también queda en la auditoría, con un trigger. El resumen `alerta_coach` le llega al coach en el pase de lista (F5-11) sin abrir la ficha.
 - **Consentimientos (F1-08):** se aceptan con `aceptar_consentimiento()` y se revocan con `revocar_consentimiento()`, que solo aceptan la versión vigente del texto (`privado.version_vigente()`) y dejan auditoría. Revocar pone fecha a `revocado_en`, nunca borra la fila. El descargo no se revoca. Revocar el permiso de datos de salud borra la ficha de salud.

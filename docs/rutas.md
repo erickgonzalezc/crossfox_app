@@ -10,6 +10,7 @@ Toda la app vive en **un solo dominio**, y el gym va en la primera parte de la U
 | `/{gym}/entrar` | Acceso | Iniciar sesión | F1-01 |
 | `/{gym}/recuperar` | Acceso | Pedir el enlace para poner una contraseña nueva | F1-09 |
 | `/{gym}/nueva-clave` | Acceso | Poner la contraseña nueva: llega el enlace del correo, o desde el perfil | F1-09 |
+| `/{gym}/invitacion` | Acceso | Abrir la invitación de un coach (`?token=...`) y aceptarla | F1-04 |
 | `/{gym}/registro` | Acceso | Crear cuenta con el enlace del gym (`?codigo=...`); sin código, la pantalla lo pide | F1-11 |
 | `/{gym}` | Atleta | Inicio; mientras el perfil no esté completo, bienvenida con lo que falta | F1-14 |
 | `/{gym}/reservas` | Atleta | Calendario y reservas | F3-07 |
@@ -27,6 +28,7 @@ Toda la app vive en **un solo dominio**, y el gym va en la primera parte de la U
 | `/{gym}/admin/pagos` | Admin | Pagos pendientes | F2-07 |
 | `/{gym}/admin/planes` | Admin | Planes | F2-02 |
 | `/{gym}/admin/muro` | Admin | Publicar en el muro | F7-07 |
+| `/{gym}/admin/equipo` | Admin (solo rol admin) | Invitar coaches y asignar roles y estado | F1-04 |
 
 Las pantallas que todavía no existen son un marcador que indica el ticket que las construye. Las rutas están en [src/rutas/router.tsx](../src/rutas/router.tsx), y las pantallas arman los enlaces con [src/rutas/rutas.ts](../src/rutas/rutas.ts), nunca escribiendo la URL a mano.
 

@@ -8,8 +8,13 @@ import { useGym } from '@/rutas/contexto-gym'
 import { rutasAtleta } from '@/rutas/rutas'
 import { useSesion } from '@/sesion/contexto-sesion'
 import { CLAVE_MINIMA, errorAuth, type ErrorAuth } from '@/sesion/errores-auth'
+import { leerInvitacion, verInvitacion } from '@/sesion/invitacion'
 
-type Codigo = { estado: 'verificando' } | { estado: 'pedir'; invalido: boolean } | { estado: 'valido'; codigo: string }
+type Codigo =
+  | { estado: 'verificando' }
+  | { estado: 'pedir'; invalido: boolean }
+  | { estado: 'valido'; codigo: string }
+  | { estado: 'invitacion'; token: string; correo: string }
 
 /** El código como lo guarda la base: sin espacios y en mayúsculas. */
 const normalizar = (codigo: string) => codigo.replace(/\s/g, '').toUpperCase()
@@ -25,7 +30,11 @@ export function Registro() {
   const sesion = useSesion()
   const [parametros] = useSearchParams()
   const codigoEnlace = normalizar(parametros.get('codigo') ?? '')
-  const [codigo, setCodigo] = useState<Codigo>(codigoEnlace ? { estado: 'verificando' } : { estado: 'pedir', invalido: false })
+  // Con una invitación de coach guardada (F1-04) no hace falta el código del gym.
+  const [invitacion] = useState(() => leerInvitacion(gym.slug))
+  const [codigo, setCodigo] = useState<Codigo>(
+    codigoEnlace || invitacion ? { estado: 'verificando' } : { estado: 'pedir', invalido: false },
+  )
 
   const comprobar = (candidato: string) =>
     supabase
@@ -39,8 +48,19 @@ export function Registro() {
 
   useEffect(() => {
     let vigente = true
-    // El estado ya empieza en 'verificando' cuando el enlace trae el código.
-    if (codigoEnlace) void comprobar(codigoEnlace).then((c) => vigente && setCodigo(c))
+    // El estado ya empieza en 'verificando' cuando hay invitación o el enlace trae el código.
+    if (invitacion) {
+      void verInvitacion(gym.slug, invitacion)
+        .catch(() => null)
+        .then((inv) => {
+          if (!vigente) return
+          if (inv) setCodigo({ estado: 'invitacion', token: invitacion, correo: inv.correo })
+          else if (codigoEnlace) void comprobar(codigoEnlace).then((c) => vigente && setCodigo(c))
+          else setCodigo({ estado: 'pedir', invalido: false })
+        })
+    } else if (codigoEnlace) {
+      void comprobar(codigoEnlace).then((c) => vigente && setCodigo(c))
+    }
     return () => {
       vigente = false
     }
@@ -56,6 +76,9 @@ export function Registro() {
   }
   if (codigo.estado === 'pedir') {
     return <PedirCodigo inicial={codigoEnlace} invalido={codigo.invalido} alEnviar={verificar} />
+  }
+  if (codigo.estado === 'invitacion') {
+    return <FormularioRegistro codigo="" invitacion={codigo.token} correoInvitado={codigo.correo} />
   }
   return <FormularioRegistro codigo={codigo.codigo} />
 }
@@ -114,12 +137,20 @@ function EnlaceEntrar() {
   )
 }
 
-function FormularioRegistro({ codigo }: { codigo: string }) {
+function FormularioRegistro({
+  codigo,
+  invitacion,
+  correoInvitado,
+}: {
+  codigo: string
+  invitacion?: string
+  correoInvitado?: string
+}) {
   const { t } = useTranslation()
   const gym = useGym()
   const [nombre, setNombre] = useState('')
   const [apellidos, setApellidos] = useState('')
-  const [correo, setCorreo] = useState('')
+  const [correo, setCorreo] = useState(correoInvitado ?? '')
   const [clave, setClave] = useState('')
   const [ocupado, setOcupado] = useState(false)
   const [error, setError] = useState<ErrorAuth | null>(null)
@@ -139,7 +170,13 @@ function FormularioRegistro({ codigo }: { codigo: string }) {
       options: {
         emailRedirectTo: `${window.location.origin}${rutasAtleta.entrar(gym.slug)}`,
         // /entrar usa estos datos para unir la cuenta al gym la primera vez.
-        data: { nombre: nombre.trim(), apellidos: apellidos.trim(), registro_gym: gym.slug, registro_codigo: codigo },
+        data: {
+          nombre: nombre.trim(),
+          apellidos: apellidos.trim(),
+          registro_gym: gym.slug,
+          registro_codigo: codigo,
+          ...(invitacion ? { registro_invitacion: invitacion } : {}),
+        },
       },
     })
     if (error) {
@@ -183,6 +220,7 @@ function FormularioRegistro({ codigo }: { codigo: string }) {
             inputMode="email"
             required
             value={correo}
+            readOnly={!!correoInvitado} // la invitación es para ese correo
             onChange={(e) => setCorreo(e.target.value)}
           />
           <Campo

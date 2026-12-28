@@ -1,0 +1,318 @@
+import { Check, Copy, Share2, UserPlus } from 'lucide-react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { Aviso, BotonPrincipal, Campo } from '@/components/formulario'
+import { Button } from '@/components/ui/button'
+import { formatearFecha } from '@/i18n/formato'
+import { supabase } from '@/lib/supabase'
+import { cn } from '@/lib/utils'
+import { useGym } from '@/rutas/contexto-gym'
+import { rutasAtleta } from '@/rutas/rutas'
+import { useMembresia } from '@/sesion/contexto-membresia'
+
+type Rol = 'admin' | 'coach' | 'atleta'
+type Estado = 'pendiente' | 'activo' | 'inactivo'
+const ROLES: Rol[] = ['coach', 'admin', 'atleta']
+const ESTADOS: Estado[] = ['pendiente', 'activo', 'inactivo']
+
+type Miembro = { id: string; nombre: string; apellidos: string; roles: Rol[]; estado: Estado }
+type InvitacionFila = {
+  id: string
+  correo: string
+  roles: Rol[]
+  expira_en: string
+  aceptada_en: string | null
+  anulada_en: string | null
+}
+
+/**
+ * /{gym}/admin/equipo (F1-04): el admin invita coaches por enlace y cambia
+ * los roles y el estado de los miembros. Solo para el rol admin.
+ */
+export function Equipo() {
+  const { t } = useTranslation()
+  const membresia = useMembresia()
+  const [recargas, setRecargas] = useState(0)
+  const recargar = () => setRecargas((r) => r + 1)
+
+  if (!membresia.roles.includes('admin')) {
+    return <Aviso tipo="error">{t('equipo.soloAdmin')}</Aviso>
+  }
+
+  return (
+    <div className="flex max-w-2xl flex-col gap-6">
+      <h1 className="titulo text-[34px]">{t('pantallas.equipo')}</h1>
+      <Invitar alCrear={recargar} />
+      <Invitaciones recargas={recargas} alCambiar={recargar} />
+      <Miembros recargas={recargas} />
+    </div>
+  )
+}
+
+function Invitar({ alCrear }: { alCrear: () => void }) {
+  const { t } = useTranslation()
+  const gym = useGym()
+  const { gymId } = useMembresia()
+  const [correo, setCorreo] = useState('')
+  const [roles, setRoles] = useState<Rol[]>(['coach', 'atleta'])
+  const [ocupado, setOcupado] = useState(false)
+  const [error, setError] = useState(false)
+  const [enlace, setEnlace] = useState<{ url: string; correo: string } | null>(null)
+  const [copiado, setCopiado] = useState(false)
+
+  const alternar = (rol: Rol) => setRoles(roles.includes(rol) ? roles.filter((r) => r !== rol) : [...roles, rol])
+
+  async function crear(evento: FormEvent) {
+    evento.preventDefault()
+    setOcupado(true)
+    setError(false)
+    const destino = correo.trim().toLowerCase()
+    const { data, error } = await supabase.rpc('crear_invitacion', { p_gym_id: gymId, p_correo: destino, p_roles: roles })
+    setOcupado(false)
+    if (error) {
+      setError(true)
+      return
+    }
+    setEnlace({ url: `${window.location.origin}${rutasAtleta.invitacion(gym.slug, data)}`, correo: destino })
+    setCorreo('')
+    setCopiado(false)
+    alCrear()
+  }
+
+  async function copiar() {
+    if (!enlace) return
+    await navigator.clipboard.writeText(enlace.url).then(() => setCopiado(true), () => setError(true))
+  }
+
+  return (
+    <section className="flex flex-col gap-4 rounded-2xl border bg-card p-5">
+      <div className="flex flex-col gap-1">
+        <h2 className="titulo text-2xl">{t('equipo.invitarTitulo')}</h2>
+        <p className="text-sm text-muted-foreground">{t('equipo.invitarDetalle')}</p>
+      </div>
+
+      <form onSubmit={crear} className="flex flex-col gap-4">
+        <Campo
+          etiqueta={t('auth.correo')}
+          type="email"
+          inputMode="email"
+          autoComplete="off"
+          required
+          value={correo}
+          onChange={(e) => setCorreo(e.target.value)}
+        />
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-1.5 text-sm font-semibold">{t('equipo.rolesTitulo')}</legend>
+          {ROLES.map((rol) => (
+            <label key={rol} className="flex items-start gap-3 text-sm">
+              <input
+                type="checkbox"
+                checked={roles.includes(rol)}
+                onChange={() => alternar(rol)}
+                className="mt-0.5 size-5 shrink-0 accent-primary"
+              />
+              <span>
+                <span className="font-semibold">{t(`equipo.roles.${rol}`)}</span>
+                <span className="block text-muted-foreground">{t(`equipo.rolesAyuda.${rol}`)}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+        {error && <Aviso tipo="error">{t('equipo.error')}</Aviso>}
+        <BotonPrincipal type="submit" disabled={roles.length === 0} ocupado={ocupado} textoOcupado={t('auth.enviando')}>
+          <UserPlus aria-hidden />
+          {t('equipo.crearEnlace')}
+        </BotonPrincipal>
+      </form>
+
+      {enlace && (
+        <div className="flex flex-col gap-3 rounded-xl border border-exito p-4">
+          <p className="text-sm">{t('equipo.enlaceListo', { correo: enlace.correo })}</p>
+          <span className="text-sm break-all text-muted-foreground">{enlace.url}</span>
+          <div className="flex flex-wrap gap-2">
+            <Button className="h-11 rounded-xl font-bold" onClick={() => void copiar()}>
+              {copiado ? <Check aria-hidden /> : <Copy aria-hidden />}
+              {t(copiado ? 'enlaceRegistro.copiado' : 'enlaceRegistro.copiar')}
+            </Button>
+            {typeof navigator.share === 'function' && (
+              <Button
+                variant="outline"
+                className="h-11 rounded-xl"
+                onClick={() => navigator.share({ title: gym.nombre, url: enlace.url }).catch(() => {})}
+              >
+                <Share2 aria-hidden />
+                {t('enlaceRegistro.compartir')}
+              </Button>
+            )}
+          </div>
+          <p className="text-xs text-muted-foreground">{t('equipo.enlaceUnaVez')}</p>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function Invitaciones({ recargas, alCambiar }: { recargas: number; alCambiar: () => void }) {
+  const { t } = useTranslation()
+  const { gymId } = useMembresia()
+  const [filas, setFilas] = useState<InvitacionFila[] | null>(null)
+
+  useEffect(() => {
+    let vigente = true
+    supabase
+      .from('invitaciones')
+      .select('id, correo, roles, expira_en, aceptada_en, anulada_en')
+      .eq('gym_id', gymId)
+      .order('creada_en', { ascending: false })
+      .limit(20)
+      .then(({ data }) => vigente && setFilas((data ?? []) as InvitacionFila[]))
+    return () => {
+      vigente = false
+    }
+  }, [gymId, recargas])
+
+  if (!filas || filas.length === 0) return null
+
+  const estadoDe = (i: InvitacionFila) =>
+    i.aceptada_en ? 'aceptada' : i.anulada_en ? 'anulada' : new Date(i.expira_en) < new Date() ? 'vencida' : 'abierta'
+
+  async function anular(id: string) {
+    await supabase.rpc('anular_invitacion', { p_invitacion_id: id })
+    alCambiar()
+  }
+
+  return (
+    <section className="flex flex-col gap-3 rounded-2xl border bg-card p-5">
+      <h2 className="titulo text-2xl">{t('equipo.invitacionesTitulo')}</h2>
+      <ul className="flex flex-col divide-y">
+        {filas.map((i) => {
+          const estado = estadoDe(i)
+          return (
+            <li key={i.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3">
+              <span className="flex-1 text-sm">
+                <span className="block font-semibold break-all">{i.correo}</span>
+                <span className="text-muted-foreground">
+                  {i.roles.map((r) => t(`equipo.roles.${r}`)).join(', ')} ·{' '}
+                  {estado === 'abierta'
+                    ? t('equipo.venceEl', { fecha: formatearFecha(new Date(i.expira_en)) })
+                    : t(`equipo.estadoInvitacion.${estado}`)}
+                </span>
+              </span>
+              {estado === 'abierta' && (
+                <Button variant="ghost" className="h-10 rounded-xl" onClick={() => void anular(i.id)}>
+                  {t('equipo.anular')}
+                </Button>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
+function Miembros({ recargas }: { recargas: number }) {
+  const { t } = useTranslation()
+  const { gymId } = useMembresia()
+  const [miembros, setMiembros] = useState<Miembro[] | null>(null)
+
+  useEffect(() => {
+    let vigente = true
+    supabase
+      .from('miembros')
+      .select('id, nombre, apellidos, roles, estado')
+      .eq('gym_id', gymId)
+      .order('nombre')
+      .then(({ data }) => vigente && setMiembros((data ?? []) as Miembro[]))
+    return () => {
+      vigente = false
+    }
+  }, [gymId, recargas])
+
+  return (
+    <section className="flex flex-col gap-3 rounded-2xl border bg-card p-5">
+      <div className="flex flex-col gap-1">
+        <h2 className="titulo text-2xl">{t('equipo.miembrosTitulo')}</h2>
+        <p className="text-sm text-muted-foreground">{t('equipo.miembrosDetalle')}</p>
+      </div>
+      {miembros === null && <div className="h-24" aria-busy="true" />}
+      <ul className="flex flex-col divide-y">
+        {miembros?.map((m) => <FilaMiembro key={m.id} miembro={m} />)}
+      </ul>
+    </section>
+  )
+}
+
+function FilaMiembro({ miembro }: { miembro: Miembro }) {
+  const { t } = useTranslation()
+  const [roles, setRoles] = useState(miembro.roles)
+  const [estado, setEstado] = useState(miembro.estado)
+  const [guardado, setGuardado] = useState({ roles: miembro.roles, estado: miembro.estado })
+  const [aviso, setAviso] = useState<'ok' | 'error' | 'sinAdmin' | null>(null)
+  const cambio = estado !== guardado.estado || [...roles].sort().join() !== [...guardado.roles].sort().join()
+
+  const alternar = (rol: Rol) => {
+    setRoles(roles.includes(rol) ? roles.filter((r) => r !== rol) : [...roles, rol])
+    setAviso(null)
+  }
+
+  async function guardar() {
+    const { error } = await supabase.rpc('asignar_roles', { p_miembro_id: miembro.id, p_roles: roles, p_estado: estado })
+    if (error) {
+      setAviso(error.code === '23514' && roles.length > 0 ? 'sinAdmin' : 'error')
+      return
+    }
+    setGuardado({ roles, estado })
+    setAviso('ok')
+  }
+
+  const nombre = `${miembro.nombre} ${miembro.apellidos}`.trim() || t('equipo.sinNombre')
+
+  return (
+    <li className="flex flex-col gap-2 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="font-semibold">{nombre}</span>
+        <select
+          value={estado}
+          onChange={(e) => {
+            setEstado(e.target.value as Estado)
+            setAviso(null)
+          }}
+          aria-label={t('equipo.estadoDe', { nombre })}
+          className="h-10 rounded-[10px] border bg-background px-2 text-sm"
+        >
+          {ESTADOS.map((e) => (
+            <option key={e} value={e}>
+              {t(`equipo.estados.${e}`)}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t('equipo.rolesDe', { nombre })}>
+        {ROLES.map((rol) => (
+          <button
+            key={rol}
+            type="button"
+            aria-pressed={roles.includes(rol)}
+            onClick={() => alternar(rol)}
+            className={cn(
+              'h-9 rounded-full border px-3 text-sm',
+              roles.includes(rol) ? 'border-primary bg-primary text-primary-foreground' : 'text-muted-foreground',
+            )}
+          >
+            {t(`equipo.roles.${rol}`)}
+          </button>
+        ))}
+        {cambio && (
+          <Button className="h-9 rounded-full" disabled={roles.length === 0} onClick={() => void guardar()}>
+            {t('equipo.guardar')}
+          </Button>
+        )}
+      </div>
+      {aviso === 'ok' && <p className="text-sm text-exito">{t('equipo.guardado')}</p>}
+      {aviso === 'sinAdmin' && <Aviso tipo="error">{t('equipo.sinAdmin')}</Aviso>}
+      {aviso === 'error' && <Aviso tipo="error">{t('equipo.error')}</Aviso>}
+    </li>
+  )
+}
