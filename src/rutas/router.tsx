@@ -7,7 +7,7 @@ import { Pendiente } from '@/paginas/pendiente'
 import { Registro } from '@/paginas/registro'
 import { GymRaiz } from './gym'
 import { LayoutAdmin, LayoutAtleta } from './layouts'
-import { RequiereSesion } from './requiere-sesion'
+import { RequiereSesion, RequiereStaff } from './requiere-sesion'
 
 // Mapa de URL (docs/rutas.md). Las pantallas pendientes indican el ticket que las construye.
 export const router = createBrowserRouter([
@@ -38,16 +38,22 @@ export const router = createBrowserRouter([
                 ],
               },
               {
+                // Solo coach y admin; el atleta ve acceso denegado.
                 path: 'admin',
-                Component: LayoutAdmin,
+                Component: RequiereStaff,
                 children: [
-                  { index: true, element: <Pendiente pantalla="panel" ticket="F6-01" /> },
-                  { path: 'clases', element: <Pendiente pantalla="clases" ticket="F3-01" /> },
-                  { path: 'wod', element: <Pendiente pantalla="editorWod" ticket="F4-02" /> },
-                  { path: 'atletas', element: <Pendiente pantalla="atletas" ticket="F6-02" /> },
-                  { path: 'pagos', element: <Pendiente pantalla="pagosAdmin" ticket="F2-07" /> },
-                  { path: 'planes', element: <Pendiente pantalla="planes" ticket="F2-02" /> },
-                  { path: 'muro', element: <Pendiente pantalla="muroAdmin" ticket="F7-07" /> },
+                  {
+                    Component: LayoutAdmin,
+                    children: [
+                      { index: true, element: <Pendiente pantalla="panel" ticket="F6-01" /> },
+                      { path: 'clases', element: <Pendiente pantalla="clases" ticket="F3-01" /> },
+                      { path: 'wod', element: <Pendiente pantalla="editorWod" ticket="F4-02" /> },
+                      { path: 'atletas', element: <Pendiente pantalla="atletas" ticket="F6-02" /> },
+                      { path: 'pagos', element: <Pendiente pantalla="pagosAdmin" ticket="F2-07" /> },
+                      { path: 'planes', element: <Pendiente pantalla="planes" ticket="F2-02" /> },
+                      { path: 'muro', element: <Pendiente pantalla="muroAdmin" ticket="F7-07" /> },
+                    ],
+                  },
                 ],
               },
             ],

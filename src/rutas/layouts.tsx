@@ -5,6 +5,7 @@ import {
   House,
   LogOut,
   LayoutDashboard,
+  Smartphone,
   Megaphone,
   Tags,
   User,
@@ -12,12 +13,14 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet } from 'react-router'
 
 import { SelectorIdioma } from '@/i18n/selector-idioma'
 import type es from '@/i18n/textos/es.json'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
+import { useMembresia } from '@/sesion/contexto-membresia'
+import { esStaff } from '@/sesion/membresia'
 import { useGym } from './contexto-gym'
 import { rutasAdmin, rutasAtleta } from './rutas'
 
@@ -26,6 +29,7 @@ type Enlace = { a: string; texto: keyof typeof es.nav; icono: LucideIcon; exacto
 /** Sección del atleta: contenido arriba y navegación fija abajo, pensada para el celular. */
 export function LayoutAtleta() {
   const { slug } = useGym()
+  const staff = esStaff(useMembresia())
   const enlaces: Enlace[] = [
     { a: rutasAtleta.inicio(slug), texto: 'inicio', icono: House, exacto: true },
     { a: rutasAtleta.reservas(slug), texto: 'reservas', icono: CalendarDays },
@@ -36,7 +40,9 @@ export function LayoutAtleta() {
 
   return (
     <div className="flex min-h-svh flex-col">
-      <EncabezadoGym />
+      <EncabezadoGym
+        cambiarVista={staff ? { a: rutasAdmin.panel(slug), texto: 'irAdmin', icono: LayoutDashboard } : undefined}
+      />
       <main className="flex-1 px-5 pt-1 pb-24">
         <Outlet />
       </main>
@@ -46,9 +52,9 @@ export function LayoutAtleta() {
 }
 
 /**
- * Sección de coach y admin. Solo cambia la experiencia: quién puede ver qué
- * lo deciden el rol y RLS en la base (docs/reglas-de-acceso.md). El bloqueo
- * por rol en la pantalla llega en F1-15.
+ * Sección de coach y admin; RequiereStaff deja pasar solo a esos roles. Es
+ * experiencia: quién puede ver qué lo deciden el rol y RLS en la base
+ * (docs/reglas-de-acceso.md).
  */
 export function LayoutAdmin() {
   const { slug } = useGym()
@@ -69,7 +75,7 @@ export function LayoutAdmin() {
         className="sticky top-0 overflow-x-auto md:h-svh md:w-56 md:flex-col md:justify-start md:border-t-0 md:border-r"
       />
       <div className="flex-1">
-        <EncabezadoGym />
+        <EncabezadoGym cambiarVista={{ a: rutasAtleta.inicio(slug), texto: 'irAtleta', icono: Smartphone }} />
         <main className="px-5 pt-1 pb-8 md:px-8">
           <Outlet />
         </main>
@@ -78,8 +84,11 @@ export function LayoutAdmin() {
   )
 }
 
-/** Logo y nombre del gym arriba de cada pantalla, con el selector de idioma. */
-function EncabezadoGym() {
+/**
+ * Logo y nombre del gym arriba de cada pantalla, con el selector de idioma.
+ * Coach y admin tienen además el botón para pasar de una vista a la otra.
+ */
+function EncabezadoGym({ cambiarVista }: { cambiarVista?: Enlace }) {
   const { t } = useTranslation()
   const { nombre } = useGym()
 
@@ -92,13 +101,23 @@ function EncabezadoGym() {
       </div>
       <div className="flex items-center gap-2">
         <SelectorIdioma />
+        {cambiarVista && (
+          <Link
+            to={cambiarVista.a}
+            aria-label={t(`nav.${cambiarVista.texto}`)}
+            title={t(`nav.${cambiarVista.texto}`)}
+            className={botonIcono}
+          >
+            <cambiarVista.icono className="size-5" aria-hidden />
+          </Link>
+        )}
         {/* Al cerrar sesión, RequiereSesion lleva a /entrar. */}
         <button
           type="button"
           aria-label={t('auth.salir')}
           title={t('auth.salir')}
           onClick={() => void supabase.auth.signOut()}
-          className="flex size-11 items-center justify-center rounded-xl border bg-card text-muted-foreground hover:text-foreground"
+          className={botonIcono}
         >
           <LogOut className="size-5" aria-hidden />
         </button>
@@ -106,6 +125,9 @@ function EncabezadoGym() {
     </header>
   )
 }
+
+const botonIcono =
+  'flex size-11 items-center justify-center rounded-xl border bg-card text-muted-foreground hover:text-foreground'
 
 function Navegacion({ enlaces, className }: { enlaces: Enlace[]; className?: string }) {
   const { t } = useTranslation()

@@ -18,7 +18,9 @@
     "clases": "Classes",
     "atletas": "Athletes",
     "pagos": "Payments",
-    "planes": "Plans"
+    "planes": "Plans",
+    "irAdmin": "Go to admin",
+    "irAtleta": "Go to athlete view"
   },
   "pantallas": {
     "entrar": "Sign in",
@@ -46,7 +48,8 @@
     "generalTitulo": "Something went wrong",
     "generalDetalle": "Reload the page. If the problem continues, let your gym know.",
     "cargaGymTitulo": "We couldn't load your gym",
-    "cargaGymDetalle": "Check your connection and reload the page."
+    "cargaGymDetalle": "Check your connection and reload the page.",
+    "reintentar": "Try again"
   },
   "auth": {
     "correo": "Email",
@@ -75,6 +78,9 @@
     "otraCuenta": "Sign in with another account",
     "inactivoTitulo": "Your account is inactive in this gym",
     "inactivoDetalle": "Talk to the gym to reactivate it.",
+    "sinAccesoTitulo": "No access",
+    "sinAccesoDetalle": "This section is only for the gym’s coaches and admins.",
+    "irMiInicio": "Go to my home",
     "errores": {
       "credenciales": "Wrong email or password.",
       "sinConfirmar": "First confirm your email with the link we sent you.",

@@ -27,7 +27,11 @@ Por ahora cada pantalla es un marcador que indica el ticket que la construye. La
 
 ## La sección admin no es seguridad
 
-`/{gym}/admin` es la sección de coaches y admin, pero la URL solo cambia lo que se ve. Quién puede leer o cambiar cada dato lo deciden el rol y RLS en la base de datos ([reglas-de-acceso.md](reglas-de-acceso.md)). En F1-15 la pantalla mostrará "acceso denegado" a quien no tenga el rol, como ayuda, no como protección.
+`/{gym}/admin` es la sección de coaches y admin, pero la URL solo cambia lo que se ve. Quién puede leer o cambiar cada dato lo deciden el rol y RLS en la base de datos ([reglas-de-acceso.md](reglas-de-acceso.md)). La app lo refleja como ayuda, no como protección:
+
+- Las secciones con sesión cargan la membresía del gym una vez. Si no hay sesión, si no soy miembro o si estoy inactivo, llevan a `/{gym}/entrar`, que explica cada caso.
+- `/{gym}/admin` muestra "Sin acceso" a quien no tenga el rol coach o admin, con un botón a su inicio.
+- Coach y admin tienen en el encabezado un botón para pasar de la vista de atleta a la de admin y al revés.
 
 ## Slug del gym
 
