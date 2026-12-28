@@ -9,6 +9,8 @@ export const rutasAtleta = {
   perfil: (gym: string) => `/${gym}/perfil`,
   pagos: (gym: string) => `/${gym}/pagos`,
   entrar: (gym: string) => `/${gym}/entrar`,
+  recuperar: (gym: string) => `/${gym}/recuperar`,
+  nuevaClave: (gym: string) => `/${gym}/nueva-clave`,
   /** Con el código, el enlace que comparte el admin abre el formulario directo. */
   registro: (gym: string, codigo?: string) =>
     codigo ? `/${gym}/registro?codigo=${encodeURIComponent(codigo)}` : `/${gym}/registro`,

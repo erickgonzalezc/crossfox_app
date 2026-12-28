@@ -101,6 +101,11 @@ function FormularioEntrar() {
             onChange={(e) => setClave(e.target.value)}
           />
         )}
+        {modo === 'clave' && (
+          <Link to={rutasAtleta.recuperar(gym.slug)} className="-mt-1 self-end text-sm font-semibold text-primary">
+            {t('auth.olvideClave')}
+          </Link>
+        )}
         {error && <Aviso tipo="error">{t(`auth.errores.${error}`)}</Aviso>}
         {enlaceEnviado && <Aviso tipo="ok">{t('auth.enlaceEnviado', { correo: correo.trim() })}</Aviso>}
         <BotonPrincipal type="submit" ocupado={ocupado} textoOcupado={t('auth.enviando')}>

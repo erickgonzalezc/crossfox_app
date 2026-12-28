@@ -85,13 +85,29 @@
     "codigoDetalle": "To create your account you need the {{gym}} code. Ask the gym for it or open the link they shared with you.",
     "codigoInvalido": "That code does not work for {{gym}}. Ask the gym for the current code or link.",
     "continuar": "Continue",
+    "olvideClave": "Forgot your password?",
+    "recuperarTitulo": "Reset password",
+    "recuperarDetalle": "Enter your account email and we will send you a link to set a new password.",
+    "recuperarEnviado": "If {{correo}} has an account, you will get a link to set a new password. Open it on this same phone.",
+    "volverEntrar": "Back to sign in",
+    "nuevaClaveTitulo": "New password",
+    "nuevaClaveDetalle": "Enter the new password for {{correo}}.",
+    "claveNueva": "New password",
+    "claveRepetir": "Repeat the password",
+    "clavesNoCoinciden": "The passwords do not match.",
+    "guardarClave": "Save password",
+    "claveCambiada": "Done, your password is changed.",
+    "enlaceVencido": "The link expired or was already used. Ask for a new one and open it in this same browser.",
+    "pedirOtroEnlace": "Ask for another link",
+    "cambiarClave": "Change password",
     "errores": {
       "credenciales": "Wrong email or password.",
       "sinConfirmar": "First confirm your email with the link we sent you.",
       "yaExiste": "There's already an account with that email. Sign in with your password.",
       "claveDebil": "The password is too weak. Use at least 8 characters.",
       "demasiados": "Too many attempts. Wait a few minutes and try again.",
-      "general": "Couldn't finish. Check your connection and try again."
+      "general": "Couldn't finish. Check your connection and try again.",
+      "mismaClave": "The new password must be different from the old one."
     }
   },
   "perfil": {

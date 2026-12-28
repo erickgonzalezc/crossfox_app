@@ -85,13 +85,29 @@
     "codigoDetalle": "Para crear tu cuenta necesitas el código de {{gym}}. Pídeselo al gym o abre el enlace que te compartieron.",
     "codigoInvalido": "Ese código no sirve para {{gym}}. Pide el código o el enlace actualizado al gym.",
     "continuar": "Continuar",
+    "olvideClave": "¿Olvidaste tu contraseña?",
+    "recuperarTitulo": "Recuperar contraseña",
+    "recuperarDetalle": "Escribe el correo de tu cuenta y te enviamos un enlace para poner una contraseña nueva.",
+    "recuperarEnviado": "Si {{correo}} tiene una cuenta, te llegará un enlace para poner una contraseña nueva. Ábrelo en este mismo celular.",
+    "volverEntrar": "Volver a entrar",
+    "nuevaClaveTitulo": "Nueva contraseña",
+    "nuevaClaveDetalle": "Escribe la contraseña nueva para {{correo}}.",
+    "claveNueva": "Contraseña nueva",
+    "claveRepetir": "Repite la contraseña",
+    "clavesNoCoinciden": "Las contraseñas no coinciden.",
+    "guardarClave": "Guardar contraseña",
+    "claveCambiada": "Listo, tu contraseña quedó cambiada.",
+    "enlaceVencido": "El enlace venció o ya se usó. Pide uno nuevo y ábrelo en este mismo navegador.",
+    "pedirOtroEnlace": "Pedir otro enlace",
+    "cambiarClave": "Cambiar contraseña",
     "errores": {
       "credenciales": "Correo o contraseña incorrectos.",
       "sinConfirmar": "Primero confirma tu correo con el enlace que te enviamos.",
       "yaExiste": "Ya hay una cuenta con ese correo. Entra con tu contraseña.",
       "claveDebil": "La contraseña es muy débil. Usa al menos 8 caracteres.",
       "demasiados": "Demasiados intentos. Espera unos minutos y vuelve a probar.",
-      "general": "No se pudo completar. Revisa tu conexión y vuelve a probar."
+      "general": "No se pudo completar. Revisa tu conexión y vuelve a probar.",
+      "mismaClave": "La contraseña nueva tiene que ser distinta de la anterior."
     }
   },
   "perfil": {

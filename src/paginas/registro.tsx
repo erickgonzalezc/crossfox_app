@@ -7,9 +7,7 @@ import { supabase } from '@/lib/supabase'
 import { useGym } from '@/rutas/contexto-gym'
 import { rutasAtleta } from '@/rutas/rutas'
 import { useSesion } from '@/sesion/contexto-sesion'
-import { errorAuth, type ErrorAuth } from '@/sesion/errores-auth'
-
-const CLAVE_MINIMA = 8
+import { CLAVE_MINIMA, errorAuth, type ErrorAuth } from '@/sesion/errores-auth'
 
 type Codigo = { estado: 'verificando' } | { estado: 'pedir'; invalido: boolean } | { estado: 'valido'; codigo: string }
 
