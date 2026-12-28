@@ -7,6 +7,7 @@ export const rutasAtleta = {
   wod: (gym: string) => `/${gym}/wod`,
   muro: (gym: string) => `/${gym}/muro`,
   perfil: (gym: string) => `/${gym}/perfil`,
+  salud: (gym: string) => `/${gym}/perfil/salud`,
   pagos: (gym: string) => `/${gym}/pagos`,
   entrar: (gym: string) => `/${gym}/entrar`,
   recuperar: (gym: string) => `/${gym}/recuperar`,

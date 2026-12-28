@@ -69,7 +69,8 @@ El `(select ...)` alrededor de cada función no es decorativo: hace que Postgres
 
 - **El código de registro solo lo ve el admin (F1-11).** El permiso de lectura de `gyms` es por columna y deja fuera `codigo_registro`. El admin lo lee con `mi_codigo_registro()` y lo cambia con `rotar_codigo_registro()`. Antes de mostrar el formulario, `/registro` pregunta con `codigo_registro_valido()` si el código sirve: la respuesta es sí o no, nunca el código. `unirme_al_gym()` exige el código vigente a quien todavía no es miembro.
 - **El atleta no puede cambiar sus propios roles ni su estado.** El permiso de `update` sobre `miembros` se da solo por columna (nombre, apellidos, teléfono, fecha de nacimiento, foto).
-- **El coach no lee `fichas_salud` directo.** Lo hace con una función que registra cada consulta en la auditoría, como pide F1-16. El resumen `alerta_coach` le llega en el pase de lista (F5-11) sin abrir la ficha.
+- **Ni el coach ni el admin leen `fichas_salud` directo.** La consultan con `leer_ficha_salud(miembro_id)`, que registra cada consulta en la auditoría, como pide F1-16. Crear y editar la ficha también queda en la auditoría, con un trigger. El resumen `alerta_coach` le llega al coach en el pase de lista (F5-11) sin abrir la ficha.
+- **"Sus atletas" del coach** los decide `privado.es_mi_atleta()`. Hasta que existan las clases y las reservas (fase 3), responde que no: por ahora solo el admin lee las fichas.
 
 ### Planes y pagos
 
