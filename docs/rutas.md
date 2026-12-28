@@ -8,7 +8,7 @@ Toda la app vive en **un solo dominio**, y el gym va en la primera parte de la U
 |---|---|---|---|
 | `/` | — | Pide entrar con el enlace del gym | — |
 | `/{gym}/entrar` | Acceso | Iniciar sesión | F1-01 |
-| `/{gym}/registro` | Acceso | Crear cuenta con el enlace del gym | F1-11 |
+| `/{gym}/registro` | Acceso | Crear cuenta con el enlace del gym (`?codigo=...`); sin código, la pantalla lo pide | F1-11 |
 | `/{gym}` | Atleta | Inicio | F1-14 |
 | `/{gym}/reservas` | Atleta | Calendario y reservas | F3-07 |
 | `/{gym}/wod` | Atleta | WOD del día | F4-04 |

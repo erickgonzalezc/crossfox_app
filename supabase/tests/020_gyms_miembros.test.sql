@@ -183,14 +183,14 @@ select is_empty(
   'un atleta del gym B no ve miembros del gym A'
 );
 select is_empty(
-  $$select * from public.gyms where id = '00000000-0000-0000-0000-0000000000a0'$$,
+  $$select id from public.gyms where id = '00000000-0000-0000-0000-0000000000a0'$$,
   'un atleta del gym B no ve el gym A'
 );
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000a005","role":"authenticated"}', true);
 
 select is_empty('select * from public.miembros', 'un miembro inactivo no ve ni su propia fila');
-select is_empty('select * from public.gyms', 'un miembro inactivo no ve su gym');
+select is_empty('select id from public.gyms', 'un miembro inactivo no ve su gym');
 
 reset role;
 

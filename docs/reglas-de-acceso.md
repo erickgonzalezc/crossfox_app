@@ -59,7 +59,7 @@ El `(select ...)` alrededor de cada función no es decorativo: hace que Postgres
 
 | Tabla | Atleta | Coach | Admin |
 |---|---|---|---|
-| `gyms` | L (su gym) | L | L, E |
+| `gyms` | L (su gym, sin el código de registro) | L (sin el código) | L, E; leer y cambiar el código por F |
 | `miembros` | L, E propio (solo datos de perfil); nombre y foto de quienes van a su misma clase, por F | L (todos los del gym) | L, E; roles y estado por F |
 | `invitaciones` | — | — | L, C, B |
 | `fichas_salud` | L, C, E propio | F, de sus atletas (queda en auditoría) | F (queda en auditoría) |
@@ -67,6 +67,7 @@ El `(select ...)` alrededor de cada función no es decorativo: hace que Postgres
 | `consentimientos` | L propio; aceptar y revocar por F | — | L |
 | `solicitudes_datos` | L, C propio | — | L; resolver por F |
 
+- **El código de registro solo lo ve el admin (F1-11).** El permiso de lectura de `gyms` es por columna y deja fuera `codigo_registro`. El admin lo lee con `mi_codigo_registro()` y lo cambia con `rotar_codigo_registro()`. Antes de mostrar el formulario, `/registro` pregunta con `codigo_registro_valido()` si el código sirve: la respuesta es sí o no, nunca el código. `unirme_al_gym()` exige el código vigente a quien todavía no es miembro.
 - **El atleta no puede cambiar sus propios roles ni su estado.** El permiso de `update` sobre `miembros` se da solo por columna (nombre, apellidos, teléfono, fecha de nacimiento, foto).
 - **El coach no lee `fichas_salud` directo.** Lo hace con una función que registra cada consulta en la auditoría, como pide F1-16. El resumen `alerta_coach` le llega en el pase de lista (F5-11) sin abrir la ficha.
 

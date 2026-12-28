@@ -121,7 +121,7 @@ function FormularioEntrar() {
 type Paso =
   | { paso: 'buscando' }
   | { paso: 'listo'; membresia: MiMembresia }
-  | { paso: 'no-miembro' }
+  | { paso: 'no-miembro'; codigoInvalido: boolean }
   | { paso: 'error' }
 
 /**
@@ -135,17 +135,23 @@ function DespuesDeEntrar() {
   const usuario = sesion.estado === 'con-sesion' ? sesion.sesion.user : null
   const [paso, setPaso] = useState<Paso>({ paso: 'buscando' })
   const [uniendo, setUniendo] = useState(false)
+  const [codigo, setCodigo] = useState('')
 
-  async function unirme() {
+  /** Une la cuenta al gym; necesita el código vigente (F1-11). */
+  async function unirme(codigo: string) {
     if (!usuario) return
     setUniendo(true)
     const datos = usuario.user_metadata as { nombre?: string; apellidos?: string }
     const { error } = await supabase.rpc('unirme_al_gym', {
       p_slug: gym.slug,
+      p_codigo: codigo,
       p_nombre: datos.nombre ?? '',
       p_apellidos: datos.apellidos ?? '',
     })
-    if (error) {
+    if (error?.code === '22023') {
+      // El código cambió desde que se registró, o lo escribió mal.
+      setPaso({ paso: 'no-miembro', codigoInvalido: true })
+    } else if (error) {
       setPaso({ paso: 'error' })
     } else {
       const membresia = await cargarMiMembresia(gym.slug, usuario.id).catch(() => null)
@@ -163,9 +169,10 @@ function DespuesDeEntrar() {
         if (membresia) {
           setPaso({ paso: 'listo', membresia })
         } else if (usuario.user_metadata?.registro_gym === gym.slug) {
-          void unirme() // se registró en este gym: se une sin preguntar
+          // Se registró en este gym: se une con el código que usó, sin preguntar.
+          void unirme(String(usuario.user_metadata.registro_codigo ?? ''))
         } else {
-          setPaso({ paso: 'no-miembro' })
+          setPaso({ paso: 'no-miembro', codigoInvalido: false })
         }
       })
       .catch(() => vigente && setPaso({ paso: 'error' }))
@@ -201,9 +208,29 @@ function DespuesDeEntrar() {
     return (
       <PantallaAcceso gym={gym.nombre} titulo={t('auth.noMiembroTitulo')}>
         <p className="text-muted-foreground">{t('auth.noMiembroDetalle', { gym: gym.nombre })}</p>
-        <BotonPrincipal onClick={() => void unirme()} ocupado={uniendo} textoOcupado={t('auth.enviando')}>
-          {t('auth.unirme', { gym: gym.nombre })}
-        </BotonPrincipal>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            void unirme(codigo)
+          }}
+          className="flex flex-col gap-4"
+        >
+          <Campo
+            etiqueta={t('auth.codigo')}
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            required
+            maxLength={40}
+            value={codigo}
+            onChange={(e) => setCodigo(e.target.value)}
+            className="font-mono tracking-widest uppercase"
+          />
+          {paso.codigoInvalido && <Aviso tipo="error">{t('auth.codigoInvalido', { gym: gym.nombre })}</Aviso>}
+          <BotonPrincipal type="submit" ocupado={uniendo} textoOcupado={t('auth.enviando')}>
+            {t('auth.unirme', { gym: gym.nombre })}
+          </BotonPrincipal>
+        </form>
         <Button variant="outline" className="h-11 rounded-xl" onClick={salir}>
           {t('auth.otraCuenta')}
         </Button>

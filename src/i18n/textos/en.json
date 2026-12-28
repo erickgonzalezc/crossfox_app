@@ -73,7 +73,7 @@
     "enviando": "One moment…",
     "salir": "Sign out",
     "noMiembroTitulo": "Your account isn't in this gym",
-    "noMiembroDetalle": "You can join {{gym}}. Your account will be pending until the gym activates it.",
+    "noMiembroDetalle": "To join {{gym}}, enter the gym code. Your account will be pending until the gym checks your details and activates it.",
     "unirme": "Join {{gym}}",
     "otraCuenta": "Sign in with another account",
     "inactivoTitulo": "Your account is inactive in this gym",
@@ -81,6 +81,10 @@
     "sinAccesoTitulo": "No access",
     "sinAccesoDetalle": "This section is only for the gym’s coaches and admins.",
     "irMiInicio": "Go to my home",
+    "codigo": "Gym code",
+    "codigoDetalle": "To create your account you need the {{gym}} code. Ask the gym for it or open the link they shared with you.",
+    "codigoInvalido": "That code does not work for {{gym}}. Ask the gym for the current code or link.",
+    "continuar": "Continue",
     "errores": {
       "credenciales": "Wrong email or password.",
       "sinConfirmar": "First confirm your email with the link we sent you.",
@@ -101,5 +105,22 @@
     "guardado": "Done, your profile is saved.",
     "errorGuardar": "Could not save. Check your connection and try again.",
     "errorCargar": "We could not load your profile. Reload the page."
+  },
+  "enlaceRegistro": {
+    "titulo": "Sign-up link",
+    "detalle": "Share this link with your athletes so they can create their account. They stay pending until you activate them.",
+    "codigo": "Code",
+    "copiar": "Copy link",
+    "copiado": "Link copied",
+    "compartir": "Share",
+    "rotar": "Change code",
+    "rotarConfirmar": "The current link and code will stop working for new accounts. Athletes already in the gym are not affected.",
+    "rotarSi": "Yes, change it",
+    "cancelar": "Cancel",
+    "crear": "Create link",
+    "sinCodigo": "There is no link yet: nobody can sign up to the gym.",
+    "cambiadoEl": "Changed on {{fecha}}",
+    "error": "Could not complete. Check your connection and try again.",
+    "mensajeCompartir": "Create your account at {{gym}}"
   }
 }
