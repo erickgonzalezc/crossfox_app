@@ -18,7 +18,9 @@
     "clases": "Clases",
     "atletas": "Atletas",
     "pagos": "Pagos",
-    "planes": "Planes"
+    "planes": "Planes",
+    "irAdmin": "Ir a administración",
+    "irAtleta": "Ir a la vista de atleta"
   },
   "pantallas": {
     "entrar": "Entrar",
@@ -46,7 +48,8 @@
     "generalTitulo": "Algo salió mal",
     "generalDetalle": "Recarga la página. Si el problema sigue, avísale al gym.",
     "cargaGymTitulo": "No pudimos cargar tu gym",
-    "cargaGymDetalle": "Revisa tu conexión y recarga la página."
+    "cargaGymDetalle": "Revisa tu conexión y recarga la página.",
+    "reintentar": "Volver a intentar"
   },
   "auth": {
     "correo": "Correo",
@@ -75,6 +78,9 @@
     "otraCuenta": "Entrar con otra cuenta",
     "inactivoTitulo": "Tu cuenta está inactiva en este gym",
     "inactivoDetalle": "Habla con el gym para reactivarla.",
+    "sinAccesoTitulo": "Sin acceso",
+    "sinAccesoDetalle": "Esta sección es solo para coaches y administradores del gym.",
+    "irMiInicio": "Ir a mi inicio",
     "errores": {
       "credenciales": "Correo o contraseña incorrectos.",
       "sinConfirmar": "Primero confirma tu correo con el enlace que te enviamos.",

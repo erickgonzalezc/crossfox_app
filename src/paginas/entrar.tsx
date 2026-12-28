@@ -193,7 +193,6 @@ function DespuesDeEntrar() {
         </PantallaAcceso>
       )
     }
-    // F1-15 agrega el bloqueo por rol de la sección admin.
     const destino = esStaff(paso.membresia) ? rutasAdmin.panel(gym.slug) : rutasAtleta.inicio(gym.slug)
     return <Navigate to={destino} replace />
   }
