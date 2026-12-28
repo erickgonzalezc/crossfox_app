@@ -1,0 +1,23 @@
+// Única fuente de las URL de la app. Las pantallas nunca escriben rutas a mano:
+// usan estas funciones, para que cambiar una ruta sea cambiarla en un solo lugar.
+
+export const rutasAtleta = {
+  inicio: (gym: string) => `/${gym}`,
+  reservas: (gym: string) => `/${gym}/reservas`,
+  wod: (gym: string) => `/${gym}/wod`,
+  muro: (gym: string) => `/${gym}/muro`,
+  perfil: (gym: string) => `/${gym}/perfil`,
+  pagos: (gym: string) => `/${gym}/pagos`,
+  entrar: (gym: string) => `/${gym}/entrar`,
+  registro: (gym: string) => `/${gym}/registro`,
+}
+
+export const rutasAdmin = {
+  panel: (gym: string) => `/${gym}/admin`,
+  clases: (gym: string) => `/${gym}/admin/clases`,
+  wod: (gym: string) => `/${gym}/admin/wod`,
+  atletas: (gym: string) => `/${gym}/admin/atletas`,
+  pagos: (gym: string) => `/${gym}/admin/pagos`,
+  planes: (gym: string) => `/${gym}/admin/planes`,
+  muro: (gym: string) => `/${gym}/admin/muro`,
+}

@@ -1,0 +1,44 @@
+# Rutas y URL (F0-14)
+
+Toda la app vive en **un solo dominio**, y el gym va en la primera parte de la URL desde la primera versión. Así, cuando haya más gyms (F9-01), cada uno ya tiene su dirección sin cambiar la app.
+
+## Mapa
+
+| URL | Sección | Pantalla | Ticket |
+|---|---|---|---|
+| `/` | — | Pide entrar con el enlace del gym | — |
+| `/{gym}/entrar` | Acceso | Iniciar sesión | F1-01 |
+| `/{gym}/registro` | Acceso | Crear cuenta con el enlace del gym | F1-11 |
+| `/{gym}` | Atleta | Inicio | F1-14 |
+| `/{gym}/reservas` | Atleta | Calendario y reservas | F3-07 |
+| `/{gym}/wod` | Atleta | WOD del día | F4-04 |
+| `/{gym}/muro` | Atleta | Muro del gym | F7-07 |
+| `/{gym}/perfil` | Atleta | Perfil, salud y contactos | F1-05 |
+| `/{gym}/pagos` | Atleta | Historial y reporte de pagos | F2-09 |
+| `/{gym}/admin` | Admin | Panel | F6-01 |
+| `/{gym}/admin/clases` | Admin | Plantillas y sesiones | F3-01 |
+| `/{gym}/admin/wod` | Admin | Editor de WOD | F4-02 |
+| `/{gym}/admin/atletas` | Admin | Lista de atletas | F6-02 |
+| `/{gym}/admin/pagos` | Admin | Pagos pendientes | F2-07 |
+| `/{gym}/admin/planes` | Admin | Planes | F2-02 |
+| `/{gym}/admin/muro` | Admin | Publicar en el muro | F7-07 |
+
+Por ahora cada pantalla es un marcador que indica el ticket que la construye. Las rutas están en [src/rutas/router.tsx](../src/rutas/router.tsx), y las pantallas arman los enlaces con [src/rutas/rutas.ts](../src/rutas/rutas.ts), nunca escribiendo la URL a mano.
+
+## La sección admin no es seguridad
+
+`/{gym}/admin` es la sección de coaches y admin, pero la URL solo cambia lo que se ve. Quién puede leer o cambiar cada dato lo deciden el rol y RLS en la base de datos ([reglas-de-acceso.md](reglas-de-acceso.md)). En F1-15 la pantalla mostrará "acceso denegado" a quien no tenga el rol, como ayuda, no como protección.
+
+## Slug del gym
+
+El slug es el nombre del gym en la URL, por ejemplo `crossfit-tal`. Las reglas están en [src/rutas/slug.ts](../src/rutas/slug.ts), y la tabla `gyms` las repetirá como restricción en F1-02:
+
+- De 3 a 40 caracteres: minúsculas sin tildes, números y guiones.
+- Sin guion al inicio, al final ni dos seguidos.
+- No puede ser una palabra reservada, como `admin`, `api`, `assets`, `entrar`, `registro` o `privacidad`. Esas palabras se guardan para rutas de la app y archivos del sitio.
+
+Una URL con un slug inválido muestra "página no encontrada". Un slug válido que no corresponde a ningún gym también mostrará eso, cuando en F1-02 la app empiece a buscar el gym en la base.
+
+## En Cloudflare Pages (F0-03)
+
+La app es de una sola página (SPA): el navegador siempre recibe `index.html` y React Router dibuja la pantalla según la URL. Cloudflare Pages sirve `index.html` en cualquier ruta que no sea un archivo, siempre que el sitio no tenga un `404.html`. No hay que configurar nada más. El servidor de desarrollo de Vite ya hace lo mismo.
