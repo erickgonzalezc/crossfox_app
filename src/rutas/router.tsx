@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router'
 
 import { Equipo } from '@/paginas/admin/equipo'
+import { Planes } from '@/paginas/admin/planes'
 import { PanelAdmin } from '@/paginas/admin/panel'
 import { Consentimientos } from '@/paginas/consentimientos'
 import { ContactosEmergencia } from '@/paginas/contactos-emergencia'
@@ -68,7 +69,7 @@ export const router = createBrowserRouter([
                       { path: 'wod', element: <Pendiente pantalla="editorWod" ticket="F4-02" /> },
                       { path: 'atletas', element: <Pendiente pantalla="atletas" ticket="F6-02" /> },
                       { path: 'pagos', element: <Pendiente pantalla="pagosAdmin" ticket="F2-07" /> },
-                      { path: 'planes', element: <Pendiente pantalla="planes" ticket="F2-02" /> },
+                      { path: 'planes', Component: Planes },
                       { path: 'muro', element: <Pendiente pantalla="muroAdmin" ticket="F7-07" /> },
                       { path: 'equipo', Component: Equipo },
                     ],

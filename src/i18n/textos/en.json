@@ -315,5 +315,73 @@
     "motivo": "Reason for rejecting",
     "motivoEjemplo": "E.g. has a payment that needs clarifying",
     "rechazarSi": "Reject the request"
+  },
+  "planes": {
+    "detalleAdmin": "Create the plans your gym offers. A deactivated plan is hidden from athletes and can't be assigned, but memberships that already have it stay the same.",
+    "detalleCoach": "The plans your gym offers. Only the admin can change them.",
+    "errorCarga": "We couldn't load the plans. Reload the page.",
+    "nuevo": "New plan",
+    "nuevoTitulo": "New plan",
+    "editarTitulo": "Edit plan",
+    "editarAyuda": "Changes apply to new memberships. Active ones keep their terms.",
+    "sinPlanes": "There are no active plans yet.",
+    "desactivadosTitulo": "Deactivated",
+    "desactivadosDetalle": "Nobody sees them and they can't be assigned. You can reactivate them.",
+    "resumen": {
+      "ilimitado": "Unlimited classes",
+      "por_semana_one": "{{count}} class per week",
+      "por_semana_other": "{{count}} classes per week",
+      "paquete_one": "{{count}} class",
+      "paquete_other": "{{count}} classes",
+      "vigencia_one": "{{count}} day",
+      "vigencia_other": "{{count}} days"
+    },
+    "todasLasClases": "All classes",
+    "editar": "Edit",
+    "desactivar": "Deactivate",
+    "reactivar": "Reactivate",
+    "nombreRepetido": "There's already an active plan with that name.",
+    "error": "Couldn't save. Check the details and your connection.",
+    "nombre": "Name",
+    "nombreEjemplo": "Monthly unlimited",
+    "descripcion": "Description",
+    "descripcionAyuda": "Optional. Athletes see it when choosing a plan.",
+    "precio": "Price",
+    "moneda": "Currency",
+    "monedas": {
+      "CRC": "Colones (₡)",
+      "USD": "Dollars ($)"
+    },
+    "limite": "Class limit",
+    "limites": {
+      "ilimitado": "Unlimited",
+      "por_semana": "Per week",
+      "paquete": "Package"
+    },
+    "limitesAyuda": {
+      "ilimitado": "One class a day, every day of the plan.",
+      "por_semana": "A number of classes each week, Monday to Sunday.",
+      "paquete": "A total number of classes to use during the plan. A drop-in class is a package of 1."
+    },
+    "clasesPorSemana": "Classes per week",
+    "clasesPaquete": "Classes in the package",
+    "vigencia": "Length in days",
+    "vigenciaAyuda": "30 days is a month; 1 day, a drop-in class.",
+    "tiposPermitidos": "Class types",
+    "tiposPermitidosAyuda": "If you don't check any, the plan works for every class.",
+    "sinTiposClase": "The plan works for every class. To limit it, create class types below.",
+    "vistaPrevia": "It will look like:",
+    "sinNombre": "No name",
+    "crear": "Create plan",
+    "guardarCambios": "Save changes",
+    "cancelar": "Cancel",
+    "tiposTitulo": "Class types",
+    "tiposDetalle": "For example CrossFit, Weightlifting, Open Gym or Personal. They limit a plan and, once schedules exist, label classes.",
+    "tipoDesactivado": "deactivated",
+    "tipoNuevo": "New type",
+    "tipoEjemplo": "Weightlifting",
+    "color": "Color",
+    "agregar": "Add",
+    "tipoRepetido": "A class type with that name already exists."
   }
 }

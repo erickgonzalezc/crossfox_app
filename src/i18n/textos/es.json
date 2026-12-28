@@ -315,5 +315,73 @@
     "motivo": "Motivo del rechazo",
     "motivoEjemplo": "Ej.: tiene un pago pendiente de aclarar",
     "rechazarSi": "Rechazar la solicitud"
+  },
+  "planes": {
+    "detalleAdmin": "Crea los planes que ofrece el gym. Un plan desactivado ya no lo ven los atletas ni se puede asignar, pero las membresías que ya lo tienen siguen igual.",
+    "detalleCoach": "Los planes que ofrece el gym. Solo el admin los cambia.",
+    "errorCarga": "No pudimos cargar los planes. Recarga la página.",
+    "nuevo": "Nuevo plan",
+    "nuevoTitulo": "Nuevo plan",
+    "editarTitulo": "Editar plan",
+    "editarAyuda": "Los cambios aplican a las membresías nuevas. Las que ya están activas conservan sus condiciones.",
+    "sinPlanes": "Todavía no hay planes activos.",
+    "desactivadosTitulo": "Desactivados",
+    "desactivadosDetalle": "Nadie los ve ni se pueden asignar. Puedes reactivarlos.",
+    "resumen": {
+      "ilimitado": "Clases ilimitadas",
+      "por_semana_one": "{{count}} clase por semana",
+      "por_semana_other": "{{count}} clases por semana",
+      "paquete_one": "{{count}} clase",
+      "paquete_other": "{{count}} clases",
+      "vigencia_one": "{{count}} día",
+      "vigencia_other": "{{count}} días"
+    },
+    "todasLasClases": "Todas las clases",
+    "editar": "Editar",
+    "desactivar": "Desactivar",
+    "reactivar": "Reactivar",
+    "nombreRepetido": "Ya hay un plan activo con ese nombre.",
+    "error": "No se pudo guardar. Revisa los datos y tu conexión.",
+    "nombre": "Nombre",
+    "nombreEjemplo": "Ilimitado mensual",
+    "descripcion": "Descripción",
+    "descripcionAyuda": "Opcional. La verán los atletas al elegir plan.",
+    "precio": "Precio",
+    "moneda": "Moneda",
+    "monedas": {
+      "CRC": "Colones (₡)",
+      "USD": "Dólares ($)"
+    },
+    "limite": "Límite de clases",
+    "limites": {
+      "ilimitado": "Ilimitado",
+      "por_semana": "Por semana",
+      "paquete": "Paquete"
+    },
+    "limitesAyuda": {
+      "ilimitado": "Una clase al día, todos los días de la vigencia.",
+      "por_semana": "Un número de clases cada semana, de lunes a domingo.",
+      "paquete": "Un total de clases para usar durante la vigencia. La clase suelta es un paquete de 1."
+    },
+    "clasesPorSemana": "Clases por semana",
+    "clasesPaquete": "Clases del paquete",
+    "vigencia": "Vigencia en días",
+    "vigenciaAyuda": "30 días es un mes; 1 día, una clase suelta.",
+    "tiposPermitidos": "Tipos de clase",
+    "tiposPermitidosAyuda": "Si no marcas ninguno, el plan sirve para todas las clases.",
+    "sinTiposClase": "El plan sirve para todas las clases. Si quieres limitarlo, crea tipos de clase abajo.",
+    "vistaPrevia": "Así se verá:",
+    "sinNombre": "Sin nombre",
+    "crear": "Crear plan",
+    "guardarCambios": "Guardar cambios",
+    "cancelar": "Cancelar",
+    "tiposTitulo": "Tipos de clase",
+    "tiposDetalle": "Por ejemplo CrossFit, Halterofilia, Open Gym o Personal. Sirven para limitar un plan y, en la fase de horarios, para las clases.",
+    "tipoDesactivado": "desactivado",
+    "tipoNuevo": "Nuevo tipo",
+    "tipoEjemplo": "Halterofilia",
+    "color": "Color",
+    "agregar": "Agregar",
+    "tipoRepetido": "Ya existe un tipo de clase con ese nombre."
   }
 }

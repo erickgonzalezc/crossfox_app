@@ -360,6 +360,97 @@ export type Database = {
           },
         ]
       }
+      planes: {
+        Row: {
+          activo: boolean
+          actualizado_en: string
+          clases_paquete: number | null
+          clases_por_semana: number | null
+          creado_en: string
+          descripcion: string
+          gym_id: string
+          id: string
+          moneda: string
+          nombre: string
+          precio: number
+          tipo_limite: string
+          vigencia_dias: number
+        }
+        ComputedFields: never
+        Insert: {
+          activo?: boolean
+          actualizado_en?: string
+          clases_paquete?: number | null
+          clases_por_semana?: number | null
+          creado_en?: string
+          descripcion?: string
+          gym_id: string
+          id?: string
+          moneda?: string
+          nombre: string
+          precio: number
+          tipo_limite: string
+          vigencia_dias: number
+        }
+        Update: {
+          activo?: boolean
+          actualizado_en?: string
+          clases_paquete?: number | null
+          clases_por_semana?: number | null
+          creado_en?: string
+          descripcion?: string
+          gym_id?: string
+          id?: string
+          moneda?: string
+          nombre?: string
+          precio?: number
+          tipo_limite?: string
+          vigencia_dias?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "planes_gym_id_fkey"
+            columns: ["gym_id"]
+            isOneToOne: false
+            referencedRelation: "gyms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      planes_tipos_clase: {
+        Row: {
+          gym_id: string
+          plan_id: string
+          tipo_clase_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          gym_id: string
+          plan_id: string
+          tipo_clase_id: string
+        }
+        Update: {
+          gym_id?: string
+          plan_id?: string
+          tipo_clase_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "planes_tipos_clase_gym_id_plan_id_fkey"
+            columns: ["gym_id", "plan_id"]
+            isOneToOne: false
+            referencedRelation: "planes"
+            referencedColumns: ["gym_id", "id"]
+          },
+          {
+            foreignKeyName: "planes_tipos_clase_gym_id_tipo_clase_id_fkey"
+            columns: ["gym_id", "tipo_clase_id"]
+            isOneToOne: false
+            referencedRelation: "tipos_clase"
+            referencedColumns: ["gym_id", "id"]
+          },
+        ]
+      }
       solicitudes_datos: {
         Row: {
           creada_en: string
@@ -409,6 +500,45 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "miembros"
             referencedColumns: ["gym_id", "id"]
+          },
+        ]
+      }
+      tipos_clase: {
+        Row: {
+          activo: boolean
+          actualizado_en: string
+          color: string
+          creado_en: string
+          gym_id: string
+          id: string
+          nombre: string
+        }
+        ComputedFields: never
+        Insert: {
+          activo?: boolean
+          actualizado_en?: string
+          color?: string
+          creado_en?: string
+          gym_id: string
+          id?: string
+          nombre: string
+        }
+        Update: {
+          activo?: boolean
+          actualizado_en?: string
+          color?: string
+          creado_en?: string
+          gym_id?: string
+          id?: string
+          nombre?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tipos_clase_gym_id_fkey"
+            columns: ["gym_id"]
+            isOneToOne: false
+            referencedRelation: "gyms"
+            referencedColumns: ["id"]
           },
         ]
       }
