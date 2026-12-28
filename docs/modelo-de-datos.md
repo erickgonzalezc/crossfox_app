@@ -1,0 +1,511 @@
+# Modelo de datos (F0-06)
+
+Diseño completo de las tablas para las fases 1 a 7 del plan. Este documento **no crea nada en la base**: cada fase crea sus tablas con su propia migración, cuando llegue su turno.
+
+Estado: **propuesta, pendiente de aprobación.**
+
+## Convenciones
+
+Aplican a todas las tablas.
+
+- **`gym_id` en todas las tablas.** La única excepción es `gyms`, que es la tabla del gym. La tabla `auth.users` la maneja Supabase.
+- **Llaves foráneas compuestas** `(gym_id, x_id)`. Cada tabla tiene `unique (gym_id, id)` y las referencias apuntan a ese par. Así la base garantiza que una reserva, un pago o un resultado nunca apunten a datos de otro gym, aunque el código tenga un error.
+- **Identificadores** `uuid` con `gen_random_uuid()`. La bitácora de auditoría usa `bigint` porque crece mucho.
+- **Fechas y horas** en `timestamptz`. Las fechas de calendario (día de un WOD, de un feriado o de una penalización) en `date`, calculadas con la hora de Costa Rica.
+- **Columnas de control**: `creado_en` y `actualizado_en` (`timestamptz`, con `now()` por defecto).
+- **Estados y tipos** como `text` con `check`, no como `enum` de Postgres, porque se pueden ampliar sin migraciones complicadas.
+- **Dinero** en `numeric(12,2)` con columna `moneda` (`CRC` por defecto). Nunca en `float`.
+- **No se borran registros con valor de negocio** (pagos, membresías, reservas, auditoría): se marcan con un estado, como `activo = false` o `cancelada`.
+- **Archivos** (fotos de perfil, comprobantes, imágenes del muro): la tabla guarda solo la ruta (`*_path`) dentro de un bucket privado de Supabase Storage. Nunca guarda una URL pública.
+- **Nombres en español** y en `snake_case`, igual que las funciones del plan (`reservar_clase`, `cancelar_reserva`).
+
+## Vista general
+
+| Dominio | Tablas | Fase |
+|---|---|---|
+| Gym y personas | `gyms`, `miembros`, `invitaciones`, `fichas_salud`, `contactos_emergencia`, `consentimientos`, `solicitudes_datos` | 1 |
+| Planes y pagos | `planes`, `planes_tipos_clase`, `membresias`, `congelamientos`, `pagos` | 2 |
+| Clases y reservas | `tipos_clase`, `plantillas_clase`, `sesiones`, `feriados`, `reservas`, `reservas_recurrentes`, `penalizaciones` | 3 y 5 |
+| WOD | `movimientos`, `ciclos_programacion`, `wods`, `wod_movimientos` | 4 |
+| Comunicación | `anuncios`, `notificaciones`, `preferencias_notificacion`, `suscripciones_push`, `prospectos` | 6 |
+| Resultados y muro | `resultados`, `records_personales`, `metas`, `publicaciones`, `reacciones`, `notas_coach` | 7 |
+| Transversal | `auditoria` | 1 |
+
+En total son 35 tablas.
+
+## 1. Gym y personas
+
+```mermaid
+erDiagram
+    gyms ||--o{ miembros : "tiene"
+    gyms ||--o{ invitaciones : "emite"
+    miembros ||--o| fichas_salud : "tiene"
+    miembros ||--o{ contactos_emergencia : "tiene"
+    miembros ||--o{ consentimientos : "acepta"
+    miembros ||--o{ solicitudes_datos : "pide"
+
+    gyms {
+        uuid id PK
+        text nombre
+        text slug UK "va en la URL (F0-14)"
+        text zona_horaria "America/Costa_Rica"
+        text codigo_registro UK "F1-11, rotable"
+        timestamptz codigo_rotado_en
+        jsonb configuracion "corte 15 min, apertura del sábado, etc."
+    }
+    miembros {
+        uuid id PK
+        uuid gym_id FK
+        uuid usuario_id FK "auth.users"
+        text rol "admin | coach | atleta"
+        text estado "pendiente | activo | inactivo"
+        text nombre
+        text apellidos
+        text telefono
+        date fecha_nacimiento
+        text foto_path
+        timestamptz perfil_completo_en "F1-14"
+    }
+    invitaciones {
+        uuid id PK
+        uuid gym_id FK
+        text correo
+        text rol
+        text token_hash
+        timestamptz expira_en
+        timestamptz aceptada_en
+        uuid creada_por FK
+    }
+    fichas_salud {
+        uuid miembro_id PK
+        uuid gym_id FK
+        text condiciones
+        text lesiones
+        text alergias
+        text medicamentos
+        text alerta_coach "resumen visible en el pase de lista (F5-11)"
+    }
+    contactos_emergencia {
+        uuid id PK
+        uuid gym_id FK
+        uuid miembro_id FK
+        text nombre
+        text parentesco
+        text telefono
+    }
+    consentimientos {
+        uuid id PK
+        uuid gym_id FK
+        uuid miembro_id FK
+        text tipo "descargo | datos_salud | publicar_resultados | terminos"
+        text version_documento
+        timestamptz aceptado_en
+        timestamptz revocado_en
+    }
+    solicitudes_datos {
+        uuid id PK
+        uuid gym_id FK
+        uuid miembro_id FK
+        text tipo "exportar | eliminar"
+        text estado
+        timestamptz resuelta_en
+    }
+```
+
+- **`miembros` es la persona dentro de un gym.** Une la cuenta de Supabase (`auth.users`) con un gym, un rol y sus datos de perfil. Tiene `unique (gym_id, usuario_id)`. Si en el futuro una persona entrena en dos gyms (F9-02), tiene una fila por gym y cada gym administra sus propios datos, como pide la Ley 8968.
+- **`fichas_salud` va en una tabla aparte** de `miembros`, para aplicarle una política de RLS más estricta: solo la ven el atleta, los coaches de sus clases y el admin.
+- **Contacto de emergencia obligatorio (F1-07):** se valida al marcar `perfil_completo_en`, no con una restricción de la tabla.
+- **Estado `pendiente` (F1-12):** una cuenta nueva no puede reservar hasta que el admin asigne un plan o apruebe su primer pago.
+- **`consentimientos`** guarda cada aceptación con fecha y versión del texto. Así sirve para el descargo (F1-08), el uso de datos de salud y el permiso para publicar resultados en el muro (F7-06). Revocar un consentimiento no borra el registro: le pone fecha a `revocado_en`.
+- **El token de `invitaciones`** se guarda como hash, nunca en texto plano.
+
+## 2. Planes, membresías y pagos
+
+```mermaid
+erDiagram
+    planes ||--o{ planes_tipos_clase : "permite"
+    tipos_clase ||--o{ planes_tipos_clase : ""
+    planes ||--o{ membresias : "se asigna en"
+    miembros ||--o{ membresias : "tiene"
+    membresias ||--o{ congelamientos : "pausa"
+    miembros ||--o{ pagos : "reporta"
+    pagos }o--o| membresias : "activa o extiende"
+
+    planes {
+        uuid id PK
+        uuid gym_id FK
+        text nombre
+        numeric precio
+        text moneda "CRC"
+        text tipo_limite "ilimitado | por_semana | paquete"
+        int clases_por_semana "si es por_semana"
+        int clases_paquete "si es paquete"
+        int vigencia_dias
+        bool activo
+    }
+    planes_tipos_clase {
+        uuid gym_id FK
+        uuid plan_id PK
+        uuid tipo_clase_id PK
+    }
+    membresias {
+        uuid id PK
+        uuid gym_id FK
+        uuid miembro_id FK
+        uuid plan_id FK
+        text plan_nombre "copia congelada (F2-10)"
+        numeric precio "copia congelada"
+        text tipo_limite "copia congelada"
+        int clases_por_semana "copia congelada"
+        uuid_array tipos_clase_ids "copia congelada"
+        date inicio
+        date fin "se extiende con congelamientos"
+        int clases_restantes "solo paquetes"
+        text estado "vigente | cancelada"
+        uuid asignada_por FK
+    }
+    congelamientos {
+        uuid id PK
+        uuid gym_id FK
+        uuid membresia_id FK
+        date inicio
+        date fin
+        text motivo "vacaciones | lesion"
+        uuid creado_por FK
+    }
+    pagos {
+        uuid id PK
+        uuid gym_id FK
+        uuid miembro_id FK
+        uuid plan_id FK
+        uuid membresia_id FK "se llena al aprobar"
+        numeric monto
+        text moneda
+        date fecha_pago
+        text metodo "sinpe | transferencia | efectivo | tarjeta"
+        text comprobante_path "bucket privado (F2-15)"
+        text estado "pendiente | aprobado | rechazado"
+        text motivo_rechazo
+        uuid revisado_por FK
+        timestamptz revisado_en
+        text clave_idempotencia UK "F2-11"
+        int numero_recibo "consecutivo por gym (F2-14)"
+    }
+```
+
+- **Versionado de planes (F2-10):** la membresía copia las condiciones del plan al momento de asignarlo. Si después el admin cambia el precio o el límite del plan, las membresías activas no se afectan. Por eso no hace falta guardar versiones de `planes`.
+- **Una sola membresía vigente por atleta (F2-03):** lo garantiza una restricción de exclusión sobre el rango `[inicio, fin]` (extensión `btree_gist`). Dos membresías del mismo atleta no pueden traslaparse en fechas.
+- **Estado activa / por vencer / vencida (F2-08):** no se guarda. Se calcula con una vista a partir de `fin` y la fecha de hoy, así cambia solo al llegar la fecha, sin tareas programadas.
+- **Personal coach, programas especiales, drop-in y clase suelta (F2-04, F2-13)** son planes como cualquier otro. Por ejemplo, la clase suelta es un `paquete` de 1 clase con `vigencia_dias = 1`, y el personal coach es un plan que solo permite el tipo de clase "Personal". No necesitan tablas propias.
+- **Aprobar un pago** es una función de base de datos: crea o extiende la membresía y registra la acción en la auditoría, todo en una sola transacción. La `clave_idempotencia` evita que un doble clic extienda la membresía dos veces.
+
+## 3. Clases, sesiones y reservas
+
+```mermaid
+erDiagram
+    tipos_clase ||--o{ plantillas_clase : "define"
+    plantillas_clase ||--o{ sesiones : "genera"
+    sesiones ||--o{ reservas : "recibe"
+    miembros ||--o{ reservas : "hace"
+    membresias ||--o{ reservas : "consume"
+    miembros ||--o{ reservas_recurrentes : "programa"
+    plantillas_clase ||--o{ reservas_recurrentes : ""
+    reservas ||--o| penalizaciones : "no-show genera"
+    gyms ||--o{ feriados : "cierra"
+
+    tipos_clase {
+        uuid id PK
+        uuid gym_id FK
+        text nombre "CrossFit, Halterofilia, Open Gym, Personal"
+        text color
+        bool activo
+    }
+    plantillas_clase {
+        uuid id PK
+        uuid gym_id FK
+        uuid tipo_clase_id FK
+        uuid coach_id FK "miembros"
+        int dia_semana "1 lunes a 7 domingo"
+        time hora_inicio
+        int duracion_min
+        int cupo
+        date vigente_desde
+        date vigente_hasta
+        bool activa
+    }
+    sesiones {
+        uuid id PK
+        uuid gym_id FK
+        uuid plantilla_id FK "null si es puntual"
+        uuid tipo_clase_id FK
+        uuid coach_id FK
+        timestamptz inicia_en
+        timestamptz termina_en
+        int cupo
+        text estado "programada | cancelada"
+        text motivo_cancelacion
+        text token_checkin "QR de la caja (F5-09)"
+    }
+    feriados {
+        uuid id PK
+        uuid gym_id FK
+        date fecha
+        text nombre
+    }
+    reservas {
+        uuid id PK
+        uuid gym_id FK
+        uuid sesion_id FK
+        uuid miembro_id FK
+        uuid membresia_id FK
+        date fecha_local "dia de la sesión en hora de Costa Rica"
+        text estado "reservada | en_espera | cancelada | asistio | no_show"
+        text origen "manual | recurrente | lista_espera"
+        timestamptz en_espera_desde "orden de la lista"
+        timestamptz cancelada_en
+        timestamptz checkin_en
+        uuid asistencia_marcada_por FK
+    }
+    reservas_recurrentes {
+        uuid id PK
+        uuid gym_id FK
+        uuid miembro_id FK
+        uuid plantilla_id FK
+        bool activa
+    }
+    penalizaciones {
+        uuid id PK
+        uuid gym_id FK
+        uuid miembro_id FK
+        uuid reserva_id FK
+        date fecha "día bloqueado"
+        timestamptz levantada_en
+        uuid levantada_por FK
+        text motivo_levantamiento
+    }
+```
+
+- **Las sesiones se generan desde las plantillas (F3-02)** con una tarea de `pg_cron`. La restricción `unique (plantilla_id, inicia_en)` permite que la tarea corra varias veces sin duplicar sesiones.
+- **Feriados (F3-11):** la generación se salta las fechas de `feriados`, y al registrar un feriado se cancelan en bloque las sesiones ya creadas para ese día.
+- **Una clase por día (regla del plan):** además de validarse en `reservar_clase`, la garantiza un índice único parcial sobre `(miembro_id, fecha_local)` para los estados `reservada`, `asistio` y `no_show`. Ni un error en el código ni dos solicitudes al mismo tiempo pueden crear dos reservas el mismo día.
+- **La lista de espera vive en `reservas`** con estado `en_espera`, en orden de `en_espera_desde`. Al promover a alguien solo cambia su estado, sin mover filas entre tablas. Tiene `unique (sesion_id, miembro_id)`.
+- **Cupo sin sobreventa (F3-06):** `reservar_clase` bloquea la fila de la sesión (`select ... for update`) antes de contar las reservas.
+- **Las clases del paquete** se descuentan de `membresias.clases_restantes` dentro de las funciones de reserva, cancelación y no-show, en la misma transacción.
+
+## 4. WOD
+
+```mermaid
+erDiagram
+    ciclos_programacion ||--o{ wods : "agrupa"
+    wods ||--o{ wod_movimientos : "contiene"
+    movimientos ||--o{ wod_movimientos : ""
+    tipos_clase ||--o{ wods : "para"
+
+    movimientos {
+        uuid id PK
+        uuid gym_id FK
+        text nombre "Back squat, Snatch, ..."
+        text categoria "halterofilia | gimnasticos | cardio | ..."
+        text unidad "kg | reps | tiempo | metros | calorias"
+        bool activo
+    }
+    ciclos_programacion {
+        uuid id PK
+        uuid gym_id FK
+        text nombre
+        date inicio
+        int semanas
+    }
+    wods {
+        uuid id PK
+        uuid gym_id FK
+        uuid ciclo_id FK
+        uuid tipo_clase_id FK "null = aplica a todas"
+        date fecha
+        text titulo
+        text calentamiento
+        text fuerza_skill
+        text formato "amrap | for_time | emom | otro"
+        text descripcion
+        text rx
+        text scaled
+        int time_cap_min
+        text notas
+        uuid publicado_por FK
+    }
+    wod_movimientos {
+        uuid id PK
+        uuid gym_id FK
+        uuid wod_id FK
+        uuid movimiento_id FK
+        text parte "calentamiento | fuerza | wod"
+        int orden
+        text prescripcion "5x5 al 75%, 21-15-9, ..."
+    }
+```
+
+- **El WOD se oculta con RLS (F4-03),** no en la pantalla. La política solo deja leer al atleta los WOD cuya `fecha` no es posterior al día de hoy en Costa Rica, calculado en el servidor (ver la decisión 2). Un WOD de mañana no se puede leer ni con una consulta directa a la API.
+- **Un WOD por día y tipo de clase:** `unique (gym_id, fecha, tipo_clase_id)`.
+- **El catálogo de movimientos es de cada gym.** Al crear un gym se carga un catálogo inicial, que el gym puede ampliar.
+
+## 5. Comunicación
+
+```mermaid
+erDiagram
+    gyms ||--o{ anuncios : "publica"
+    miembros ||--o{ notificaciones : "recibe"
+    miembros ||--o{ preferencias_notificacion : "configura"
+    miembros ||--o{ suscripciones_push : "registra"
+    gyms ||--o{ prospectos : "capta"
+
+    anuncios {
+        uuid id PK
+        uuid gym_id FK
+        text titulo
+        text cuerpo
+        timestamptz visible_desde
+        timestamptz visible_hasta
+        uuid creado_por FK
+    }
+    notificaciones {
+        uuid id PK
+        uuid gym_id FK
+        uuid miembro_id FK
+        text tipo "lista_espera | no_show | por_vencer | pago_aprobado | ..."
+        text canal "correo | push"
+        jsonb datos
+        text estado "pendiente | enviada | fallida"
+        timestamptz enviar_despues_de
+        timestamptz enviada_en
+        text error
+    }
+    preferencias_notificacion {
+        uuid gym_id FK
+        uuid miembro_id PK
+        text tipo PK
+        bool correo
+        bool push
+    }
+    suscripciones_push {
+        uuid id PK
+        uuid gym_id FK
+        uuid miembro_id FK
+        text endpoint UK
+        text p256dh
+        text auth
+    }
+    prospectos {
+        uuid id PK
+        uuid gym_id FK
+        text nombre
+        text correo
+        text telefono
+        uuid sesion_id FK "clase de prueba"
+        text estado "nuevo | asistio | convertido | descartado"
+    }
+```
+
+- **`notificaciones` funciona como una cola.** Las funciones de reserva, pagos y no-show agregan filas, y una tarea programada las envía. Así se puede respetar el límite de 100 correos por día de Resend: si se alcanza, lo pendiente sale al día siguiente, en vez de perderse.
+
+## 6. Resultados y muro
+
+```mermaid
+erDiagram
+    wods ||--o{ resultados : "se registra en"
+    miembros ||--o{ resultados : "registra"
+    movimientos ||--o{ records_personales : "mide"
+    miembros ||--o{ records_personales : "tiene"
+    miembros ||--o{ metas : "define"
+    miembros ||--o{ publicaciones : "escribe"
+    publicaciones ||--o{ reacciones : "recibe"
+    resultados ||--o{ publicaciones : "se destaca en"
+    miembros ||--o{ notas_coach : "sobre"
+
+    resultados {
+        uuid id PK
+        uuid gym_id FK
+        uuid miembro_id FK
+        uuid wod_id FK
+        uuid sesion_id FK
+        int tiempo_seg
+        int rondas
+        int reps
+        numeric peso_kg
+        text escala "rx | scaled"
+        text notas
+    }
+    records_personales {
+        uuid id PK
+        uuid gym_id FK
+        uuid miembro_id FK
+        uuid movimiento_id FK
+        int repeticiones "1 = 1RM, 3 = 3RM, ..."
+        numeric valor
+        date fecha
+        uuid resultado_id FK
+    }
+    metas {
+        uuid gym_id FK
+        uuid miembro_id PK
+        date mes PK
+        int clases_meta
+    }
+    publicaciones {
+        uuid id PK
+        uuid gym_id FK
+        uuid autor_id FK "coach o admin"
+        text tipo "resultado | noticia | evento"
+        text cuerpo
+        text imagen_path
+        uuid resultado_id FK
+        bool oculta
+        uuid oculta_por FK
+    }
+    reacciones {
+        uuid gym_id FK
+        uuid publicacion_id PK
+        uuid miembro_id PK
+        text tipo
+    }
+    notas_coach {
+        uuid id PK
+        uuid gym_id FK
+        uuid atleta_id FK
+        uuid autor_id FK
+        text cuerpo
+    }
+```
+
+- **Publicar un resultado en el muro (F7-06)** exige un consentimiento `publicar_resultados` vigente del atleta. Se valida en la base de datos al insertar la publicación.
+- **Pesos siempre en kg:** si el atleta prefiere libras, se convierten en la pantalla.
+- **La racha de asistencia (F7-10)** no se guarda: se calcula a partir de `reservas` con estado `asistio`.
+
+## 7. Auditoría
+
+```mermaid
+erDiagram
+    auditoria {
+        bigint id PK
+        uuid gym_id FK
+        uuid actor_id FK "miembro que hizo la acción"
+        text accion "aprobar_pago | levantar_penalizacion | leer_ficha_salud | ..."
+        text tabla
+        uuid registro_id
+        jsonb antes
+        jsonb despues
+        timestamptz creado_en
+    }
+```
+
+- **Solo se inserta, nunca se edita ni se borra.** Ningún rol tiene permiso de `update` o `delete` sobre esta tabla.
+- **Los cambios** en pagos, planes, membresías, penalizaciones y fichas de salud se registran con triggers.
+- **Las lecturas de fichas de salud** se registran haciendo que el coach y el admin las consulten por medio de una función, porque Postgres no tiene triggers de lectura.
+
+## Decisiones que necesito de ti
+
+Estas cuatro afectan el modelo. Las demás decisiones abiertas del plan (cancelación tardía, clases sin usar del paquete, hora de apertura del sábado) caben en este diseño con cualquier respuesta.
+
+1. **¿Un coach también puede entrenar y reservar clases como atleta?** El diseño propone un solo rol por persona y gym. Si un coach también entrena, se cambia `rol` por una lista de roles; conviene decidirlo antes de la Fase 1.
+2. **¿El atleta puede ver los WOD de días anteriores,** o solo el de hoy? El plan dice "visible solo el día que le corresponde". El diseño propone que vea el de hoy y los anteriores, pero nunca los futuros, para que pueda consultar el historial de sus resultados (F7-03).
+3. **Datos del perfil por gym,** en `miembros`, y no globales por persona. Es mi recomendación por la Ley 8968 y por el futuro multi-gym. La única desventaja es que alguien que entrene en dos gyms llenaría su perfil dos veces.
+4. **Cupo por estación** (racks, remos, bicis): el diseño **no** lo incluye. Si hiciera falta después, se agregaría como una tabla nueva, sin cambiar las existentes.
