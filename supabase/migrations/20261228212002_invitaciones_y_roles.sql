@@ -172,7 +172,7 @@ begin
   if v_miembro is null then
     insert into public.miembros (gym_id, usuario_id, roles, estado, nombre, apellidos)
     values (
-      v_inv.gym_id, v_usuario, v_inv.roles, 'activo',
+      v_inv.gym_id, v_usuario, array(select distinct r from unnest(v_inv.roles) r order by r), 'activo',
       left(trim(coalesce(v_datos ->> 'nombre', '')), 80),
       left(trim(coalesce(v_datos ->> 'apellidos', '')), 80)
     )
