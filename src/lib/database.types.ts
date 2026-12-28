@@ -385,6 +385,18 @@ export type Database = {
           medicamentos: string
         }[]
       }
+      miembros_con_correo: {
+        Args: { p_gym_id: string }
+        Returns: {
+          apellidos: string
+          correo: string
+          creado_en: string
+          estado: string
+          id: string
+          nombre: string
+          roles: string[]
+        }[]
+      }
       mi_codigo_registro: { Args: { p_gym_id: string }; Returns: string }
       revocar_consentimiento: {
         Args: { p_gym_id: string; p_tipo: string }
