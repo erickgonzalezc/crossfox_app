@@ -2,7 +2,7 @@
 
 Diseño completo de las tablas para las fases 1 a 7 del plan. Este documento **no crea nada en la base**: cada fase crea sus tablas con su propia migración, cuando llegue su turno.
 
-Estado: **propuesta, pendiente de aprobación.**
+Estado: **decisiones tomadas el 2026-12-28 (ver la última sección), pendiente de aprobación final.**
 
 ## Convenciones
 
@@ -57,7 +57,7 @@ erDiagram
         uuid id PK
         uuid gym_id FK
         uuid usuario_id FK "auth.users"
-        text rol "admin | coach | atleta"
+        text_array roles "admin, coach, atleta: uno o varios"
         text estado "pendiente | activo | inactivo"
         text nombre
         text apellidos
@@ -115,6 +115,7 @@ erDiagram
 - **`miembros` es la persona dentro de un gym.** Une la cuenta de Supabase (`auth.users`) con un gym, un rol y sus datos de perfil. Tiene `unique (gym_id, usuario_id)`. Si en el futuro una persona entrena en dos gyms (F9-02), tiene una fila por gym y cada gym administra sus propios datos, como pide la Ley 8968.
 - **`fichas_salud` va en una tabla aparte** de `miembros`, para aplicarle una política de RLS más estricta: solo la ven el atleta, los coaches de sus clases y el admin.
 - **Contacto de emergencia obligatorio (F1-07):** se valida al marcar `perfil_completo_en`, no con una restricción de la tabla.
+- **Una persona puede tener varios roles en el mismo gym.** Por ejemplo, un coach que también entrena tiene `roles = {coach, atleta}`. La columna exige al menos un rol válido, y las políticas de RLS preguntan si el miembro *tiene* un rol, no si es *el* rol.
 - **Estado `pendiente` (F1-12):** una cuenta nueva no puede reservar hasta que el admin asigne un plan o apruebe su primer pago.
 - **`consentimientos`** guarda cada aceptación con fecha y versión del texto. Así sirve para el descargo (F1-08), el uso de datos de salud y el permiso para publicar resultados en el muro (F7-06). Revocar un consentimiento no borra el registro: le pone fecha a `revocado_en`.
 - **El token de `invitaciones`** se guarda como hash, nunca en texto plano.
@@ -260,9 +261,11 @@ erDiagram
         uuid membresia_id FK
         date fecha_local "dia de la sesión en hora de Costa Rica"
         text estado "reservada | en_espera | cancelada | asistio | no_show"
-        text origen "manual | recurrente | lista_espera"
+        text origen "atleta | coach | recurrente | lista_espera"
+        uuid reservada_por FK "el atleta, un coach o el admin"
         timestamptz en_espera_desde "orden de la lista"
         timestamptz cancelada_en
+        uuid cancelada_por FK
         timestamptz checkin_en
         uuid asistencia_marcada_por FK
     }
@@ -290,6 +293,8 @@ erDiagram
 - **Una clase por día (regla del plan):** además de validarse en `reservar_clase`, la garantiza un índice único parcial sobre `(miembro_id, fecha_local)` para los estados `reservada`, `asistio` y `no_show`. Ni un error en el código ni dos solicitudes al mismo tiempo pueden crear dos reservas el mismo día.
 - **La lista de espera vive en `reservas`** con estado `en_espera`, en orden de `en_espera_desde`. Al promover a alguien solo cambia su estado, sin mover filas entre tablas. Tiene `unique (sesion_id, miembro_id)`.
 - **Cupo sin sobreventa (F3-06):** `reservar_clase` bloquea la fila de la sesión (`select ... for update`) antes de contar las reservas.
+- **Reservar por otro atleta:** un coach o el admin puede reservar o cancelar a nombre de un atleta, por ejemplo cuando el atleta le pide por mensaje que le aparte un horario. Se usa la misma función `reservar_clase`, con las mismas reglas: plan activo, una clase por día, corte de 15 minutos, cupo y penalización. La reserva guarda quién la hizo (`reservada_por`) y queda en la auditoría.
+- **Un coach que entrena** reserva como cualquier atleta y con las mismas reglas, así que necesita una membresía vigente. Para el staff, el admin puede crear un plan de precio 0.
 - **Las clases del paquete** se descuentan de `membresias.clases_restantes` dentro de las funciones de reserva, cancelación y no-show, en la misma transacción.
 
 ## 4. WOD
@@ -501,11 +506,13 @@ erDiagram
 - **Los cambios** en pagos, planes, membresías, penalizaciones y fichas de salud se registran con triggers.
 - **Las lecturas de fichas de salud** se registran haciendo que el coach y el admin las consulten por medio de una función, porque Postgres no tiene triggers de lectura.
 
-## Decisiones que necesito de ti
+## Decisiones tomadas
 
-Estas cuatro afectan el modelo. Las demás decisiones abiertas del plan (cancelación tardía, clases sin usar del paquete, hora de apertura del sábado) caben en este diseño con cualquier respuesta.
+Las tomó el dueño del gym el 2026-12-28.
 
-1. **¿Un coach también puede entrenar y reservar clases como atleta?** El diseño propone un solo rol por persona y gym. Si un coach también entrena, se cambia `rol` por una lista de roles; conviene decidirlo antes de la Fase 1.
-2. **¿El atleta puede ver los WOD de días anteriores,** o solo el de hoy? El plan dice "visible solo el día que le corresponde". El diseño propone que vea el de hoy y los anteriores, pero nunca los futuros, para que pueda consultar el historial de sus resultados (F7-03).
-3. **Datos del perfil por gym,** en `miembros`, y no globales por persona. Es mi recomendación por la Ley 8968 y por el futuro multi-gym. La única desventaja es que alguien que entrene en dos gyms llenaría su perfil dos veces.
-4. **Cupo por estación** (racks, remos, bicis): el diseño **no** lo incluye. Si hiciera falta después, se agregaría como una tabla nueva, sin cambiar las existentes.
+1. **Un coach también puede reservar como atleta,** y además puede reservar a nombre de un atleta que se lo pida. Por eso `miembros.roles` es una lista y `reservas` guarda `reservada_por`.
+2. **El atleta ve el WOD de hoy y los de días anteriores,** nunca los futuros. Esto cambia la regla del plan, que decía "visible solo el día que le corresponde".
+3. **Los datos del perfil van por gym** (en `miembros`), pensando en que la app se use en más gyms.
+4. **No hay cupo por estación.** Solo existe el cupo general de cada sesión.
+
+Las demás decisiones abiertas del plan (cancelación tardía, clases sin usar del paquete, hora de apertura del sábado) caben en este diseño con cualquier respuesta, y se decidirán en las fases 2, 3 y 5.
