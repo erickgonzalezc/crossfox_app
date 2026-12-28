@@ -1,0 +1,162 @@
+# Reglas de acceso por rol y RLS (F0-07)
+
+Define qué puede leer y cambiar cada rol en cada tabla del [modelo de datos](modelo-de-datos.md), y las convenciones para escribir las políticas de RLS. Las políticas se crean en cada fase, junto con sus tablas. La primera vez será en F1-02.
+
+Estado: **propuesta, pendiente de aprobación.**
+
+## Principios
+
+1. **Todo cerrado por defecto.** Cada tabla de `public` tiene RLS activado desde la migración que la crea. Una tabla sin política no devuelve nada.
+2. **La seguridad vive en la base, no en la pantalla.** La URL de administración solo cambia lo que se ve; quien decide es RLS. Un atleta que llama directo a la API recibe exactamente lo mismo que ve en la app.
+3. **Las acciones con reglas de negocio pasan por funciones.** Reservar, cancelar, aprobar pagos, marcar asistencia o levantar una penalización no se hacen con `insert` o `update` directos sobre la tabla. Se hacen con funciones de Postgres que validan las reglas, escriben en una sola transacción y registran la auditoría.
+4. **Siempre dentro del gym.** Toda política compara el `gym_id` de la fila con los gyms del usuario. Un admin de un gym no ve nada de otro.
+5. **Los roles se leen de la tabla `miembros`, no del token de sesión.** Si el admin quita un rol, el cambio aplica en la siguiente consulta, sin esperar a que el usuario cierre sesión.
+
+## Quién es quién
+
+| Rol de Postgres | Quién es | Acceso |
+|---|---|---|
+| `anon` | Visitante sin sesión | Ninguna tabla. Solo dos funciones públicas: ver el nombre y el logo del gym por su `slug`, y validar un código de registro (F1-11). |
+| `authenticated` | Cualquier persona con sesión | Lo que le permitan sus filas en `miembros`, según la matriz de abajo. |
+| `service_role` | Tareas del servidor (`pg_cron`, funciones Edge) | Salta RLS. Nunca llega al navegador. |
+
+Dentro de `authenticated`, los roles del gym (`miembros.roles`) son **atleta**, **coach** y **admin**, y una persona puede tener varios. Lo que permite cada rol se suma: un coach que también es atleta tiene los permisos de ambos.
+
+Una persona con `estado = 'inactivo'` no tiene ningún permiso en ese gym. Con `estado = 'pendiente'` puede completar su perfil, su ficha de salud y sus contactos, y reportar un pago, pero no puede reservar.
+
+## Funciones de apoyo
+
+Viven en un esquema `privado`, que la API de Supabase no expone. Son `security definer` y `stable`, con `search_path` vacío para que nadie pueda suplantar tablas.
+
+| Función | Devuelve |
+|---|---|
+| `privado.mi_miembro(gym_id)` | El `id` de mi fila en `miembros` de ese gym, si estoy activo o pendiente |
+| `privado.tengo_rol(gym_id, rol)` | `true` si tengo ese rol en ese gym y estoy activo |
+| `privado.soy_staff(gym_id)` | `true` si soy coach o admin en ese gym |
+| `privado.es_mi_atleta(gym_id, miembro_id)` | `true` si ese atleta está en una clase que doy (ver la decisión 1) |
+| `privado.hoy(gym_id)` | La fecha de hoy en la zona horaria del gym |
+
+Así se ve una política típica:
+
+```sql
+create policy "atleta lee sus pagos; admin lee todos"
+on public.pagos for select to authenticated
+using (
+  miembro_id = (select privado.mi_miembro(gym_id))
+  or (select privado.tengo_rol(gym_id, 'admin'))
+);
+```
+
+El `(select ...)` alrededor de cada función no es decorativo: hace que Postgres la evalúe una vez por consulta, no una vez por fila.
+
+## Matriz de permisos
+
+**L** = leer · **C** = crear · **E** = editar · **B** = borrar · **F** = solo a través de una función con reglas · **—** = sin acceso.
+
+"Propio" significa las filas del mismo atleta (`miembro_id` = yo).
+
+### Gym y personas
+
+| Tabla | Atleta | Coach | Admin |
+|---|---|---|---|
+| `gyms` | L (su gym) | L | L, E |
+| `miembros` | L, E propio (solo datos de perfil) | L (todos los del gym) | L, E; roles y estado por F |
+| `invitaciones` | — | — | L, C, B |
+| `fichas_salud` | L, C, E propio | F, de sus atletas (queda en auditoría) | F (queda en auditoría) |
+| `contactos_emergencia` | L, C, E, B propio | L de sus atletas | L |
+| `consentimientos` | L propio; aceptar y revocar por F | — | L |
+| `solicitudes_datos` | L, C propio | — | L; resolver por F |
+
+- **El atleta no puede cambiar sus propios roles ni su estado.** El permiso de `update` sobre `miembros` se da solo por columna (nombre, apellidos, teléfono, fecha de nacimiento, foto).
+- **El coach no lee `fichas_salud` directo.** Lo hace con una función que registra cada consulta en la auditoría, como pide F1-16. El resumen `alerta_coach` le llega en el pase de lista (F5-11) sin abrir la ficha.
+
+### Planes y pagos
+
+| Tabla | Atleta | Coach | Admin |
+|---|---|---|---|
+| `planes`, `planes_tipos_clase` | L (activos) | L | L, C, E |
+| `membresias` | L propio | L estado (vigente o no, sin precio) | L; crear y extender por F |
+| `congelamientos` | L propio | — | L; crear por F |
+| `pagos` | L propio; reportar por F | — | L; aprobar y rechazar por F |
+
+### Clases y reservas
+
+| Tabla | Atleta | Coach | Admin |
+|---|---|---|---|
+| `tipos_clase`, `plantillas_clase`, `feriados` | L | L | L, C, E |
+| `sesiones` | L | L; cambiar coach por F | L; cancelar o modificar por F |
+| `reservas` | L propio; reservar y cancelar por F | L de sus clases; reservar, cancelar y pasar lista por F | L; todo por F |
+| `reservas_recurrentes` | L, C, E, B propio | — | L |
+| `penalizaciones` | L propio | L de sus atletas | L; levantar por F |
+
+- **Reservar a nombre de un atleta:** la misma función `reservar_clase` recibe el atleta como parámetro. Si quien llama no es ese atleta, la función exige que sea coach o admin del gym, y aplica todas las reglas al atleta, no a quien llama.
+- **Cupos:** el atleta ve cuántos lugares quedan en cada sesión, con una vista que solo cuenta reservas. Si ve también los nombres de los inscritos depende de la decisión 3.
+
+### WOD
+
+| Tabla | Atleta | Coach | Admin |
+|---|---|---|---|
+| `wods`, `wod_movimientos` | L, hoy y días anteriores | L, C, E (incluye fechas futuras) | L, C, E, B |
+| `movimientos`, `ciclos_programacion` | L | L, C, E | L, C, E, B |
+
+- **La regla del WOD es una política de RLS:** `fecha <= privado.hoy(gym_id)` para quien no es staff. Un WOD de mañana no aparece ni con una consulta directa a la API.
+
+### Comunicación
+
+| Tabla | Atleta | Coach | Admin |
+|---|---|---|---|
+| `anuncios` | L (vigentes) | L | L, C, E, B |
+| `notificaciones` | L propio | — | L |
+| `preferencias_notificacion`, `suscripciones_push` | L, C, E, B propio | igual, lo propio | igual, lo propio |
+| `prospectos` | — | L | L, E |
+
+- **Las notificaciones solo las crean las funciones del sistema**, nunca un usuario directamente.
+- **El formulario público de clase de prueba (F6-11)** crea el prospecto con una función protegida por Turnstile, sin abrir la tabla a `anon`.
+
+### Resultados y muro
+
+| Tabla | Atleta | Coach | Admin |
+|---|---|---|---|
+| `resultados` | L, C, E propio | L, C, E de sus atletas | L, E, B |
+| `records_personales`, `metas` | L, C, E, B propio | L de sus atletas | L |
+| `publicaciones` | L (no ocultas) | L, C, E propio | L, C, E; ocultar |
+| `reacciones` | L, C, B propio | L, C, B propio | L, C, B |
+| `notas_coach` | — | L, C, E | L, C, E, B |
+
+- **Publicar un resultado** exige el consentimiento `publicar_resultados` vigente del atleta. La política de `insert` lo comprueba.
+
+### Auditoría
+
+| Tabla | Atleta | Coach | Admin |
+|---|---|---|---|
+| `auditoria` | — | — | L |
+
+Nadie puede editar ni borrar la auditoría, tampoco el admin. Solo escriben en ella los triggers y las funciones del sistema.
+
+## Archivos (Supabase Storage)
+
+Los tres buckets son privados. Los archivos se muestran con URLs firmadas que vencen en minutos. La ruta de cada archivo empieza con el gym, y las políticas de Storage la usan igual que `gym_id` en las tablas.
+
+| Bucket | Ruta | Quién sube | Quién ve | Límite |
+|---|---|---|---|---|
+| `fotos-perfil` | `{gym_id}/{miembro_id}/...` | El propio atleta | Miembros del gym | Imagen, 1 MB |
+| `comprobantes` | `{gym_id}/{miembro_id}/...` | El propio atleta | El atleta y el admin | Imagen o PDF, 2 MB (comprimido en el navegador, F2-06) |
+| `muro` | `{gym_id}/...` | Coach y admin | Miembros del gym | Imagen, 2 MB |
+
+## Cómo se prueba (F0-12 y F1-10)
+
+Cada política tiene pruebas de pgTAP que corren en CI. Cada prueba arma dos gyms con un atleta, un coach y un admin cada uno, y verifica que:
+
+- cada rol ve y cambia **solo** lo que dice esta matriz;
+- nadie del gym A ve **nada** del gym B, ni con consultas directas;
+- `anon` no lee ninguna tabla.
+
+Un PR que agrega una tabla sin sus pruebas de acceso no cumple la definición de terminado del plan.
+
+## Decisiones que necesito de ti
+
+1. **¿Qué atletas cuentan como "de su clase" para un coach?** Esto decide qué fichas de salud, contactos y resultados ve. Hay dos opciones:
+    - **A (recomendada):** los atletas inscritos en sesiones que ese coach da, desde ayer hasta 7 días adelante. Es lo más estricto con los datos de salud, pero un coach que cubre a otro de último minuto solo los ve cuando el admin le asigna la sesión.
+    - **B:** todos los atletas del gym. Es más simple, pero cualquier coach puede ver la ficha de salud de cualquier atleta.
+2. **¿El coach ve si la membresía de un atleta está vigente?** Propongo que sí, sin montos ni pagos, para que sepa en el pase de lista si el atleta puede entrenar. Los pagos los ve solo el admin.
+3. **¿Los atletas ven los nombres de quienes están inscritos en una clase,** o solo cuántos lugares quedan? Ver los nombres es común en apps de CrossFit ("¿quién va a las 6?"), pero expone a qué hora entrena cada persona. Propongo que solo vean cuántos lugares quedan, y más adelante, si se quiere, agregar que cada atleta elija si su nombre aparece.
