@@ -44,6 +44,8 @@
     "noEncontradaTitulo": "Página no encontrada",
     "noEncontradaDetalle": "Revisa la dirección o pide el enlace de tu gym.",
     "generalTitulo": "Algo salió mal",
-    "generalDetalle": "Recarga la página. Si el problema sigue, avísale al gym."
+    "generalDetalle": "Recarga la página. Si el problema sigue, avísale al gym.",
+    "cargaGymTitulo": "No pudimos cargar tu gym",
+    "cargaGymDetalle": "Revisa tu conexión y recarga la página."
   }
 }

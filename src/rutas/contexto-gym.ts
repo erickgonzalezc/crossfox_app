@@ -1,11 +1,13 @@
 import { createContext, useContext } from 'react'
 
+/** Lo público del gym de la URL, leído con gym_publico() (F1-02). */
 export type Gym = {
-  /** El slug de la URL. */
   slug: string
-  /** Color de acento del gym (src/tema/acento.ts). */
+  nombre: string
+  /** Color de acento ya corregido para que se lea bien (src/tema/acento.ts). */
   acento: string
-  // En F1-02 se agregan el nombre y el logo, leídos de la tabla gyms.
+  /** Ruta del logo en Storage. Los archivos llegan en F1-05. */
+  logoPath: string | null
 }
 
 export const GymContext = createContext<Gym | null>(null)
