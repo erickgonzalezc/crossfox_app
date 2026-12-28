@@ -259,7 +259,24 @@
     "guardado": "Guardado.",
     "sinAdmin": "El gym necesita al menos un admin activo.",
     "sinNombre": "Sin nombre",
-    "error": "No se pudo completar. Revisa los datos y tu conexión."
+    "error": "No se pudo completar. Revisa los datos y tu conexión.",
+    "buscar": "Buscar",
+    "buscarEjemplo": "Nombre o correo",
+    "ordenar": "Ordenar por",
+    "ordenes": {
+      "estado": "Estado (activos primero)",
+      "nombre": "Nombre",
+      "recientes": "Más recientes"
+    },
+    "sinResultados": "Nadie coincide con «{{busqueda}}».",
+    "cuenta": {
+      "activo_one": "{{count}} activo",
+      "activo_other": "{{count}} activos",
+      "pendiente_one": "{{count}} pendiente",
+      "pendiente_other": "{{count}} pendientes",
+      "inactivo_one": "{{count}} inactivo",
+      "inactivo_other": "{{count}} inactivos"
+    }
   },
   "invitacion": {
     "titulo": "Invitación",

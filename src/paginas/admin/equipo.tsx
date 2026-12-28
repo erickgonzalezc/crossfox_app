@@ -16,7 +16,36 @@ type Estado = 'pendiente' | 'activo' | 'inactivo'
 const ROLES: Rol[] = ['coach', 'admin', 'atleta']
 const ESTADOS: Estado[] = ['pendiente', 'activo', 'inactivo']
 
-type Miembro = { id: string; nombre: string; apellidos: string; roles: Rol[]; estado: Estado }
+type Miembro = {
+  id: string
+  nombre: string
+  apellidos: string
+  correo: string
+  roles: Rol[]
+  estado: Estado
+  creado_en: string
+}
+type Orden = 'estado' | 'nombre' | 'recientes'
+const ORDENES: Orden[] = ['estado', 'nombre', 'recientes']
+const PESO_ESTADO: Record<Estado, number> = { activo: 0, pendiente: 1, inactivo: 2 }
+
+const nombreCompleto = (m: Miembro) => `${m.nombre} ${m.apellidos}`.trim()
+
+/** Sin tildes ni mayúsculas, para que "maria" encuentre a "María". */
+const normalizar = (texto: string) =>
+  texto
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+
+function ordenar(miembros: Miembro[], orden: Orden): Miembro[] {
+  const porNombre = (a: Miembro, b: Miembro) => nombreCompleto(a).localeCompare(nombreCompleto(b), 'es')
+  return [...miembros].sort((a, b) => {
+    if (orden === 'recientes') return b.creado_en.localeCompare(a.creado_en)
+    if (orden === 'estado') return PESO_ESTADO[a.estado] - PESO_ESTADO[b.estado] || porNombre(a, b)
+    return porNombre(a, b)
+  })
+}
 type InvitacionFila = {
   id: string
   correo: string
@@ -216,29 +245,79 @@ function Miembros({ recargas }: { recargas: number }) {
   const { t } = useTranslation()
   const { gymId } = useMembresia()
   const [miembros, setMiembros] = useState<Miembro[] | null>(null)
+  const [busqueda, setBusqueda] = useState('')
+  const [orden, setOrden] = useState<Orden>('estado')
 
   useEffect(() => {
     let vigente = true
+    // El correo vive en auth.users: solo el admin lo ve, con esta función.
     supabase
-      .from('miembros')
-      .select('id, nombre, apellidos, roles, estado')
-      .eq('gym_id', gymId)
-      .order('nombre')
+      .rpc('miembros_con_correo', { p_gym_id: gymId })
       .then(({ data }) => vigente && setMiembros((data ?? []) as Miembro[]))
     return () => {
       vigente = false
     }
   }, [gymId, recargas])
 
+  const termino = normalizar(busqueda.trim())
+  const visibles = miembros
+    ? ordenar(
+        miembros.filter((m) => !termino || normalizar(`${nombreCompleto(m)} ${m.correo}`).includes(termino)),
+        orden,
+      )
+    : []
+  const cuenta = (estado: Estado) => miembros?.filter((m) => m.estado === estado).length ?? 0
+
   return (
     <section className="flex flex-col gap-3 rounded-2xl border bg-card p-5">
       <div className="flex flex-col gap-1">
         <h2 className="titulo text-2xl">{t('equipo.miembrosTitulo')}</h2>
         <p className="text-sm text-muted-foreground">{t('equipo.miembrosDetalle')}</p>
+        {miembros && (
+          <p className="text-sm font-semibold">
+            {ESTADOS.filter((e) => cuenta(e) > 0)
+              .sort((a, b) => PESO_ESTADO[a] - PESO_ESTADO[b])
+              .map((e) => t(`equipo.cuenta.${e}`, { count: cuenta(e) }))
+              .join(' · ')}
+          </p>
+        )}
       </div>
+
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <div className="flex-1">
+          <Campo
+            etiqueta={t('equipo.buscar')}
+            type="search"
+            placeholder={t('equipo.buscarEjemplo')}
+            autoComplete="off"
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+          />
+        </div>
+        <label className="flex flex-col gap-1.5 text-sm font-semibold">
+          {t('equipo.ordenar')}
+          <select
+            value={orden}
+            onChange={(e) => setOrden(e.target.value as Orden)}
+            className="h-11 rounded-[10px] border bg-background px-3 text-[15px] font-normal"
+          >
+            {ORDENES.map((o) => (
+              <option key={o} value={o}>
+                {t(`equipo.ordenes.${o}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
       {miembros === null && <div className="h-24" aria-busy="true" />}
+      {miembros && visibles.length === 0 && (
+        <p className="py-3 text-sm text-muted-foreground">{t('equipo.sinResultados', { busqueda: busqueda.trim() })}</p>
+      )}
       <ul className="flex flex-col divide-y">
-        {miembros?.map((m) => <FilaMiembro key={m.id} miembro={m} />)}
+        {visibles.map((m) => (
+          <FilaMiembro key={m.id} miembro={m} />
+        ))}
       </ul>
     </section>
   )
@@ -267,12 +346,15 @@ function FilaMiembro({ miembro }: { miembro: Miembro }) {
     setAviso('ok')
   }
 
-  const nombre = `${miembro.nombre} ${miembro.apellidos}`.trim() || t('equipo.sinNombre')
+  const nombre = nombreCompleto(miembro) || t('equipo.sinNombre')
 
   return (
     <li className="flex flex-col gap-2 py-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-semibold">{nombre}</span>
+        <span className="flex min-w-0 flex-col">
+          <span className="font-semibold">{nombre}</span>
+          <span className="text-sm break-all text-muted-foreground">{miembro.correo}</span>
+        </span>
         <select
           value={estado}
           onChange={(e) => {

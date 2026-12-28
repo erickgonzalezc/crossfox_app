@@ -245,3 +245,39 @@ $$;
 
 revoke all on function public.asignar_roles(uuid, text[], text) from public, anon;
 grant execute on function public.asignar_roles(uuid, text[], text) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Lista de miembros con su correo, para la pantalla Equipo. El correo vive en
+-- auth.users, que la app no lee: solo el admin lo ve, con esta función.
+-- ---------------------------------------------------------------------------
+
+create function public.miembros_con_correo(p_gym_id uuid)
+returns table (
+  id uuid,
+  nombre text,
+  apellidos text,
+  correo text,
+  roles text[],
+  estado text,
+  creado_en timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not privado.tengo_rol(p_gym_id, 'admin') then
+    raise exception 'Solo el admin del gym' using errcode = '42501';
+  end if;
+
+  return query
+    select m.id, m.nombre, m.apellidos, u.email::text, m.roles, m.estado, m.creado_en
+    from public.miembros m
+    join auth.users u on u.id = m.usuario_id
+    where m.gym_id = p_gym_id;
+end;
+$$;
+
+revoke all on function public.miembros_con_correo(uuid) from public, anon;
+grant execute on function public.miembros_con_correo(uuid) to authenticated;

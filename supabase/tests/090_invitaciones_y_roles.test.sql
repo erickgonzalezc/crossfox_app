@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(22);
+select plan(25);
 
 insert into auth.users (id, email, email_confirmed_at) values
   ('00000000-0000-0000-0000-00000000a004', 'admin@a.test', now()),
@@ -131,6 +131,10 @@ select throws_ok(
   $$select public.asignar_roles('00000000-0000-0000-0000-0000000a0001', array['coach'])$$,
   '42501', null, 'un coach no asigna roles'
 );
+select throws_ok(
+  $$select * from public.miembros_con_correo('00000000-0000-0000-0000-0000000000a0')$$,
+  '42501', null, 'un coach no ve los correos de los miembros'
+);
 
 reset role;
 
@@ -153,6 +157,15 @@ select results_eq(
 select throws_ok(
   $$select public.asignar_roles('00000000-0000-0000-0000-0000000a0004', array['coach'])$$,
   '23514', null, 'el único admin no se quita el rol: el gym se quedaría sin admin'
+);
+select results_eq(
+  $$select correo from public.miembros_con_correo('00000000-0000-0000-0000-0000000000a0') order by correo$$,
+  $$values ('admin@a.test'), ('atleta@a.test'), ('coach.nueva@a.test')$$,
+  'el admin ve el correo de los miembros de su gym'
+);
+select throws_ok(
+  $$select * from public.miembros_con_correo('00000000-0000-0000-0000-0000000000b0')$$,
+  '42501', null, 'el admin no ve los correos de otro gym'
 );
 
 reset role;
