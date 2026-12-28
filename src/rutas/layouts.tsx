@@ -3,6 +3,7 @@ import {
   CreditCard,
   Dumbbell,
   House,
+  LogOut,
   LayoutDashboard,
   Megaphone,
   Tags,
@@ -15,6 +16,7 @@ import { NavLink, Outlet } from 'react-router'
 
 import { SelectorIdioma } from '@/i18n/selector-idioma'
 import type es from '@/i18n/textos/es.json'
+import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import { useGym } from './contexto-gym'
 import { rutasAdmin, rutasAtleta } from './rutas'
@@ -78,6 +80,7 @@ export function LayoutAdmin() {
 
 /** Logo y nombre del gym arriba de cada pantalla, con el selector de idioma. */
 function EncabezadoGym() {
+  const { t } = useTranslation()
   const { nombre } = useGym()
 
   return (
@@ -87,7 +90,19 @@ function EncabezadoGym() {
         <span aria-hidden className="size-9 shrink-0 rounded-[10px] bg-elevada" />
         <span className="titulo truncate text-xl tracking-wide">{nombre}</span>
       </div>
-      <SelectorIdioma />
+      <div className="flex items-center gap-2">
+        <SelectorIdioma />
+        {/* Al cerrar sesión, RequiereSesion lleva a /entrar. */}
+        <button
+          type="button"
+          aria-label={t('auth.salir')}
+          title={t('auth.salir')}
+          onClick={() => void supabase.auth.signOut()}
+          className="flex size-11 items-center justify-center rounded-xl border bg-card text-muted-foreground hover:text-foreground"
+        >
+          <LogOut className="size-5" aria-hidden />
+        </button>
+      </div>
     </header>
   )
 }

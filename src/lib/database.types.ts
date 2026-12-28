@@ -131,6 +131,10 @@ export type Database = {
           slug: string
         }[]
       }
+      unirme_al_gym: {
+        Args: { p_apellidos: string; p_nombre: string; p_slug: string }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never

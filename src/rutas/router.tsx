@@ -1,10 +1,13 @@
 import { createBrowserRouter } from 'react-router'
 
+import { Entrar } from '@/paginas/entrar'
 import { InicioApp } from '@/paginas/inicio-app'
 import { ErrorDeRuta, NoEncontrado } from '@/paginas/no-encontrado'
 import { Pendiente } from '@/paginas/pendiente'
+import { Registro } from '@/paginas/registro'
 import { GymRaiz } from './gym'
 import { LayoutAdmin, LayoutAtleta } from './layouts'
+import { RequiereSesion } from './requiere-sesion'
 
 // Mapa de URL (docs/rutas.md). Las pantallas pendientes indican el ticket que las construye.
 export const router = createBrowserRouter([
@@ -16,31 +19,37 @@ export const router = createBrowserRouter([
         path: '/:gym',
         Component: GymRaiz,
         children: [
-          // Sin la navegación del atleta: todavía no hay sesión.
-          { path: 'entrar', element: <Pendiente pantalla="entrar" ticket="F1-01" /> },
-          { path: 'registro', element: <Pendiente pantalla="registro" ticket="F1-11" /> },
+          // Sin sesión: entrar y crear cuenta.
+          { path: 'entrar', Component: Entrar },
+          { path: 'registro', Component: Registro },
           {
-            Component: LayoutAtleta,
+            // Con sesión: las secciones de atleta y admin.
+            Component: RequiereSesion,
             children: [
-              { index: true, element: <Pendiente pantalla="inicio" ticket="F1-14" /> },
-              { path: 'reservas', element: <Pendiente pantalla="reservas" ticket="F3-07" /> },
-              { path: 'wod', element: <Pendiente pantalla="wod" ticket="F4-04" /> },
-              { path: 'muro', element: <Pendiente pantalla="muro" ticket="F7-07" /> },
-              { path: 'perfil', element: <Pendiente pantalla="perfil" ticket="F1-05" /> },
-              { path: 'pagos', element: <Pendiente pantalla="pagos" ticket="F2-09" /> },
-            ],
-          },
-          {
-            path: 'admin',
-            Component: LayoutAdmin,
-            children: [
-              { index: true, element: <Pendiente pantalla="panel" ticket="F6-01" /> },
-              { path: 'clases', element: <Pendiente pantalla="clases" ticket="F3-01" /> },
-              { path: 'wod', element: <Pendiente pantalla="editorWod" ticket="F4-02" /> },
-              { path: 'atletas', element: <Pendiente pantalla="atletas" ticket="F6-02" /> },
-              { path: 'pagos', element: <Pendiente pantalla="pagosAdmin" ticket="F2-07" /> },
-              { path: 'planes', element: <Pendiente pantalla="planes" ticket="F2-02" /> },
-              { path: 'muro', element: <Pendiente pantalla="muroAdmin" ticket="F7-07" /> },
+              {
+                Component: LayoutAtleta,
+                children: [
+                  { index: true, element: <Pendiente pantalla="inicio" ticket="F1-14" /> },
+                  { path: 'reservas', element: <Pendiente pantalla="reservas" ticket="F3-07" /> },
+                  { path: 'wod', element: <Pendiente pantalla="wod" ticket="F4-04" /> },
+                  { path: 'muro', element: <Pendiente pantalla="muro" ticket="F7-07" /> },
+                  { path: 'perfil', element: <Pendiente pantalla="perfil" ticket="F1-05" /> },
+                  { path: 'pagos', element: <Pendiente pantalla="pagos" ticket="F2-09" /> },
+                ],
+              },
+              {
+                path: 'admin',
+                Component: LayoutAdmin,
+                children: [
+                  { index: true, element: <Pendiente pantalla="panel" ticket="F6-01" /> },
+                  { path: 'clases', element: <Pendiente pantalla="clases" ticket="F3-01" /> },
+                  { path: 'wod', element: <Pendiente pantalla="editorWod" ticket="F4-02" /> },
+                  { path: 'atletas', element: <Pendiente pantalla="atletas" ticket="F6-02" /> },
+                  { path: 'pagos', element: <Pendiente pantalla="pagosAdmin" ticket="F2-07" /> },
+                  { path: 'planes', element: <Pendiente pantalla="planes" ticket="F2-02" /> },
+                  { path: 'muro', element: <Pendiente pantalla="muroAdmin" ticket="F7-07" /> },
+                ],
+              },
             ],
           },
           { path: '*', Component: NoEncontrado },

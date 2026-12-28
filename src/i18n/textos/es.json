@@ -47,5 +47,41 @@
     "generalDetalle": "Recarga la página. Si el problema sigue, avísale al gym.",
     "cargaGymTitulo": "No pudimos cargar tu gym",
     "cargaGymDetalle": "Revisa tu conexión y recarga la página."
+  },
+  "auth": {
+    "correo": "Correo",
+    "clave": "Contraseña",
+    "claveAyuda": "Mínimo 8 caracteres",
+    "nombre": "Nombre",
+    "apellidos": "Apellidos",
+    "entrarTitulo": "Entrar",
+    "entrarBoton": "Entrar",
+    "conClave": "Con contraseña",
+    "conEnlace": "Con enlace por correo",
+    "enviarEnlace": "Enviarme el enlace",
+    "enlaceEnviado": "Te enviamos un enlace a {{correo}}. Ábrelo en este mismo celular para entrar.",
+    "sinCuenta": "¿Todavía no tienes cuenta?",
+    "crearCuenta": "Crear cuenta",
+    "conCuenta": "¿Ya tienes cuenta?",
+    "irEntrar": "Entrar",
+    "registroTitulo": "Crear cuenta",
+    "registroBoton": "Crear mi cuenta",
+    "registroEnviado": "Te enviamos un correo a {{correo}} para confirmar tu cuenta. Después entra aquí con tu correo y contraseña.",
+    "enviando": "Un momento…",
+    "salir": "Cerrar sesión",
+    "noMiembroTitulo": "Tu cuenta no está en este gym",
+    "noMiembroDetalle": "Puedes unirte a {{gym}}. Tu cuenta quedará pendiente hasta que el gym la active.",
+    "unirme": "Unirme a {{gym}}",
+    "otraCuenta": "Entrar con otra cuenta",
+    "inactivoTitulo": "Tu cuenta está inactiva en este gym",
+    "inactivoDetalle": "Habla con el gym para reactivarla.",
+    "errores": {
+      "credenciales": "Correo o contraseña incorrectos.",
+      "sinConfirmar": "Primero confirma tu correo con el enlace que te enviamos.",
+      "yaExiste": "Ya hay una cuenta con ese correo. Entra con tu contraseña.",
+      "claveDebil": "La contraseña es muy débil. Usa al menos 8 caracteres.",
+      "demasiados": "Demasiados intentos. Espera unos minutos y vuelve a probar.",
+      "general": "No se pudo completar. Revisa tu conexión y vuelve a probar."
+    }
   }
 }
