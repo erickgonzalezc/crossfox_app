@@ -197,6 +197,7 @@
     "hola": "Hi, {{nombre}}",
     "holaSinNombre": "Welcome",
     "cuentaPendiente": "Your account is pending. {{gym}} activates it once it checks your payment matches one of its plans. Meanwhile, complete your profile.",
+    "cuentaPendienteCompleto": "Your account is pending. {{gym}} activates it once it checks your payment matches one of its plans.",
     "completaTitulo": "Complete your profile",
     "progreso": "{{hechos}} of {{total}}",
     "completaDetalle": "We need these details before your first class. Tap each one to fill it in.",
@@ -208,10 +209,12 @@
     },
     "hecho": "done",
     "falta": "missing",
-    "completo": "Your profile is complete.",
+    "completo": "You are all set to book your classes.",
     "reservar": "Book a class",
     "reservarIncompleto": "Complete your profile to book.",
     "reservarPendiente": "You can book once the gym activates your account.",
-    "errorCargar": "We could not load your home screen. Reload the page."
+    "errorCargar": "We could not load your home screen. Reload the page.",
+    "completoTitulo": "Profile 100% complete",
+    "completoPendiente": "You are all set. The gym just needs to activate your account."
   }
 }

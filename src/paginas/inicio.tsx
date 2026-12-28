@@ -66,10 +66,24 @@ export function Inicio() {
         {carga.nombre ? t('bienvenida.hola', { nombre: carga.nombre }) : t('bienvenida.holaSinNombre')}
       </h1>
 
+      {completo && (
+        <div role="status" className="flex items-center gap-4 rounded-2xl border border-exito bg-card p-5">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-exito text-background">
+            <Check className="size-7" aria-hidden />
+          </span>
+          <div className="flex flex-col gap-0.5">
+            <span className="titulo text-2xl">{t('bienvenida.completoTitulo')}</span>
+            <span className="text-sm text-muted-foreground">
+              {t(pendiente ? 'bienvenida.completoPendiente' : 'bienvenida.completo')}
+            </span>
+          </div>
+        </div>
+      )}
+
       {pendiente && (
         <p className="flex gap-2 rounded-2xl border border-alerta p-4 text-sm">
           <Clock className="mt-0.5 size-4 shrink-0 text-alerta" aria-hidden />
-          {t('bienvenida.cuentaPendiente', { gym: gym.nombre })}
+          {t(completo ? 'bienvenida.cuentaPendienteCompleto' : 'bienvenida.cuentaPendiente', { gym: gym.nombre })}
         </p>
       )}
 
@@ -111,8 +125,6 @@ export function Inicio() {
           </ol>
         </div>
       )}
-
-      {completo && !pendiente && <Aviso tipo="ok">{t('bienvenida.completo')}</Aviso>}
 
       {/* Reservar exige el perfil completo (y en la fase 3, la cuenta activa con plan). */}
       {completo && !pendiente ? (
