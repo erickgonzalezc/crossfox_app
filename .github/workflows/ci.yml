@@ -1,4 +1,5 @@
-# F0-05: CI con lint, tipos y build en cada pull request y en cada push a main.
+# F0-05 y F0-12: CI con lint, tipos, build y pruebas de base de datos
+# en cada pull request y en cada push a main.
 name: CI
 
 on:
@@ -37,3 +38,26 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  base-de-datos:
+    name: Pruebas de base de datos
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # Instala la misma versión de la CLI de Supabase que se usa en local.
+      - name: Instalar dependencias
+        run: npm ci
+
+      # Base temporal en Docker con todas las migraciones. No toca dev ni prod.
+      - name: Levantar Postgres local con las migraciones
+        run: npx supabase db start
+
+      - name: Pruebas pgTAP
+        run: npm run db:test
