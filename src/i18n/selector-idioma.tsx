@@ -20,8 +20,10 @@ export function SelectorIdioma({ className }: { className?: string }) {
             aria-pressed={activo}
             onClick={() => void i18n.changeLanguage(idioma)}
             className={cn(
-              'rounded px-2 py-1 uppercase',
-              activo ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground',
+              'h-8 rounded-lg px-3 font-semibold uppercase',
+              activo
+                ? 'bg-primary font-bold text-primary-foreground'
+                : 'bg-elevada text-muted-foreground hover:text-foreground',
             )}
           >
             {idioma}
