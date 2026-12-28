@@ -35,7 +35,7 @@ alter table public.tipos_clase enable row level security;
 
 revoke all on public.tipos_clase from anon, authenticated;
 grant select on public.tipos_clase to authenticated;
-grant insert (gym_id, nombre, color, activo) on public.tipos_clase to authenticated;
+grant insert (id, gym_id, nombre, color, activo) on public.tipos_clase to authenticated;
 grant update (nombre, color, activo) on public.tipos_clase to authenticated;
 
 create policy "miembros ven los tipos de clase de su gym"
@@ -121,7 +121,7 @@ alter table public.planes enable row level security;
 revoke all on public.planes from anon, authenticated;
 grant select on public.planes to authenticated;
 grant insert (
-  gym_id, nombre, descripcion, precio, moneda, tipo_limite,
+  id, gym_id, nombre, descripcion, precio, moneda, tipo_limite,
   clases_por_semana, clases_paquete, vigencia_dias, activo
 ) on public.planes to authenticated;
 grant update (
