@@ -14,11 +14,63 @@ export type Database = {
   }
   public: {
     Tables: {
+      auditoria: {
+        Row: {
+          accion: string
+          actor_id: string | null
+          antes: Json | null
+          creado_en: string
+          despues: Json | null
+          gym_id: string
+          id: number
+          registro_id: string | null
+          tabla: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          accion: string
+          actor_id?: string | null
+          antes?: Json | null
+          creado_en?: string
+          despues?: Json | null
+          gym_id: string
+          id?: never
+          registro_id?: string | null
+          tabla?: string | null
+        }
+        Update: {
+          accion?: string
+          actor_id?: string | null
+          antes?: Json | null
+          creado_en?: string
+          despues?: Json | null
+          gym_id?: string
+          id?: never
+          registro_id?: string | null
+          tabla?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "auditoria_gym_id_actor_id_fkey"
+            columns: ["gym_id", "actor_id"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
+          },
+          {
+            foreignKeyName: "auditoria_gym_id_fkey"
+            columns: ["gym_id"]
+            isOneToOne: false
+            referencedRelation: "gyms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       fichas_salud: {
         Row: {
+          actualizado_en: string
           alergias: string
           alerta_coach: string
-          actualizado_en: string
           condiciones: string
           creado_en: string
           gym_id: string
@@ -26,10 +78,11 @@ export type Database = {
           medicamentos: string
           miembro_id: string
         }
+        ComputedFields: never
         Insert: {
+          actualizado_en?: string
           alergias?: string
           alerta_coach?: string
-          actualizado_en?: string
           condiciones?: string
           creado_en?: string
           gym_id: string
@@ -38,9 +91,9 @@ export type Database = {
           miembro_id: string
         }
         Update: {
+          actualizado_en?: string
           alergias?: string
           alerta_coach?: string
-          actualizado_en?: string
           condiciones?: string
           creado_en?: string
           gym_id?: string
@@ -48,7 +101,15 @@ export type Database = {
           medicamentos?: string
           miembro_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "fichas_salud_gym_id_miembro_id_fkey"
+            columns: ["gym_id", "miembro_id"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
+          },
+        ]
       }
       gyms: {
         Row: {
