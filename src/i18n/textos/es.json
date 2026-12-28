@@ -73,7 +73,7 @@
     "enviando": "Un momento…",
     "salir": "Cerrar sesión",
     "noMiembroTitulo": "Tu cuenta no está en este gym",
-    "noMiembroDetalle": "Puedes unirte a {{gym}}. Tu cuenta quedará pendiente hasta que el gym la active.",
+    "noMiembroDetalle": "Para unirte a {{gym}} escribe el código del gym. Tu cuenta quedará pendiente hasta que el gym verifique tus datos y la active.",
     "unirme": "Unirme a {{gym}}",
     "otraCuenta": "Entrar con otra cuenta",
     "inactivoTitulo": "Tu cuenta está inactiva en este gym",
@@ -81,6 +81,10 @@
     "sinAccesoTitulo": "Sin acceso",
     "sinAccesoDetalle": "Esta sección es solo para coaches y administradores del gym.",
     "irMiInicio": "Ir a mi inicio",
+    "codigo": "Código del gym",
+    "codigoDetalle": "Para crear tu cuenta necesitas el código de {{gym}}. Pídeselo al gym o abre el enlace que te compartieron.",
+    "codigoInvalido": "Ese código no sirve para {{gym}}. Pide el código o el enlace actualizado al gym.",
+    "continuar": "Continuar",
     "errores": {
       "credenciales": "Correo o contraseña incorrectos.",
       "sinConfirmar": "Primero confirma tu correo con el enlace que te enviamos.",
@@ -101,5 +105,22 @@
     "guardado": "Listo, guardamos tu perfil.",
     "errorGuardar": "No se pudo guardar. Revisa tu conexión y vuelve a probar.",
     "errorCargar": "No pudimos cargar tu perfil. Recarga la página."
+  },
+  "enlaceRegistro": {
+    "titulo": "Enlace de registro",
+    "detalle": "Comparte este enlace con tus atletas para que creen su cuenta. Quedan pendientes hasta que las actives.",
+    "codigo": "Código",
+    "copiar": "Copiar enlace",
+    "copiado": "Enlace copiado",
+    "compartir": "Compartir",
+    "rotar": "Cambiar código",
+    "rotarConfirmar": "El enlace y el código actuales dejarán de servir para cuentas nuevas. Los atletas que ya están en el gym no se ven afectados.",
+    "rotarSi": "Sí, cambiar",
+    "cancelar": "Cancelar",
+    "crear": "Crear enlace",
+    "sinCodigo": "Todavía no hay enlace: nadie puede registrarse en el gym.",
+    "cambiadoEl": "Cambiado el {{fecha}}",
+    "error": "No se pudo completar. Revisa tu conexión y vuelve a probar.",
+    "mensajeCompartir": "Crea tu cuenta en {{gym}}"
   }
 }

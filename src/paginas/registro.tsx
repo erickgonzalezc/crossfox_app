@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, Navigate } from 'react-router'
+import { Link, Navigate, useSearchParams } from 'react-router'
 
 import { Aviso, BotonPrincipal, Campo, PantallaAcceso } from '@/components/formulario'
 import { supabase } from '@/lib/supabase'
@@ -11,14 +11,114 @@ import { errorAuth, type ErrorAuth } from '@/sesion/errores-auth'
 
 const CLAVE_MINIMA = 8
 
+type Codigo = { estado: 'verificando' } | { estado: 'pedir'; invalido: boolean } | { estado: 'valido'; codigo: string }
+
+/** El código como lo guarda la base: sin espacios y en mayúsculas. */
+const normalizar = (codigo: string) => codigo.replace(/\s/g, '').toUpperCase()
+
 /**
- * /{gym}/registro: crea la cuenta. Supabase envía un correo de confirmación;
- * al entrar por primera vez, /entrar la une a este gym como atleta pendiente.
+ * /{gym}/registro: crea la cuenta, solo con el código vigente del gym (F1-11).
+ * El enlace que comparte el admin trae el código (?codigo=...); sin él, la
+ * pantalla lo pide primero. Supabase envía un correo de confirmación; al
+ * entrar por primera vez, /entrar une la cuenta al gym como atleta pendiente.
  */
 export function Registro() {
-  const { t } = useTranslation()
   const gym = useGym()
   const sesion = useSesion()
+  const [parametros] = useSearchParams()
+  const codigoEnlace = normalizar(parametros.get('codigo') ?? '')
+  const [codigo, setCodigo] = useState<Codigo>(codigoEnlace ? { estado: 'verificando' } : { estado: 'pedir', invalido: false })
+
+  const comprobar = (candidato: string) =>
+    supabase
+      .rpc('codigo_registro_valido', { p_slug: gym.slug, p_codigo: candidato })
+      .then(({ data }) => (data ? { estado: 'valido', codigo: candidato } : { estado: 'pedir', invalido: true }) as Codigo)
+
+  function verificar(candidato: string) {
+    setCodigo({ estado: 'verificando' })
+    void comprobar(candidato).then(setCodigo)
+  }
+
+  useEffect(() => {
+    let vigente = true
+    // El estado ya empieza en 'verificando' cuando el enlace trae el código.
+    if (codigoEnlace) void comprobar(codigoEnlace).then((c) => vigente && setCodigo(c))
+    return () => {
+      vigente = false
+    }
+    // Solo al abrir el enlace.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  if (sesion.estado === 'con-sesion') {
+    return <Navigate to={rutasAtleta.entrar(gym.slug)} replace />
+  }
+  if (codigo.estado === 'verificando') {
+    return <div className="min-h-svh" aria-busy="true" />
+  }
+  if (codigo.estado === 'pedir') {
+    return <PedirCodigo inicial={codigoEnlace} invalido={codigo.invalido} alEnviar={verificar} />
+  }
+  return <FormularioRegistro codigo={codigo.codigo} />
+}
+
+function PedirCodigo({
+  inicial,
+  invalido,
+  alEnviar,
+}: {
+  inicial: string
+  invalido: boolean
+  alEnviar: (codigo: string) => void
+}) {
+  const { t } = useTranslation()
+  const gym = useGym()
+  const [codigo, setCodigo] = useState(inicial)
+
+  function enviar(evento: FormEvent) {
+    evento.preventDefault()
+    alEnviar(normalizar(codigo))
+  }
+
+  return (
+    <PantallaAcceso gym={gym.nombre} titulo={t('auth.registroTitulo')}>
+      <p className="text-muted-foreground">{t('auth.codigoDetalle', { gym: gym.nombre })}</p>
+      <form onSubmit={enviar} className="flex flex-col gap-4">
+        <Campo
+          etiqueta={t('auth.codigo')}
+          autoComplete="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          required
+          maxLength={40}
+          value={codigo}
+          onChange={(e) => setCodigo(e.target.value)}
+          className="font-mono tracking-widest uppercase"
+        />
+        {invalido && <Aviso tipo="error">{t('auth.codigoInvalido', { gym: gym.nombre })}</Aviso>}
+        <BotonPrincipal type="submit">{t('auth.continuar')}</BotonPrincipal>
+      </form>
+      <EnlaceEntrar />
+    </PantallaAcceso>
+  )
+}
+
+function EnlaceEntrar() {
+  const { t } = useTranslation()
+  const gym = useGym()
+  return (
+    <p className="text-center text-sm text-muted-foreground">
+      {t('auth.conCuenta')}{' '}
+      <Link to={rutasAtleta.entrar(gym.slug)} className="font-semibold text-primary">
+        {t('auth.irEntrar')}
+      </Link>
+    </p>
+  )
+}
+
+function FormularioRegistro({ codigo }: { codigo: string }) {
+  const { t } = useTranslation()
+  const gym = useGym()
   const [nombre, setNombre] = useState('')
   const [apellidos, setApellidos] = useState('')
   const [correo, setCorreo] = useState('')
@@ -26,10 +126,6 @@ export function Registro() {
   const [ocupado, setOcupado] = useState(false)
   const [error, setError] = useState<ErrorAuth | null>(null)
   const [enviado, setEnviado] = useState(false)
-
-  if (sesion.estado === 'con-sesion') {
-    return <Navigate to={rutasAtleta.entrar(gym.slug)} replace />
-  }
 
   async function enviar(evento: FormEvent) {
     evento.preventDefault()
@@ -44,7 +140,8 @@ export function Registro() {
       password: clave,
       options: {
         emailRedirectTo: `${window.location.origin}${rutasAtleta.entrar(gym.slug)}`,
-        data: { nombre: nombre.trim(), apellidos: apellidos.trim(), registro_gym: gym.slug },
+        // /entrar usa estos datos para unir la cuenta al gym la primera vez.
+        data: { nombre: nombre.trim(), apellidos: apellidos.trim(), registro_gym: gym.slug, registro_codigo: codigo },
       },
     })
     if (error) {
@@ -107,12 +204,7 @@ export function Registro() {
         </form>
       )}
 
-      <p className="text-center text-sm text-muted-foreground">
-        {t('auth.conCuenta')}{' '}
-        <Link to={rutasAtleta.entrar(gym.slug)} className="font-semibold text-primary">
-          {t('auth.irEntrar')}
-        </Link>
-      </p>
+      <EnlaceEntrar />
     </PantallaAcceso>
   )
 }

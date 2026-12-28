@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router'
 
+import { PanelAdmin } from '@/paginas/admin/panel'
 import { Entrar } from '@/paginas/entrar'
 import { InicioApp } from '@/paginas/inicio-app'
 import { ErrorDeRuta, NoEncontrado } from '@/paginas/no-encontrado'
@@ -46,7 +47,7 @@ export const router = createBrowserRouter([
                   {
                     Component: LayoutAdmin,
                     children: [
-                      { index: true, element: <Pendiente pantalla="panel" ticket="F6-01" /> },
+                      { index: true, Component: PanelAdmin },
                       { path: 'clases', element: <Pendiente pantalla="clases" ticket="F3-01" /> },
                       { path: 'wod', element: <Pendiente pantalla="editorWod" ticket="F4-02" /> },
                       { path: 'atletas', element: <Pendiente pantalla="atletas" ticket="F6-02" /> },

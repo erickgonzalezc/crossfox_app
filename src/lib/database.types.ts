@@ -122,6 +122,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      codigo_registro_valido: {
+        Args: { p_codigo: string; p_slug: string }
+        Returns: boolean
+      }
       gym_publico: {
         Args: { p_slug: string }
         Returns: {
@@ -131,8 +135,15 @@ export type Database = {
           slug: string
         }[]
       }
+      mi_codigo_registro: { Args: { p_gym_id: string }; Returns: string }
+      rotar_codigo_registro: { Args: { p_gym_id: string }; Returns: string }
       unirme_al_gym: {
-        Args: { p_apellidos: string; p_nombre: string; p_slug: string }
+        Args: {
+          p_apellidos: string
+          p_codigo: string
+          p_nombre: string
+          p_slug: string
+        }
         Returns: string
       }
     }
