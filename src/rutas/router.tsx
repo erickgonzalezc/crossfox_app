@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router'
 
 import { PanelAdmin } from '@/paginas/admin/panel'
 import { Entrar } from '@/paginas/entrar'
+import { FichaSalud } from '@/paginas/ficha-salud'
 import { InicioApp } from '@/paginas/inicio-app'
 import { ErrorDeRuta, NoEncontrado } from '@/paginas/no-encontrado'
 import { NuevaClave } from '@/paginas/nueva-clave'
@@ -40,6 +41,7 @@ export const router = createBrowserRouter([
                   { path: 'wod', element: <Pendiente pantalla="wod" ticket="F4-04" /> },
                   { path: 'muro', element: <Pendiente pantalla="muro" ticket="F7-07" /> },
                   { path: 'perfil', Component: Perfil },
+                  { path: 'perfil/salud', Component: FichaSalud },
                   { path: 'pagos', element: <Pendiente pantalla="pagos" ticket="F2-09" /> },
                 ],
               },

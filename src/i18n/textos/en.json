@@ -138,5 +138,26 @@
     "cambiadoEl": "Changed on {{fecha}}",
     "error": "Could not complete. Check your connection and try again.",
     "mensajeCompartir": "Create your account at {{gym}}"
+  },
+  "salud": {
+    "titulo": "Health form",
+    "resumen": "Conditions, injuries, allergies and medication",
+    "privacidad": "Only you, the {{gym}} admin and the coaches of your classes can see it. Every time someone opens it, it is logged.",
+    "condiciones": "Medical conditions",
+    "condicionesEjemplo": "E.g. asthma, high blood pressure, diabetes",
+    "lesiones": "Injuries or surgeries",
+    "lesionesEjemplo": "E.g. right knee surgery in 2024",
+    "alergias": "Allergies",
+    "alergiasEjemplo": "E.g. penicillin, bee stings",
+    "medicamentos": "Medication you take",
+    "medicamentosEjemplo": "E.g. salbutamol inhaler",
+    "alertaCoach": "What your coach should know in class",
+    "alertaCoachAyuda": "They will see it on the class list, without opening your full form.",
+    "alertaCoachEjemplo": "E.g. asthma, brings inhaler; avoid jumps",
+    "vacio": "If you have nothing to report, leave it blank and save.",
+    "guardar": "Save form",
+    "guardado": "Done, your health form is saved.",
+    "errorGuardar": "Could not save. Check your connection and try again.",
+    "errorCargar": "We could not load your form. Reload the page."
   }
 }

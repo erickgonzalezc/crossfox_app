@@ -138,5 +138,26 @@
     "cambiadoEl": "Cambiado el {{fecha}}",
     "error": "No se pudo completar. Revisa tu conexión y vuelve a probar.",
     "mensajeCompartir": "Crea tu cuenta en {{gym}}"
+  },
+  "salud": {
+    "titulo": "Ficha de salud",
+    "resumen": "Condiciones, lesiones, alergias y medicamentos",
+    "privacidad": "Solo la ven tú, el admin de {{gym}} y los coaches de tus clases. Cada vez que alguien la consulta queda registrado.",
+    "condiciones": "Condiciones médicas",
+    "condicionesEjemplo": "Ej.: asma, presión alta, diabetes",
+    "lesiones": "Lesiones o cirugías",
+    "lesionesEjemplo": "Ej.: operación de rodilla derecha en 2024",
+    "alergias": "Alergias",
+    "alergiasEjemplo": "Ej.: penicilina, picadura de abeja",
+    "medicamentos": "Medicamentos que tomas",
+    "medicamentosEjemplo": "Ej.: inhalador de salbutamol",
+    "alertaCoach": "Lo que tu coach debe saber en clase",
+    "alertaCoachAyuda": "Lo verá en la lista de la clase, sin abrir tu ficha completa.",
+    "alertaCoachEjemplo": "Ej.: asma, trae su inhalador; evitar saltos",
+    "vacio": "Si no tienes nada que reportar, déjalo en blanco y guarda.",
+    "guardar": "Guardar ficha",
+    "guardado": "Listo, guardamos tu ficha de salud.",
+    "errorGuardar": "No se pudo guardar. Revisa tu conexión y vuelve a probar.",
+    "errorCargar": "No pudimos cargar tu ficha. Recarga la página."
   }
 }

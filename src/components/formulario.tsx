@@ -1,4 +1,4 @@
-import type { ComponentProps, InputHTMLAttributes, ReactNode } from 'react'
+import type { ComponentProps, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -21,6 +21,39 @@ export function Campo({
         {...props}
       />
       {ayuda && <span className="text-xs font-normal text-muted-foreground">{ayuda}</span>}
+    </label>
+  )
+}
+
+/** Texto de varias líneas con su etiqueta y, si tiene límite, el conteo de caracteres. */
+export function AreaTexto({
+  etiqueta,
+  ayuda,
+  className,
+  ...props
+}: TextareaHTMLAttributes<HTMLTextAreaElement> & { etiqueta: string; ayuda?: string }) {
+  const largo = typeof props.value === 'string' ? props.value.length : 0
+  return (
+    <label className="flex flex-col gap-1.5 text-sm font-semibold">
+      {etiqueta}
+      <textarea
+        rows={3}
+        className={cn(
+          'min-h-20 rounded-[10px] border bg-background px-3 py-2.5 text-[15px] font-normal text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40',
+          className,
+        )}
+        {...props}
+      />
+      {(ayuda || props.maxLength) && (
+        <span className="flex justify-between gap-3 text-xs font-normal text-muted-foreground">
+          <span>{ayuda}</span>
+          {props.maxLength && (
+            <span aria-hidden>
+              {largo}/{props.maxLength}
+            </span>
+          )}
+        </span>
+      )}
     </label>
   )
 }

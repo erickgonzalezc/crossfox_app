@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      fichas_salud: {
+        Row: {
+          alergias: string
+          alerta_coach: string
+          actualizado_en: string
+          condiciones: string
+          creado_en: string
+          gym_id: string
+          lesiones: string
+          medicamentos: string
+          miembro_id: string
+        }
+        Insert: {
+          alergias?: string
+          alerta_coach?: string
+          actualizado_en?: string
+          condiciones?: string
+          creado_en?: string
+          gym_id: string
+          lesiones?: string
+          medicamentos?: string
+          miembro_id: string
+        }
+        Update: {
+          alergias?: string
+          alerta_coach?: string
+          actualizado_en?: string
+          condiciones?: string
+          creado_en?: string
+          gym_id?: string
+          lesiones?: string
+          medicamentos?: string
+          miembro_id?: string
+        }
+        Relationships: []
+      }
       gyms: {
         Row: {
           acento: string
@@ -133,6 +169,17 @@ export type Database = {
           logo_path: string
           nombre: string
           slug: string
+        }[]
+      }
+      leer_ficha_salud: {
+        Args: { p_miembro_id: string }
+        Returns: {
+          actualizado_en: string
+          alergias: string
+          alerta_coach: string
+          condiciones: string
+          lesiones: string
+          medicamentos: string
         }[]
       }
       mi_codigo_registro: { Args: { p_gym_id: string }; Returns: string }

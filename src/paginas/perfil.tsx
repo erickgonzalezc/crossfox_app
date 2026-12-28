@@ -1,4 +1,4 @@
-import { Camera } from 'lucide-react'
+import { Camera, ChevronRight, HeartPulse } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -62,10 +62,29 @@ export function Perfil() {
       {carga.estado === 'listo' && (
         <>
           <FotoPerfil fotoInicial={carga.fotoPath} nombre={carga.datos.nombre} />
+          <EnlaceSalud />
           <FormularioPerfil inicial={carga.datos} />
         </>
       )}
     </section>
+  )
+}
+
+function EnlaceSalud() {
+  const { t } = useTranslation()
+  const gym = useGym()
+  return (
+    <Link
+      to={rutasAtleta.salud(gym.slug)}
+      className="flex items-center gap-3 rounded-2xl border bg-card p-4 hover:bg-elevada"
+    >
+      <HeartPulse className="size-6 shrink-0 text-primary" aria-hidden />
+      <span className="flex flex-1 flex-col">
+        <span className="font-semibold">{t('salud.titulo')}</span>
+        <span className="text-sm text-muted-foreground">{t('salud.resumen')}</span>
+      </span>
+      <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
+    </Link>
   )
 }
 
