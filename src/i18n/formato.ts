@@ -3,7 +3,7 @@
 import i18n from './index'
 
 const ZONA_HORARIA = 'America/Costa_Rica'
-const MONEDA = 'CRC'
+const MONEDA = 'CRC' as const
 
 const locale = () => (i18n.resolvedLanguage === 'en' ? 'en-US' : 'es-CR')
 
@@ -26,12 +26,12 @@ export function formatearHora(fecha: Date): string {
   }).format(fecha)
 }
 
-/** "₡25 000" en español, "₡25,000" en inglés */
-export function formatearMonto(monto: number): string {
+/** "₡25 000" en español, "₡25,000" en inglés; "$45,50" o "$45.50" en dólares. */
+export function formatearMonto(monto: number, moneda: 'CRC' | 'USD' = MONEDA): string {
   return new Intl.NumberFormat(locale(), {
     style: 'currency',
-    currency: MONEDA,
+    currency: moneda,
     currencyDisplay: 'narrowSymbol', // ₡ también en inglés, no "CRC"
-    maximumFractionDigits: 0,
+    maximumFractionDigits: moneda === 'CRC' ? 0 : 2,
   }).format(monto)
 }

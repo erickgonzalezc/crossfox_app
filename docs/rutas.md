@@ -27,7 +27,7 @@ Toda la app vive en **un solo dominio**, y el gym va en la primera parte de la U
 | `/{gym}/admin/wod` | Admin | Editor de WOD | F4-02 |
 | `/{gym}/admin/atletas` | Admin | Lista de atletas | F6-02 |
 | `/{gym}/admin/pagos` | Admin | Pagos pendientes | F2-07 |
-| `/{gym}/admin/planes` | Admin | Planes | F2-02 |
+| `/{gym}/admin/planes` | Coach (solo ver) y admin | Crear, editar, desactivar y reactivar planes; tipos de clase | F2-02 |
 | `/{gym}/admin/muro` | Admin | Publicar en el muro | F7-07 |
 | `/{gym}/admin/equipo` | Admin (solo rol admin) | Invitar coaches y asignar roles y estado | F1-04 |
 
