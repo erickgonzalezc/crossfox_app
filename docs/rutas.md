@@ -11,11 +11,14 @@ Toda la app vive en **un solo dominio**, y el gym va en la primera parte de la U
 | `/{gym}/recuperar` | Acceso | Pedir el enlace para poner una contraseña nueva | F1-09 |
 | `/{gym}/nueva-clave` | Acceso | Poner la contraseña nueva: llega el enlace del correo, o desde el perfil | F1-09 |
 | `/{gym}/registro` | Acceso | Crear cuenta con el enlace del gym (`?codigo=...`); sin código, la pantalla lo pide | F1-11 |
-| `/{gym}` | Atleta | Inicio | F1-14 |
+| `/{gym}` | Atleta | Inicio; mientras el perfil no esté completo, bienvenida con lo que falta | F1-14 |
 | `/{gym}/reservas` | Atleta | Calendario y reservas | F3-07 |
 | `/{gym}/wod` | Atleta | WOD del día | F4-04 |
 | `/{gym}/muro` | Atleta | Muro del gym | F7-07 |
-| `/{gym}/perfil` | Atleta | Perfil, salud y contactos | F1-05 |
+| `/{gym}/perfil` | Atleta | Perfil: datos básicos y foto | F1-05 |
+| `/{gym}/perfil/salud` | Atleta | Ficha de salud | F1-06 |
+| `/{gym}/perfil/contactos` | Atleta | Contactos de emergencia | F1-07 |
+| `/{gym}/perfil/consentimientos` | Atleta | Descargo y permiso de datos de salud | F1-08 |
 | `/{gym}/pagos` | Atleta | Historial y reporte de pagos | F2-09 |
 | `/{gym}/admin` | Admin | Panel | F6-01 |
 | `/{gym}/admin/clases` | Admin | Plantillas y sesiones | F3-01 |
@@ -25,7 +28,7 @@ Toda la app vive en **un solo dominio**, y el gym va en la primera parte de la U
 | `/{gym}/admin/planes` | Admin | Planes | F2-02 |
 | `/{gym}/admin/muro` | Admin | Publicar en el muro | F7-07 |
 
-Por ahora cada pantalla es un marcador que indica el ticket que la construye. Las rutas están en [src/rutas/router.tsx](../src/rutas/router.tsx), y las pantallas arman los enlaces con [src/rutas/rutas.ts](../src/rutas/rutas.ts), nunca escribiendo la URL a mano.
+Las pantallas que todavía no existen son un marcador que indica el ticket que las construye. Las rutas están en [src/rutas/router.tsx](../src/rutas/router.tsx), y las pantallas arman los enlaces con [src/rutas/rutas.ts](../src/rutas/rutas.ts), nunca escribiendo la URL a mano.
 
 ## La sección admin no es seguridad
 

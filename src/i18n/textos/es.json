@@ -192,5 +192,26 @@
     "borrarSi": "Sí, borrar",
     "error": "No se pudo guardar. Revisa el teléfono y tu conexión.",
     "errorCargar": "No pudimos cargar tus contactos. Recarga la página."
+  },
+  "bienvenida": {
+    "hola": "Hola, {{nombre}}",
+    "holaSinNombre": "Bienvenido",
+    "cuentaPendiente": "Tu cuenta está pendiente. {{gym}} la activa cuando revise tu pago y que corresponda a uno de sus planes. Mientras tanto, completa tu perfil.",
+    "completaTitulo": "Completa tu perfil",
+    "progreso": "{{hechos}} de {{total}}",
+    "completaDetalle": "Antes de tu primera clase necesitamos estos datos. Toca cada uno para llenarlo.",
+    "requisitos": {
+      "nombre": "Tu nombre en el perfil",
+      "descargo": "Aceptar el descargo de responsabilidad",
+      "fichaSalud": "Llenar tu ficha de salud",
+      "contacto": "Agregar un contacto de emergencia"
+    },
+    "hecho": "listo",
+    "falta": "falta",
+    "completo": "Tu perfil está completo.",
+    "reservar": "Reservar una clase",
+    "reservarIncompleto": "Completa tu perfil para poder reservar.",
+    "reservarPendiente": "Podrás reservar cuando el gym active tu cuenta.",
+    "errorCargar": "No pudimos cargar tu inicio. Recarga la página."
   }
 }

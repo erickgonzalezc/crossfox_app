@@ -5,6 +5,7 @@ import { Consentimientos } from '@/paginas/consentimientos'
 import { ContactosEmergencia } from '@/paginas/contactos-emergencia'
 import { Entrar } from '@/paginas/entrar'
 import { FichaSalud } from '@/paginas/ficha-salud'
+import { Inicio } from '@/paginas/inicio'
 import { InicioApp } from '@/paginas/inicio-app'
 import { ErrorDeRuta, NoEncontrado } from '@/paginas/no-encontrado'
 import { NuevaClave } from '@/paginas/nueva-clave'
@@ -38,7 +39,7 @@ export const router = createBrowserRouter([
               {
                 Component: LayoutAtleta,
                 children: [
-                  { index: true, element: <Pendiente pantalla="inicio" ticket="F1-14" /> },
+                  { index: true, Component: Inicio },
                   { path: 'reservas', element: <Pendiente pantalla="reservas" ticket="F3-07" /> },
                   { path: 'wod', element: <Pendiente pantalla="wod" ticket="F4-04" /> },
                   { path: 'muro', element: <Pendiente pantalla="muro" ticket="F7-07" /> },
