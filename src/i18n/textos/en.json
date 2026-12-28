@@ -288,5 +288,32 @@
     "otraCuenta": "You signed in as {{actual}}, but the invitation is for {{correo}}. Sign in with that account.",
     "noSirve": "This invitation no longer works: it expired, was used or was cancelled. Ask the {{gym}} admin for a new one.",
     "error": "The invitation could not be accepted. Ask the gym admin for a new one."
+  },
+  "misDatos": {
+    "titulo": "Your personal data",
+    "resumen": "Download it or ask for it to be deleted",
+    "descargarTitulo": "Download your data",
+    "descargarDetalle": "A file with everything {{gym}} stores about you: profile, email, health form, emergency contacts and consents.",
+    "descargar": "Download my data",
+    "eliminarTitulo": "Ask to delete your data",
+    "eliminarDetalle": "{{gym}} reviews the request and deletes your personal data: name, phone, photo, health form and contacts. Your account becomes inactive at the gym. Records the law requires to keep are retained, such as proof of your consents and your payments.",
+    "eliminar": "Ask to delete my data",
+    "eliminarConfirmar": "Once approved, you will no longer be able to train or book at {{gym}} with this account. If you change your mind, talk to the gym before it is resolved.",
+    "eliminarSi": "Yes, send the request",
+    "pendiente": "You sent the request on {{fecha}}. The gym is reviewing it.",
+    "rechazada": "The gym rejected your last request: {{motivo}}. You can send another.",
+    "error": "Could not complete. Check your connection and try again."
+  },
+  "solicitudesDatos": {
+    "titulo": "Requests to delete data",
+    "detalle": "These athletes asked for their personal data to be deleted. The law asks for a prompt answer.",
+    "desde": "Pending since {{fecha}}",
+    "aprobar": "Delete data",
+    "rechazar": "Reject",
+    "aprobarConfirmar": "The name, phone, photo, health form and contacts of {{nombre}} will be deleted, and their account will become inactive. This cannot be undone.",
+    "aprobarSi": "Yes, delete their data",
+    "motivo": "Reason for rejecting",
+    "motivoEjemplo": "E.g. has a payment that needs clarifying",
+    "rechazarSi": "Reject the request"
   }
 }

@@ -1,4 +1,4 @@
-import { Camera, ChevronRight, FileCheck, HeartPulse, Phone, type LucideIcon } from 'lucide-react'
+import { Camera, ChevronRight, Database, FileCheck, HeartPulse, Phone, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -80,6 +80,12 @@ export function Perfil() {
             icono={FileCheck}
             titulo={t('consentimientos.titulo')}
             resumen={t('consentimientos.resumen')}
+          />
+          <EnlaceSeccion
+            a={rutasAtleta.misDatos(gym.slug)}
+            icono={Database}
+            titulo={t('misDatos.titulo')}
+            resumen={t('misDatos.resumen')}
           />
           <FormularioPerfil inicial={carga.datos} />
         </>

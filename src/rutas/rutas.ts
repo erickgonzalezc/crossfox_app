@@ -9,6 +9,7 @@ export const rutasAtleta = {
   perfil: (gym: string) => `/${gym}/perfil`,
   salud: (gym: string) => `/${gym}/perfil/salud`,
   contactos: (gym: string) => `/${gym}/perfil/contactos`,
+  misDatos: (gym: string) => `/${gym}/perfil/datos`,
   consentimientos: (gym: string) => `/${gym}/perfil/consentimientos`,
   pagos: (gym: string) => `/${gym}/pagos`,
   entrar: (gym: string) => `/${gym}/entrar`,

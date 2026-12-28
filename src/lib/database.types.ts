@@ -252,6 +252,7 @@ export type Database = {
           roles: string[]
           token_hash: string
         }
+        ComputedFields: never
         Insert: {
           aceptada_en?: string | null
           aceptada_por?: string | null
@@ -278,7 +279,29 @@ export type Database = {
           roles?: string[]
           token_hash?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "invitaciones_gym_id_aceptada_por_fkey"
+            columns: ["gym_id", "aceptada_por"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
+          },
+          {
+            foreignKeyName: "invitaciones_gym_id_creada_por_fkey"
+            columns: ["gym_id", "creada_por"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
+          },
+          {
+            foreignKeyName: "invitaciones_gym_id_fkey"
+            columns: ["gym_id"]
+            isOneToOne: false
+            referencedRelation: "gyms"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       miembros: {
         Row: {
@@ -337,34 +360,93 @@ export type Database = {
           },
         ]
       }
+      solicitudes_datos: {
+        Row: {
+          creada_en: string
+          estado: string
+          gym_id: string
+          id: string
+          miembro_id: string
+          motivo_rechazo: string | null
+          resuelta_en: string | null
+          resuelta_por: string | null
+          tipo: string
+        }
+        Insert: {
+          creada_en?: string
+          estado?: string
+          gym_id: string
+          id?: string
+          miembro_id: string
+          motivo_rechazo?: string | null
+          resuelta_en?: string | null
+          resuelta_por?: string | null
+          tipo: string
+        }
+        Update: {
+          creada_en?: string
+          estado?: string
+          gym_id?: string
+          id?: string
+          miembro_id?: string
+          motivo_rechazo?: string | null
+          resuelta_en?: string | null
+          resuelta_por?: string | null
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "solicitudes_datos_gym_id_miembro_id_fkey"
+            columns: ["gym_id", "miembro_id"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
+          },
+          {
+            foreignKeyName: "solicitudes_datos_gym_id_resuelta_por_fkey"
+            columns: ["gym_id", "resuelta_por"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      aceptar_invitacion: { Args: { p_slug: string; p_token: string }; Returns: string }
-      anular_invitacion: { Args: { p_invitacion_id: string }; Returns: undefined }
-      asignar_roles: {
-        Args: { p_estado?: string; p_miembro_id: string; p_roles: string[] }
+      exportar_mis_datos: { Args: { p_gym_id: string }; Returns: Json }
+      pedir_eliminacion: { Args: { p_gym_id: string }; Returns: string }
+      resolver_eliminacion: {
+        Args: { p_aprobar: boolean; p_motivo?: string; p_solicitud_id: string }
         Returns: undefined
-      }
-      crear_invitacion: {
-        Args: { p_correo: string; p_gym_id: string; p_roles: string[] }
-        Returns: string
-      }
-      invitacion_publica: {
-        Args: { p_slug: string; p_token: string }
-        Returns: { correo: string; expira_en: string; roles: string[] }[]
       }
       aceptar_consentimiento: {
         Args: { p_gym_id: string; p_tipo: string; p_version: string }
         Returns: string
+      }
+      aceptar_invitacion: {
+        Args: { p_slug: string; p_token: string }
+        Returns: string
+      }
+      anular_invitacion: {
+        Args: { p_invitacion_id: string }
+        Returns: undefined
+      }
+      asignar_roles: {
+        Args: { p_estado?: string; p_miembro_id: string; p_roles: string[] }
+        Returns: undefined
       }
       codigo_registro_valido: {
         Args: { p_codigo: string; p_slug: string }
         Returns: boolean
       }
       completar_perfil: { Args: { p_gym_id: string }; Returns: string[] }
+      crear_invitacion: {
+        Args: { p_correo: string; p_gym_id: string; p_roles: string[] }
+        Returns: string
+      }
       gym_publico: {
         Args: { p_slug: string }
         Returns: {
@@ -372,6 +454,14 @@ export type Database = {
           logo_path: string
           nombre: string
           slug: string
+        }[]
+      }
+      invitacion_publica: {
+        Args: { p_slug: string; p_token: string }
+        Returns: {
+          correo: string
+          expira_en: string
+          roles: string[]
         }[]
       }
       leer_ficha_salud: {
@@ -385,6 +475,7 @@ export type Database = {
           medicamentos: string
         }[]
       }
+      mi_codigo_registro: { Args: { p_gym_id: string }; Returns: string }
       miembros_con_correo: {
         Args: { p_gym_id: string }
         Returns: {
@@ -397,7 +488,6 @@ export type Database = {
           roles: string[]
         }[]
       }
-      mi_codigo_registro: { Args: { p_gym_id: string }; Returns: string }
       revocar_consentimiento: {
         Args: { p_gym_id: string; p_tipo: string }
         Returns: undefined

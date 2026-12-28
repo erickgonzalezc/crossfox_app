@@ -288,5 +288,32 @@
     "otraCuenta": "Entraste con {{actual}}, pero la invitación es para {{correo}}. Entra con esa cuenta.",
     "noSirve": "Esta invitación ya no sirve: venció, ya se usó o la anularon. Pide una nueva al admin de {{gym}}.",
     "error": "No se pudo aceptar la invitación. Pide una nueva al admin del gym."
+  },
+  "misDatos": {
+    "titulo": "Tus datos personales",
+    "resumen": "Descargarlos o pedir que los borren",
+    "descargarTitulo": "Descargar tus datos",
+    "descargarDetalle": "Un archivo con todo lo que {{gym}} guarda de ti: perfil, correo, ficha de salud, contactos de emergencia y consentimientos.",
+    "descargar": "Descargar mis datos",
+    "eliminarTitulo": "Pedir que borren tus datos",
+    "eliminarDetalle": "{{gym}} revisa la solicitud y borra tus datos personales: nombre, teléfono, foto, ficha de salud y contactos. Tu cuenta queda inactiva en el gym. Se conservan los registros que la ley obliga a guardar, como la constancia de tus consentimientos y tus pagos.",
+    "eliminar": "Pedir que borren mis datos",
+    "eliminarConfirmar": "Al aprobarse, ya no podrás entrenar ni reservar en {{gym}} con esta cuenta. Si cambias de idea, habla con el gym antes de que la resuelva.",
+    "eliminarSi": "Sí, enviar la solicitud",
+    "pendiente": "Enviaste la solicitud el {{fecha}}. El gym la está revisando.",
+    "rechazada": "El gym rechazó tu última solicitud: {{motivo}}. Puedes enviar otra.",
+    "error": "No se pudo completar. Revisa tu conexión y vuelve a probar."
+  },
+  "solicitudesDatos": {
+    "titulo": "Solicitudes para borrar datos",
+    "detalle": "Estos atletas pidieron que borren sus datos personales. La ley pide responder pronto.",
+    "desde": "Pendiente desde el {{fecha}}",
+    "aprobar": "Borrar datos",
+    "rechazar": "Rechazar",
+    "aprobarConfirmar": "Se borrarán el nombre, el teléfono, la foto, la ficha de salud y los contactos de {{nombre}}, y su cuenta quedará inactiva. No se puede deshacer.",
+    "aprobarSi": "Sí, borrar sus datos",
+    "motivo": "Motivo del rechazo",
+    "motivoEjemplo": "Ej.: tiene un pago pendiente de aclarar",
+    "rechazarSi": "Rechazar la solicitud"
   }
 }
