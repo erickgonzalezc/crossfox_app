@@ -9,6 +9,7 @@ import { useGym } from '@/rutas/contexto-gym'
 import { rutasAdmin, rutasAtleta } from '@/rutas/rutas'
 import { useSesion } from '@/sesion/contexto-sesion'
 import { errorAuth, type ErrorAuth } from '@/sesion/errores-auth'
+import { aceptarInvitacionGuardada, leerInvitacion } from '@/sesion/invitacion'
 import { cargarMiMembresia, esStaff, type MiMembresia } from '@/sesion/membresia'
 
 /** /{gym}/entrar: correo y contraseña, o enlace mágico por correo. */
@@ -168,14 +169,31 @@ function DespuesDeEntrar() {
   useEffect(() => {
     if (!usuario) return
     let vigente = true
-    cargarMiMembresia(gym.slug, usuario.id)
+    const metadatos = usuario.user_metadata ?? {}
+    const registradoAqui = metadatos.registro_gym === gym.slug
+
+    async function buscar() {
+      // Una invitación abierta en este navegador (F1-04) se acepta primero:
+      // suma roles aunque la persona ya sea miembro.
+      await aceptarInvitacionGuardada(gym.slug, leerInvitacion(gym.slug))
+      let membresia = await cargarMiMembresia(gym.slug, usuario!.id)
+      if (!membresia && registradoAqui && metadatos.registro_invitacion) {
+        // Confirmó el correo en otro navegador: la invitación viene en su cuenta.
+        if ((await aceptarInvitacionGuardada(gym.slug, String(metadatos.registro_invitacion))) === 'aceptada') {
+          membresia = await cargarMiMembresia(gym.slug, usuario!.id)
+        }
+      }
+      return membresia
+    }
+
+    buscar()
       .then((membresia) => {
         if (!vigente) return
         if (membresia) {
           setPaso({ paso: 'listo', membresia })
-        } else if (usuario.user_metadata?.registro_gym === gym.slug) {
+        } else if (registradoAqui && metadatos.registro_codigo) {
           // Se registró en este gym: se une con el código que usó, sin preguntar.
-          void unirme(String(usuario.user_metadata.registro_codigo ?? ''))
+          void unirme(String(metadatos.registro_codigo))
         } else {
           setPaso({ paso: 'no-miembro', codigoInvalido: false })
         }

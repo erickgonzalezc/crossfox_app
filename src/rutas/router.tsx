@@ -1,11 +1,13 @@
 import { createBrowserRouter } from 'react-router'
 
+import { Equipo } from '@/paginas/admin/equipo'
 import { PanelAdmin } from '@/paginas/admin/panel'
 import { Consentimientos } from '@/paginas/consentimientos'
 import { ContactosEmergencia } from '@/paginas/contactos-emergencia'
 import { Entrar } from '@/paginas/entrar'
 import { FichaSalud } from '@/paginas/ficha-salud'
 import { Inicio } from '@/paginas/inicio'
+import { Invitacion } from '@/paginas/invitacion'
 import { InicioApp } from '@/paginas/inicio-app'
 import { ErrorDeRuta, NoEncontrado } from '@/paginas/no-encontrado'
 import { NuevaClave } from '@/paginas/nueva-clave'
@@ -27,11 +29,12 @@ export const router = createBrowserRouter([
         path: '/:gym',
         Component: GymRaiz,
         children: [
-          // Sin sesión: entrar, crear cuenta y recuperar la contraseña.
+          // Sin sesión: entrar, crear cuenta, recuperar la contraseña y abrir una invitación.
           { path: 'entrar', Component: Entrar },
           { path: 'registro', Component: Registro },
           { path: 'recuperar', Component: Recuperar },
           { path: 'nueva-clave', Component: NuevaClave },
+          { path: 'invitacion', Component: Invitacion },
           {
             // Con sesión: las secciones de atleta y admin.
             Component: RequiereSesion,
@@ -65,6 +68,7 @@ export const router = createBrowserRouter([
                       { path: 'pagos', element: <Pendiente pantalla="pagosAdmin" ticket="F2-07" /> },
                       { path: 'planes', element: <Pendiente pantalla="planes" ticket="F2-02" /> },
                       { path: 'muro', element: <Pendiente pantalla="muroAdmin" ticket="F7-07" /> },
+                      { path: 'equipo', Component: Equipo },
                     ],
                   },
                 ],

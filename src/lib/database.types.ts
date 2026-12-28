@@ -238,6 +238,48 @@ export type Database = {
         }
         Relationships: []
       }
+      invitaciones: {
+        Row: {
+          aceptada_en: string | null
+          aceptada_por: string | null
+          anulada_en: string | null
+          correo: string
+          creada_en: string
+          creada_por: string | null
+          expira_en: string
+          gym_id: string
+          id: string
+          roles: string[]
+          token_hash: string
+        }
+        Insert: {
+          aceptada_en?: string | null
+          aceptada_por?: string | null
+          anulada_en?: string | null
+          correo: string
+          creada_en?: string
+          creada_por?: string | null
+          expira_en?: string
+          gym_id: string
+          id?: string
+          roles: string[]
+          token_hash: string
+        }
+        Update: {
+          aceptada_en?: string | null
+          aceptada_por?: string | null
+          anulada_en?: string | null
+          correo?: string
+          creada_en?: string
+          creada_por?: string | null
+          expira_en?: string
+          gym_id?: string
+          id?: string
+          roles?: string[]
+          token_hash?: string
+        }
+        Relationships: []
+      }
       miembros: {
         Row: {
           actualizado_en: string
@@ -300,6 +342,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      aceptar_invitacion: { Args: { p_slug: string; p_token: string }; Returns: string }
+      anular_invitacion: { Args: { p_invitacion_id: string }; Returns: undefined }
+      asignar_roles: {
+        Args: { p_estado?: string; p_miembro_id: string; p_roles: string[] }
+        Returns: undefined
+      }
+      crear_invitacion: {
+        Args: { p_correo: string; p_gym_id: string; p_roles: string[] }
+        Returns: string
+      }
+      invitacion_publica: {
+        Args: { p_slug: string; p_token: string }
+        Returns: { correo: string; expira_en: string; roles: string[] }[]
+      }
       aceptar_consentimiento: {
         Args: { p_gym_id: string; p_tipo: string; p_version: string }
         Returns: string
