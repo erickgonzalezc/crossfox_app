@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import { AreaTexto, Aviso, BotonPrincipal } from '@/components/formulario'
+import { cargarMisConsentimientos } from '@/legal/consentimientos'
+import { AceptarConsentimiento } from '@/legal/texto-consentimiento'
 import { supabase } from '@/lib/supabase'
 import { useGym } from '@/rutas/contexto-gym'
 import { rutasAtleta } from '@/rutas/rutas'
@@ -19,7 +21,10 @@ type Ficha = {
 
 const VACIA: Ficha = { condiciones: '', lesiones: '', alergias: '', medicamentos: '', alerta_coach: '' }
 
-type Carga = { estado: 'cargando' } | { estado: 'listo'; ficha: Ficha; existe: boolean } | { estado: 'error' }
+type Carga =
+  | { estado: 'cargando' }
+  | { estado: 'listo'; ficha: Ficha; existe: boolean; permiso: boolean }
+  | { estado: 'error' }
 
 /**
  * /{gym}/perfil/salud: el atleta llena y edita su ficha de salud. Solo la leen
@@ -34,16 +39,20 @@ export function FichaSalud() {
 
   useEffect(() => {
     let vigente = true
-    supabase
-      .from('fichas_salud')
-      .select('condiciones, lesiones, alergias, medicamentos, alerta_coach')
-      .eq('miembro_id', membresia.id)
-      .maybeSingle()
-      .then(({ data, error }) => {
+    Promise.all([
+      supabase
+        .from('fichas_salud')
+        .select('condiciones, lesiones, alergias, medicamentos, alerta_coach')
+        .eq('miembro_id', membresia.id)
+        .maybeSingle(),
+      cargarMisConsentimientos(membresia.id),
+    ])
+      .then(([{ data, error }, mios]) => {
         if (!vigente) return
         if (error) setCarga({ estado: 'error' })
-        else setCarga({ estado: 'listo', ficha: data ?? VACIA, existe: data !== null })
+        else setCarga({ estado: 'listo', ficha: data ?? VACIA, existe: data !== null, permiso: !!mios.datos_salud })
       })
+      .catch(() => vigente && setCarga({ estado: 'error' }))
     return () => {
       vigente = false
     }
@@ -65,7 +74,11 @@ export function FichaSalud() {
       </p>
       {carga.estado === 'cargando' && <div className="h-96" aria-busy="true" />}
       {carga.estado === 'error' && <Aviso tipo="error">{t('salud.errorCargar')}</Aviso>}
-      {carga.estado === 'listo' && <FormularioSalud inicial={carga.ficha} existe={carga.existe} />}
+      {/* Sin el permiso de datos de salud vigente (F1-08), la base no deja guardar la ficha. */}
+      {carga.estado === 'listo' && !carga.permiso && (
+        <AceptarConsentimiento tipo="datos_salud" alAceptar={() => setCarga({ ...carga, permiso: true })} />
+      )}
+      {carga.estado === 'listo' && carga.permiso && <FormularioSalud inicial={carga.ficha} existe={carga.existe} />}
     </section>
   )
 }

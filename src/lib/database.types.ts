@@ -66,6 +66,36 @@ export type Database = {
           },
         ]
       }
+      consentimientos: {
+        Row: {
+          aceptado_en: string
+          gym_id: string
+          id: string
+          miembro_id: string
+          revocado_en: string | null
+          tipo: string
+          version_documento: string
+        }
+        Insert: {
+          aceptado_en?: string
+          gym_id: string
+          id?: string
+          miembro_id: string
+          revocado_en?: string | null
+          tipo: string
+          version_documento: string
+        }
+        Update: {
+          aceptado_en?: string
+          gym_id?: string
+          id?: string
+          miembro_id?: string
+          revocado_en?: string | null
+          tipo?: string
+          version_documento?: string
+        }
+        Relationships: []
+      }
       fichas_salud: {
         Row: {
           actualizado_en: string
@@ -219,6 +249,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      aceptar_consentimiento: {
+        Args: { p_gym_id: string; p_tipo: string; p_version: string }
+        Returns: string
+      }
       codigo_registro_valido: {
         Args: { p_codigo: string; p_slug: string }
         Returns: boolean
@@ -244,6 +278,10 @@ export type Database = {
         }[]
       }
       mi_codigo_registro: { Args: { p_gym_id: string }; Returns: string }
+      revocar_consentimiento: {
+        Args: { p_gym_id: string; p_tipo: string }
+        Returns: undefined
+      }
       rotar_codigo_registro: { Args: { p_gym_id: string }; Returns: string }
       unirme_al_gym: {
         Args: {

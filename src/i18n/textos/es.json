@@ -159,5 +159,19 @@
     "guardado": "Listo, guardamos tu ficha de salud.",
     "errorGuardar": "No se pudo guardar. Revisa tu conexión y vuelve a probar.",
     "errorCargar": "No pudimos cargar tu ficha. Recarga la página."
+  },
+  "consentimientos": {
+    "titulo": "Consentimientos",
+    "resumen": "Descargo de responsabilidad y datos de salud",
+    "aceptar": "Aceptar",
+    "aceptadoEl": "Aceptado el {{fecha}} · versión {{version}}",
+    "version": "Versión {{version}}. Queda registrado que lo aceptaste y cuándo.",
+    "verTexto": "Ver el texto",
+    "ocultarTexto": "Ocultar el texto",
+    "revocar": "Retirar el permiso",
+    "revocarConfirmar": "Al retirar el permiso se borra tu ficha de salud y no podrás llenarla hasta que vuelvas a darlo. El gym puede pedirte esa información antes de entrenar.",
+    "revocarSi": "Sí, retirar y borrar mi ficha",
+    "error": "No se pudo completar. Revisa tu conexión y vuelve a probar.",
+    "errorCargar": "No pudimos cargar tus consentimientos. Recarga la página."
   }
 }

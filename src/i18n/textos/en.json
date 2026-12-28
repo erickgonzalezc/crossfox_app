@@ -159,5 +159,19 @@
     "guardado": "Done, your health form is saved.",
     "errorGuardar": "Could not save. Check your connection and try again.",
     "errorCargar": "We could not load your form. Reload the page."
+  },
+  "consentimientos": {
+    "titulo": "Consents",
+    "resumen": "Liability waiver and health data",
+    "aceptar": "Accept",
+    "aceptadoEl": "Accepted on {{fecha}} · version {{version}}",
+    "version": "Version {{version}}. Your acceptance and its date are logged.",
+    "verTexto": "Show the text",
+    "ocultarTexto": "Hide the text",
+    "revocar": "Withdraw permission",
+    "revocarConfirmar": "Withdrawing the permission deletes your health form, and you cannot fill it in until you give it again. The gym may ask for that information before you train.",
+    "revocarSi": "Yes, withdraw and delete my form",
+    "error": "Could not complete. Check your connection and try again.",
+    "errorCargar": "We could not load your consents. Reload the page."
   }
 }
