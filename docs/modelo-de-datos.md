@@ -49,6 +49,9 @@ erDiagram
         text nombre
         text slug UK "va en la URL (F0-14)"
         text zona_horaria "America/Costa_Rica"
+        text moneda "CRC"
+        text acento "color del gym, #RRGGBB (docs/diseno.md)"
+        text logo_path
         text codigo_registro UK "F1-11, rotable"
         timestamptz codigo_rotado_en
         jsonb configuracion "corte 15 min, apertura del sábado, etc."
