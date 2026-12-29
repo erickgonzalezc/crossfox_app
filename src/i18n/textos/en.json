@@ -218,7 +218,8 @@
     "errorCargar": "We could not load your home screen. Reload the page.",
     "completoTitulo": "Profile 100% complete",
     "completoPendiente": "You are all set. The gym just needs to activate your account.",
-    "reservarSinPlan": "Report your payment to be able to book."
+    "reservarSinPlan": "Report your payment to be able to book.",
+    "reservarCongelada": "Your plan is frozen. You can book again when the freeze ends."
   },
   "equipo": {
     "soloAdmin": "This section is only for the gym admin.",
@@ -400,7 +401,14 @@
     "unidades": {
       "meses": "Months",
       "dias": "Days"
-    }
+    },
+    "reglasTitulo": "Membership rules",
+    "reglasDetalle": "When to warn that a plan is about to expire, and how many days each athlete can freeze.",
+    "avisoVencimiento": "Warn \"about to expire\" (days before)",
+    "avisoVencimientoAyuda": "From 1 to 14, counting the expiry day.",
+    "congelamientoMax": "Freeze days per year",
+    "congelamientoMaxAyuda": "From 0 to 180 per athlete, per calendar year. 0 means no freezing.",
+    "guardarReglas": "Save rules"
   },
   "membresia": {
     "hasta": "until {{fecha}}",
@@ -442,7 +450,9 @@
     "reportar": "Report payment",
     "verPagos": "See my plan and payments",
     "errorCargar": "We couldn't load your plan. Reload the page.",
-    "resumenPerfil": "Your plan, your payments and reporting a payment"
+    "resumenPerfil": "Your plan, your payments and reporting a payment",
+    "congelada": "Frozen until {{hasta}}. Your plan now ends on {{fecha}}.",
+    "congelamientoProgramado": "Frozen from {{inicio}} to {{fin}}: those days are added at the end."
   },
   "pagos": {
     "sinPlanes": "The gym doesn't have plans to pay for yet. Ask the admin.",
@@ -499,5 +509,35 @@
     "avisoPanel_one": "{{count}} payment to review",
     "avisoPanel_other": "{{count}} payments to review",
     "revisar": "Review payments"
+  },
+  "congelar": {
+    "boton": "Freeze",
+    "ayuda": "Frozen days are added to the end of the membership, and anything already paid for later moves the same. While frozen, they can't book.",
+    "inicio": "Starting",
+    "dias": "Days",
+    "quedan_one": "{{count}} day left to freeze in {{anio}}.",
+    "quedan_other": "{{count}} days left to freeze in {{anio}}.",
+    "motivo": "Reason",
+    "motivos": {
+      "vacaciones": "Vacation",
+      "lesion": "Injury"
+    },
+    "nota": "Note (optional)",
+    "traslape": "Those dates overlap another freeze.",
+    "tope": "Check the dates: they must fall within the membership and not exceed the days left this year.",
+    "error": "Couldn't freeze. Check the details and your connection.",
+    "confirmar": "Freeze",
+    "fila": "Frozen for {{motivo}} from {{inicio}} to {{fin}}.",
+    "anular": "Undo",
+    "confirmarAnular": "Undo this freeze? The membership goes back to its dates."
+  },
+  "estadoMembresia": {
+    "activa": "Active",
+    "porVencer_one": "Expires tomorrow",
+    "porVencer_other": "Expires in {{count}} days",
+    "venceHoy": "Expires today",
+    "congelada": "Frozen until {{fecha}}",
+    "vencida": "Expired",
+    "sin_plan": "No plan"
   }
 }

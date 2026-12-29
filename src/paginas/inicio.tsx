@@ -64,12 +64,15 @@ export function Inicio() {
   const hechos = REQUISITOS.length - REQUISITOS.filter((r) => carga.faltan.includes(r.requisito)).length
   const pendiente = membresia.estado === 'pendiente'
   const conPlan = miPlan.plan?.actual != null
-  const puedeReservar = completo && !pendiente && conPlan
+  const congelada = miPlan.plan?.situacion === 'congelada'
+  const puedeReservar = completo && !pendiente && conPlan && !congelada
   const porQueNo = !completo
     ? 'bienvenida.reservarIncompleto'
     : pendiente
       ? 'bienvenida.reservarPendiente'
-      : 'bienvenida.reservarSinPlan'
+      : congelada
+        ? 'bienvenida.reservarCongelada'
+        : 'bienvenida.reservarSinPlan'
 
   return (
     <section className="mx-auto flex w-full max-w-md flex-col gap-5">

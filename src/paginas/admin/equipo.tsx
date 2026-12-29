@@ -12,7 +12,7 @@ import { rutasAtleta } from '@/rutas/rutas'
 import { useMembresia } from '@/sesion/contexto-membresia'
 
 import { MembresiaMiembro } from './membresia-miembro'
-import { useMembresiasDelGym, type MembresiaFila, type PlanActivo } from './membresias-del-gym'
+import { useMembresiasDelGym, type DatosMembresias } from './membresias-del-gym'
 
 type Rol = 'admin' | 'coach' | 'atleta'
 type Estado = 'pendiente' | 'activo' | 'inactivo'
@@ -250,7 +250,7 @@ function Miembros({ recargas, alCambiar }: { recargas: number; alCambiar: () => 
   const [miembros, setMiembros] = useState<Miembro[] | null>(null)
   const [busqueda, setBusqueda] = useState('')
   const [orden, setOrden] = useState<Orden>('estado')
-  const { membresias, planes } = useMembresiasDelGym(recargas)
+  const datos = useMembresiasDelGym(recargas)
 
   useEffect(() => {
     let vigente = true
@@ -324,8 +324,7 @@ function Miembros({ recargas, alCambiar }: { recargas: number; alCambiar: () => 
           <FilaMiembro
             key={`${m.id}:${m.estado}`}
             miembro={m}
-            membresias={membresias}
-            planes={planes}
+            datos={datos}
             alCambiar={alCambiar}
           />
         ))}
@@ -336,13 +335,11 @@ function Miembros({ recargas, alCambiar }: { recargas: number; alCambiar: () => 
 
 function FilaMiembro({
   miembro,
-  membresias,
-  planes,
+  datos,
   alCambiar,
 }: {
   miembro: Miembro
-  membresias: MembresiaFila[]
-  planes: PlanActivo[]
+  datos: DatosMembresias
   alCambiar: () => void
 }) {
   const { t } = useTranslation()
@@ -416,8 +413,7 @@ function FilaMiembro({
       <MembresiaMiembro
         miembroId={miembro.id}
         inactivo={guardado.estado === 'inactivo'}
-        membresias={membresias}
-        planes={planes}
+        datos={datos}
         alCambiar={alCambiar}
       />
       {aviso === 'ok' && <p className="text-sm text-exito">{t('equipo.guardado')}</p>}

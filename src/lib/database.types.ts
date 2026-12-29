@@ -66,6 +66,49 @@ export type Database = {
           },
         ]
       }
+      congelamientos: {
+        Row: {
+          anulado_en: string | null
+          creado_en: string
+          creado_por: string | null
+          dias: number
+          fin: string | null
+          gym_id: string
+          id: string
+          inicio: string
+          membresia_id: string
+          miembro_id: string
+          motivo: string
+          nota: string
+        }
+        Insert: {
+          anulado_en?: string | null
+          creado_en?: string
+          creado_por?: string | null
+          dias: number
+          gym_id: string
+          id?: string
+          inicio: string
+          membresia_id: string
+          miembro_id: string
+          motivo: string
+          nota?: string
+        }
+        Update: {
+          anulado_en?: string | null
+          creado_en?: string
+          creado_por?: string | null
+          dias?: number
+          gym_id?: string
+          id?: string
+          inicio?: string
+          membresia_id?: string
+          miembro_id?: string
+          motivo?: string
+          nota?: string
+        }
+        Relationships: []
+      }
       consentimientos: {
         Row: {
           aceptado_en: string
@@ -747,6 +790,10 @@ export type Database = {
         Args: { p_slug: string; p_token: string }
         Returns: string
       }
+      anular_congelamiento: {
+        Args: { p_congelamiento_id: string }
+        Returns: undefined
+      }
       anular_invitacion: {
         Args: { p_invitacion_id: string }
         Returns: undefined
@@ -772,9 +819,30 @@ export type Database = {
         Returns: boolean
       }
       completar_perfil: { Args: { p_gym_id: string }; Returns: string[] }
+      congelar_membresia: {
+        Args: { p_dias: number; p_inicio: string; p_membresia_id: string; p_motivo: string; p_nota?: string }
+        Returns: string
+      }
       crear_invitacion: {
         Args: { p_correo: string; p_gym_id: string; p_roles: string[] }
         Returns: string
+      }
+      dias_congelables: { Args: { p_fecha: string; p_miembro_id: string }; Returns: number }
+      estado_membresias: {
+        Args: { p_gym_id: string }
+        Returns: {
+          clases_restantes: number
+          congelada_hasta: string
+          dias_restantes: number
+          estado: string
+          fin: string
+          inicio: string
+          membresia_id: string
+          miembro_id: string
+          plan_nombre: string
+          renovacion_inicio: string
+          vencio_el: string
+        }[]
       }
       exportar_mis_datos: { Args: { p_gym_id: string }; Returns: Json }
       fin_sugerido: {

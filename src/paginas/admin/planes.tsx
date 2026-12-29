@@ -569,6 +569,8 @@ function TiposClase({ tipos, alCambiar }: { tipos: TipoClase[]; alCambiar: () =>
 }
 
 type ModoRenovacion = 'continua' | 'desde_pago'
+const AVISO_POR_DEFECTO = 3
+const CONGELAR_POR_DEFECTO = 30
 const MODOS_RENOVACION: ModoRenovacion[] = ['continua', 'desde_pago']
 
 /**
@@ -581,6 +583,8 @@ function Renovacion() {
   const { gymId } = useMembresia()
   const [configuracion, setConfiguracion] = useState<Record<string, unknown> | null>(null)
   const [aviso, setAviso] = useState<'ok' | 'error' | null>(null)
+  const [reglas, setReglas] = useState<{ aviso: string; congelar: string } | null>(null)
+  const [avisoReglas, setAvisoReglas] = useState<'ok' | 'error' | null>(null)
 
   useEffect(() => {
     let vigente = true
@@ -589,13 +593,21 @@ function Renovacion() {
       .select('configuracion')
       .eq('id', gymId)
       .single()
-      .then(({ data }) => vigente && data && setConfiguracion(data.configuracion as Record<string, unknown>))
+      .then(({ data }) => {
+        if (!vigente || !data) return
+        const config = data.configuracion as Record<string, unknown>
+        setConfiguracion(config)
+        setReglas({
+          aviso: String(config.aviso_vencimiento_dias ?? AVISO_POR_DEFECTO),
+          congelar: String(config.congelamiento_max_dias ?? CONGELAR_POR_DEFECTO),
+        })
+      })
     return () => {
       vigente = false
     }
   }, [gymId])
 
-  if (!configuracion) return null
+  if (!configuracion || !reglas) return null
   const modo: ModoRenovacion = configuracion.renovacion === 'desde_pago' ? 'desde_pago' : 'continua'
 
   async function cambiar(nuevo: ModoRenovacion) {
@@ -611,32 +623,93 @@ function Renovacion() {
     setAviso('ok')
   }
 
+  async function guardarReglas(evento: FormEvent) {
+    evento.preventDefault()
+    if (!configuracion || !reglas) return
+    setAvisoReglas(null)
+    const siguiente = {
+      ...configuracion,
+      aviso_vencimiento_dias: Number(reglas.aviso),
+      congelamiento_max_dias: Number(reglas.congelar),
+    }
+    const { error } = await supabase.from('gyms').update({ configuracion: siguiente }).eq('id', gymId)
+    if (error) {
+      setAvisoReglas('error')
+      return
+    }
+    setConfiguracion(siguiente)
+    setAvisoReglas('ok')
+  }
+
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border bg-card p-5">
-      <div className="flex flex-col gap-1">
-        <h2 className="titulo text-2xl">{t('planes.renovacionTitulo')}</h2>
-        <p className="text-sm text-muted-foreground">{t('planes.renovacionDetalle')}</p>
-      </div>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="sr-only">{t('planes.renovacionTitulo')}</legend>
-        {MODOS_RENOVACION.map((m) => (
-          <label key={m} className="flex items-start gap-3 text-sm">
-            <input
-              type="radio"
-              name="renovacion"
-              checked={modo === m}
-              onChange={() => void cambiar(m)}
-              className="mt-0.5 size-5 shrink-0 accent-primary"
-            />
-            <span>
-              <span className="font-semibold">{t(`planes.renovacion.${m}`)}</span>
-              <span className="block text-muted-foreground">{t(`planes.renovacionAyuda.${m}`)}</span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
-      {aviso === 'ok' && <p className="text-sm text-exito">{t('equipo.guardado')}</p>}
-      {aviso === 'error' && <Aviso tipo="error">{t('planes.error')}</Aviso>}
-    </section>
+    <>
+      <section className="flex flex-col gap-3 rounded-2xl border bg-card p-5">
+        <div className="flex flex-col gap-1">
+          <h2 className="titulo text-2xl">{t('planes.renovacionTitulo')}</h2>
+          <p className="text-sm text-muted-foreground">{t('planes.renovacionDetalle')}</p>
+        </div>
+        <fieldset className="flex flex-col gap-2">
+          <legend className="sr-only">{t('planes.renovacionTitulo')}</legend>
+          {MODOS_RENOVACION.map((m) => (
+            <label key={m} className="flex items-start gap-3 text-sm">
+              <input
+                type="radio"
+                name="renovacion"
+                checked={modo === m}
+                onChange={() => void cambiar(m)}
+                className="mt-0.5 size-5 shrink-0 accent-primary"
+              />
+              <span>
+                <span className="font-semibold">{t(`planes.renovacion.${m}`)}</span>
+                <span className="block text-muted-foreground">{t(`planes.renovacionAyuda.${m}`)}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+        {aviso === 'ok' && <p className="text-sm text-exito">{t('equipo.guardado')}</p>}
+        {aviso === 'error' && <Aviso tipo="error">{t('planes.error')}</Aviso>}
+      </section>
+
+      {/* Reglas de membresía (F2-08, F2-12): la base las lee de gyms.configuracion. */}
+      <form onSubmit={guardarReglas} className="flex flex-col gap-3 rounded-2xl border bg-card p-5">
+        <div className="flex flex-col gap-1">
+          <h2 className="titulo text-2xl">{t('planes.reglasTitulo')}</h2>
+          <p className="text-sm text-muted-foreground">{t('planes.reglasDetalle')}</p>
+        </div>
+        <Campo
+          etiqueta={t('planes.avisoVencimiento')}
+          ayuda={t('planes.avisoVencimientoAyuda')}
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={14}
+          required
+          value={reglas.aviso}
+          onChange={(e) => {
+            setReglas({ ...reglas, aviso: e.target.value })
+            setAvisoReglas(null)
+          }}
+        />
+        <Campo
+          etiqueta={t('planes.congelamientoMax')}
+          ayuda={t('planes.congelamientoMaxAyuda')}
+          type="number"
+          inputMode="numeric"
+          min={0}
+          max={180}
+          required
+          value={reglas.congelar}
+          onChange={(e) => {
+            setReglas({ ...reglas, congelar: e.target.value })
+            setAvisoReglas(null)
+          }}
+        />
+        <Button type="submit" className="h-10 w-fit rounded-xl font-bold">
+          {t('planes.guardarReglas')}
+        </Button>
+        {avisoReglas === 'ok' && <p className="text-sm text-exito">{t('equipo.guardado')}</p>}
+        {avisoReglas === 'error' && <Aviso tipo="error">{t('planes.error')}</Aviso>}
+      </form>
+    </>
   )
 }

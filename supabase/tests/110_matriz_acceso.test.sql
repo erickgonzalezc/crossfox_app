@@ -88,7 +88,7 @@ select is(
       and c.relkind in ('r', 'p', 'v', 'm')
       and has_table_privilege('authenticated', c.oid, priv)
   ),
-  'auditoria:select, consentimientos:select, contactos_emergencia:delete, '
+  'auditoria:select, congelamientos:select, consentimientos:select, contactos_emergencia:delete, '
   'contactos_emergencia:insert, contactos_emergencia:select, fichas_salud:insert, '
   'fichas_salud:select, membresias:select, miembros:select, pagos:select, planes:select, planes_tipos_clase:delete, '
   'planes_tipos_clase:insert, planes_tipos_clase:select, solicitudes_datos:select, '

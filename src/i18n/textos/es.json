@@ -218,7 +218,8 @@
     "errorCargar": "No pudimos cargar tu inicio. Recarga la página.",
     "completoTitulo": "Perfil completo al 100%",
     "completoPendiente": "Ya tienes todo listo. Solo falta que el gym active tu cuenta.",
-    "reservarSinPlan": "Reporta tu pago para poder reservar."
+    "reservarSinPlan": "Reporta tu pago para poder reservar.",
+    "reservarCongelada": "Tu plan está congelado. Podrás reservar cuando termine el congelamiento."
   },
   "equipo": {
     "soloAdmin": "Esta sección es solo para el admin del gym.",
@@ -400,7 +401,14 @@
     "unidades": {
       "meses": "Meses",
       "dias": "Días"
-    }
+    },
+    "reglasTitulo": "Reglas de membresía",
+    "reglasDetalle": "Cuándo avisar que un plan está por vencer y cuántos días puede congelar cada atleta.",
+    "avisoVencimiento": "Avisar \"por vencer\" (días antes)",
+    "avisoVencimientoAyuda": "De 1 a 14, contando el día que vence.",
+    "congelamientoMax": "Días de congelamiento al año",
+    "congelamientoMaxAyuda": "De 0 a 180 por atleta, por año calendario. 0 no permite congelar.",
+    "guardarReglas": "Guardar reglas"
   },
   "membresia": {
     "hasta": "hasta el {{fecha}}",
@@ -442,7 +450,9 @@
     "reportar": "Reportar pago",
     "verPagos": "Ver mi plan y pagos",
     "errorCargar": "No pudimos cargar tu plan. Recarga la página.",
-    "resumenPerfil": "Tu plan, tus pagos y reportar un pago"
+    "resumenPerfil": "Tu plan, tus pagos y reportar un pago",
+    "congelada": "Congelada hasta el {{hasta}}. Tu plan ahora vence el {{fecha}}.",
+    "congelamientoProgramado": "Congelada del {{inicio}} al {{fin}}: esos días se suman al final."
   },
   "pagos": {
     "sinPlanes": "El gym todavía no tiene planes para pagar. Pregúntale al admin.",
@@ -499,5 +509,35 @@
     "avisoPanel_one": "{{count}} pago por revisar",
     "avisoPanel_other": "{{count}} pagos por revisar",
     "revisar": "Revisar pagos"
+  },
+  "congelar": {
+    "boton": "Congelar",
+    "ayuda": "Los días congelados se suman al final de la membresía, y lo que ya pagó para después se corre igual. Mientras está congelada no puede reservar.",
+    "inicio": "Desde el",
+    "dias": "Días",
+    "quedan_one": "Le queda {{count}} día para congelar en {{anio}}.",
+    "quedan_other": "Le quedan {{count}} días para congelar en {{anio}}.",
+    "motivo": "Motivo",
+    "motivos": {
+      "vacaciones": "Vacaciones",
+      "lesion": "Lesión"
+    },
+    "nota": "Nota (opcional)",
+    "traslape": "Esas fechas se cruzan con otro congelamiento.",
+    "tope": "Revisa las fechas: deben caer dentro de la membresía y no pasar los días disponibles del año.",
+    "error": "No se pudo congelar. Revisa los datos y tu conexión.",
+    "confirmar": "Congelar",
+    "fila": "Congelada por {{motivo}} del {{inicio}} al {{fin}}.",
+    "anular": "Anular",
+    "confirmarAnular": "¿Anular este congelamiento? La membresía vuelve a sus fechas."
+  },
+  "estadoMembresia": {
+    "activa": "Activa",
+    "porVencer_one": "Vence mañana",
+    "porVencer_other": "Vence en {{count}} días",
+    "venceHoy": "Vence hoy",
+    "congelada": "Congelada hasta el {{fecha}}",
+    "vencida": "Vencida",
+    "sin_plan": "Sin plan"
   }
 }
