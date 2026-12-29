@@ -716,7 +716,9 @@
     "listaCompleta": "Lista completa.",
     "todosVinieron": "Los demás asistieron",
     "noVinoAyuda": "Quien no vino no puede reservar el resto del día de la clase. Si te equivocaste, márcalo como que asistió y se quita.",
-    "errorLista": "No se pudo guardar la asistencia. Intenta de nuevo."
+    "errorLista": "No se pudo guardar la asistencia. Intenta de nuevo.",
+    "automatico": "Automático",
+    "seMarcaSolo": "Si nadie la marca, la reserva pasa sola a \"No vino\" a las {{hora}}."
   },
   "hoy": {
     "titulo": "Hoy",
@@ -972,5 +974,13 @@
     "boton": "Instalar",
     "ios1": "En Safari, toca Compartir.",
     "ios2": "Elige \"Agregar a inicio\"."
+  },
+  "noShow": {
+    "titulo": "No-show automático",
+    "detalle": "Si nadie pasa lista, las reservas sin marcar pasan solas a \"No vino\" (y el atleta queda penalizado ese día) unas horas después del inicio de la clase. El staff lo puede corregir durante 2 días.",
+    "horas": "Horas después del inicio",
+    "horasAyuda": "De 1 a 24. Por defecto, 2.",
+    "guardar": "Guardar",
+    "error": "No se pudo guardar. Revisa que sea de 1 a 24 horas."
   }
 }

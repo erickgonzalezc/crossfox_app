@@ -10,9 +10,18 @@ import { cn } from '@/lib/utils'
 import { explicarError } from '@/reservas/errores'
 import { useMembresia } from '@/sesion/contexto-membresia'
 
+import { NO_SHOW_HORAS_POR_DEFECTO } from './no-show'
+
 type SesionBasica = { id: string; inicia_en: string; cupo: number; estado: string }
 type Persona = { id: string; nombre: string; apellidos: string | null; estado: string }
-type Inscrito = { id: string; miembro_id: string; estado: string; origen: string; en_espera_desde: string | null }
+type Inscrito = {
+  id: string
+  miembro_id: string
+  estado: string
+  origen: string
+  en_espera_desde: string | null
+  asistencia_marcada_por: string | null
+}
 
 const CORTE_POR_DEFECTO = 15
 /** F5-01: la lista se pasa desde 15 minutos antes hasta 2 días después del inicio (marcar_asistencia). */
@@ -36,7 +45,8 @@ const normalizar = (texto: string) =>
  * lo pide por mensaje). Las reglas son las del atleta: las aplica la base.
  *
  * F5-01: desde 15 minutos antes de la clase, el staff pasa lista: asistió o
- * no vino. Un no-show penaliza al atleta ese día (F5-03, en la base).
+ * no vino. Un no-show penaliza al atleta ese día (F5-03, en la base). Lo que
+ * nadie marca pasa solo a no-show unas horas después del inicio (F5-02).
  */
 export function InscritosSesion({
   sesion,
@@ -55,6 +65,7 @@ export function InscritosSesion({
   const { gymId } = useMembresia()
   const [personas, setPersonas] = useState<Persona[] | null>(null)
   const [corte, setCorte] = useState(CORTE_POR_DEFECTO)
+  const [horasNoShow, setHorasNoShow] = useState(NO_SHOW_HORAS_POR_DEFECTO)
   const [inscritos, setInscritos] = useState<Inscrito[] | null>(null)
   const [recargas, setRecargas] = useState(0)
   const [busqueda, setBusqueda] = useState('')
@@ -73,6 +84,7 @@ export function InscritosSesion({
       setPersonas(m.data ?? [])
       const config = (g.data?.configuracion ?? {}) as Record<string, unknown>
       setCorte(Number(config.corte_reserva_min ?? CORTE_POR_DEFECTO))
+      setHorasNoShow(Number(config.no_show_auto_horas ?? NO_SHOW_HORAS_POR_DEFECTO))
     })
     return () => {
       vigente = false
@@ -83,7 +95,7 @@ export function InscritosSesion({
     let vigente = true
     supabase
       .from('reservas')
-      .select('id, miembro_id, estado, origen, en_espera_desde')
+      .select('id, miembro_id, estado, origen, en_espera_desde, asistencia_marcada_por')
       .eq('sesion_id', sesion.id)
       .neq('estado', 'cancelada')
       .order('creado_en')
@@ -179,6 +191,9 @@ export function InscritosSesion({
               {t('inscritos.porStaff')}
             </span>
           )}
+          {r.estado === 'no_show' && !r.asistencia_marcada_por && (
+            <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{t('inscritos.automatico')}</span>
+          )}
           {!pasaLista && (r.estado === 'asistio' || r.estado === 'no_show') && (
             <span className="rounded-full border px-2 py-0.5 text-xs">{t(`inscritos.estado.${r.estado}`)}</span>
           )}
@@ -265,6 +280,11 @@ export function InscritosSesion({
               ? t('inscritos.listaCompleta')
               : t('inscritos.faltanPorMarcar', { count: sinMarcar.length })}
           </span>
+          {sinMarcar.length > 0 && ahora < inicio + horasNoShow * 3_600_000 && (
+            <span className="w-full text-xs text-muted-foreground order-last">
+              {t('inscritos.seMarcaSolo', { hora: formatearHora(new Date(inicio + horasNoShow * 3_600_000)) })}
+            </span>
+          )}
           {sinMarcar.length > 0 && (
             <Button variant="outline" className="h-8 rounded-lg text-xs" disabled={ocupado} onClick={() => void todosVinieron()}>
               <Check aria-hidden />

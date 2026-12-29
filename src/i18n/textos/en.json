@@ -716,7 +716,9 @@
     "listaCompleta": "Roll call complete.",
     "todosVinieron": "The rest attended",
     "noVinoAyuda": "A no-show can't book for the rest of the class day. If it was a mistake, mark them as attended and it's removed.",
-    "errorLista": "The attendance couldn't be saved. Try again."
+    "errorLista": "The attendance couldn't be saved. Try again.",
+    "automatico": "Automatic",
+    "seMarcaSolo": "If nobody marks it, the booking becomes \"No-show\" on its own at {{hora}}."
   },
   "hoy": {
     "titulo": "Today",
@@ -972,5 +974,13 @@
     "boton": "Install",
     "ios1": "In Safari, tap Share.",
     "ios2": "Choose \"Add to Home Screen\"."
+  },
+  "noShow": {
+    "titulo": "Automatic no-show",
+    "detalle": "If nobody takes attendance, unmarked bookings become \"No-show\" on their own (and the athlete is penalized that day) a few hours after the class starts. Staff can correct it for 2 days.",
+    "horas": "Hours after the start",
+    "horasAyuda": "From 1 to 24. Default: 2.",
+    "guardar": "Save",
+    "error": "Couldn't save. Make sure it's between 1 and 24 hours."
   }
 }
