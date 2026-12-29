@@ -376,7 +376,7 @@ function ProximasSesiones({
           return (
             <section key={fecha} className="flex flex-col gap-1.5 rounded-2xl border bg-card p-4 text-sm">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="font-semibold capitalize">{formatearFecha(new Date(delDia[0].inicia_en))}</h3>
+                <h3 className="font-semibold first-letter:uppercase">{formatearFecha(new Date(delDia[0].inicia_en))}</h3>
                 {admin && delDia.some((s) => s.estado === 'programada' && new Date(s.inicia_en) > new Date()) && (
                   <Button
                     variant="ghost"

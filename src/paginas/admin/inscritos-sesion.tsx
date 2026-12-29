@@ -186,7 +186,7 @@ export function InscritosSesion({
           {t('inscritos.titulo', { n: ocupan.length, cupo: sesion.cupo })}
         </h3>
         {!compacto && (
-          <p className="text-sm text-muted-foreground capitalize">
+          <p className="text-sm text-muted-foreground first-letter:uppercase">
             {formatearFecha(new Date(sesion.inicia_en))} · {formatearHora(new Date(sesion.inicia_en))}
           </p>
         )}

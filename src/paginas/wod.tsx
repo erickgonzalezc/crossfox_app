@@ -1,5 +1,5 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Aviso } from '@/components/formulario'
@@ -28,6 +28,7 @@ export function WodDelDia() {
   const [dia, setDia] = useState(hoy)
   const [datos, setDatos] = useState<Datos | null>(null)
   const [error, setError] = useState(false)
+  const selector = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     let vigente = true
@@ -58,9 +59,20 @@ export function WodDelDia() {
   const wods = [...(datos?.wods ?? [])].sort((a, b) => orden(a) - orden(b))
   const paraQuien = (w: Wod) =>
     w.tipo_clase_id ? (datos?.tipos.get(w.tipo_clase_id) ?? '—') : t('editorWod.todasLasClases')
+  const minimo = sumarDias(hoy, -DIAS_ATRAS)
   const irA = (fecha: string) => {
+    // Solo días permitidos: de hace 60 días a hoy.
+    if (!fecha || fecha < minimo || fecha > hoy || fecha === dia) return
     setDia(fecha)
     setDatos(null)
+  }
+  const abrirCalendario = () => {
+    const entrada = selector.current
+    if (!entrada) return
+    // showPicker abre el calendario del celular; si el navegador no lo tiene,
+    // basta con enfocar la fecha.
+    if (typeof entrada.showPicker === 'function') entrada.showPicker()
+    else entrada.focus()
   }
 
   return (
@@ -70,14 +82,14 @@ export function WodDelDia() {
           variant="outline"
           className="size-10 rounded-full p-0"
           aria-label={t('hoy.anterior')}
-          disabled={dia <= sumarDias(hoy, -DIAS_ATRAS)}
+          disabled={dia <= minimo}
           onClick={() => irA(sumarDias(dia, -1))}
         >
           <ChevronLeft aria-hidden />
         </Button>
         <div className="flex flex-col items-center">
           <h1 className="titulo text-[30px]">{t(dia === hoy ? 'wod.deHoy' : 'wod.deOtroDia')}</h1>
-          <span className="text-sm text-muted-foreground capitalize">{formatearDiaSemana(dia)}</span>
+          <span className="text-sm text-muted-foreground first-letter:uppercase">{formatearDiaSemana(dia)}</span>
         </div>
         {/* Nunca hacia el futuro: el WOD de mañana es sorpresa. */}
         <Button
@@ -89,6 +101,29 @@ export function WodDelDia() {
         >
           <ChevronRight aria-hidden />
         </Button>
+        <div className="relative">
+          <Button
+            variant="outline"
+            className="size-10 rounded-full p-0"
+            aria-label={t('wod.elegirFecha')}
+            title={t('wod.elegirFecha')}
+            onClick={abrirCalendario}
+          >
+            <CalendarDays aria-hidden />
+          </Button>
+          {/* El selector nativo, invisible bajo el botón: en el celular abre su calendario. */}
+          <input
+            ref={selector}
+            type="date"
+            tabIndex={-1}
+            aria-hidden
+            min={minimo}
+            max={hoy}
+            value={dia}
+            onChange={(e) => irA(e.target.value)}
+            className="pointer-events-none absolute inset-0 opacity-0"
+          />
+        </div>
       </div>
       {dia !== hoy && (
         <button type="button" className="self-center text-sm text-primary underline" onClick={() => irA(hoy)}>

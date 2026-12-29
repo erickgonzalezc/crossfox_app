@@ -149,7 +149,7 @@ export function EditorWod() {
       )}
 
       <div className="flex flex-col gap-0.5">
-        <h2 className="titulo text-2xl capitalize">{formatearDiaSemana(dia)}</h2>
+        <h2 className="titulo text-2xl first-letter:uppercase">{formatearDiaSemana(dia)}</h2>
         <p className="text-sm text-muted-foreground">
           {t(dia <= hoy ? 'editorWod.yaLoVen' : 'editorWod.loVeranDesde', { fecha: formatearDiaSemana(dia) })}
         </p>
