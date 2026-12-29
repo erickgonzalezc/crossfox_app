@@ -8,6 +8,7 @@ import { diaDeLaSemana, fechaHoy, formatearDiaSemana, partesDia, sumarDias } fro
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import { useMembresia } from '@/sesion/contexto-membresia'
+import { VistaWod } from '@/wod/vista-wod'
 import { COLUMNAS_WOD, FORMATOS, type Formato, type Wod } from '@/wod/wod'
 
 type Tipo = { id: string; nombre: string; color: string; activo: boolean }
@@ -175,21 +176,12 @@ export function EditorWod() {
                   />
                 </li>
               ) : (
-                <li key={w.id} className="flex flex-col gap-2 rounded-2xl border bg-card p-4">
-                  <div className="flex items-start gap-3">
-                    <div className="flex flex-1 flex-col gap-0.5">
-                      <span className="text-xs font-semibold text-muted-foreground uppercase">
-                        {nombreTipo(w.tipo_clase_id)} · {t(`wod.formato.${w.formato as Formato}`)}
-                        {w.time_cap_min ? ` · ${t('wod.timeCap', { min: w.time_cap_min })}` : ''}
-                      </span>
-                      <span className="text-lg font-bold">{w.titulo}</span>
-                      <span className="line-clamp-3 text-sm whitespace-pre-line">{w.descripcion}</span>
-                    </div>
-                    <Button variant="outline" className="h-9 rounded-lg" onClick={() => setAbierto(w.id)}>
-                      <Pencil aria-hidden />
-                      {t('editorWod.editar')}
-                    </Button>
-                  </div>
+                <li key={w.id} className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
+                  <VistaWod wod={w} paraQuien={nombreTipo(w.tipo_clase_id)} />
+                  <Button variant="outline" className="h-10 self-start rounded-xl" onClick={() => setAbierto(w.id)}>
+                    <Pencil aria-hidden />
+                    {t('editorWod.editar')}
+                  </Button>
                 </li>
               ),
             )}

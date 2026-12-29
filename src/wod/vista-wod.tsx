@@ -1,0 +1,66 @@
+import { useTranslation } from 'react-i18next'
+
+import { cn } from '@/lib/utils'
+
+import type { Formato, Wod } from './wod'
+
+/**
+ * El WOD como lo lee el atleta y el staff: encabezado con el tipo de clase,
+ * el formato y el time cap; luego cada parte que tenga texto, respetando los
+ * saltos de línea que escribió el coach. Lo usan el editor (F4-02) y la
+ * pantalla del atleta (F4-04).
+ */
+export function VistaWod({ wod, paraQuien, className }: { wod: Wod; paraQuien: string; className?: string }) {
+  const { t } = useTranslation()
+
+  return (
+    <article className={cn('flex flex-col gap-4', className)}>
+      <header className="flex flex-col gap-1">
+        <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          {paraQuien} · {t(`wod.formato.${wod.formato as Formato}`)}
+          {wod.time_cap_min ? ` · ${t('wod.timeCap', { min: wod.time_cap_min })}` : ''}
+        </span>
+        <h3 className="titulo text-2xl">{wod.titulo}</h3>
+      </header>
+
+      <Parte titulo={t('wod.calentamiento')} texto={wod.calentamiento} />
+      <Parte titulo={t('wod.fuerzaSkill')} texto={wod.fuerza_skill} />
+      <Parte titulo={t('wod.elWod')} texto={wod.descripcion} destacada />
+
+      {(wod.rx.trim() || wod.scaled.trim()) && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Parte titulo={t('wod.rx')} texto={wod.rx} recuadro />
+          <Parte titulo={t('wod.scaled')} texto={wod.scaled} recuadro />
+        </div>
+      )}
+
+      <Parte titulo={t('wod.notas')} texto={wod.notas} />
+    </article>
+  )
+}
+
+function Parte({
+  titulo,
+  texto,
+  destacada = false,
+  recuadro = false,
+}: {
+  titulo: string
+  texto: string
+  destacada?: boolean
+  recuadro?: boolean
+}) {
+  if (!texto.trim()) return null
+  return (
+    <section
+      className={cn(
+        'flex flex-col gap-1.5',
+        destacada && 'rounded-xl border-l-4 border-primary bg-background p-3',
+        recuadro && 'rounded-xl border bg-background p-3',
+      )}
+    >
+      <h4 className="text-xs font-bold tracking-wide text-primary uppercase">{titulo}</h4>
+      <p className={cn('text-[15px] leading-relaxed whitespace-pre-line', destacada && 'font-semibold')}>{texto}</p>
+    </section>
+  )
+}
