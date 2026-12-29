@@ -4,1456 +4,1453 @@ export type Json =
   | boolean
   | null
   | { [key: string]: Json | undefined }
-  | Json[];
+  | Json[]
 
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "17.2";
-  };
+    PostgrestVersion: "17.2"
+  }
   public: {
     Tables: {
       auditoria: {
         Row: {
-          accion: string;
-          actor_id: string | null;
-          antes: Json | null;
-          creado_en: string;
-          despues: Json | null;
-          gym_id: string;
-          id: number;
-          registro_id: string | null;
-          tabla: string | null;
-        };
-        ComputedFields: never;
+          accion: string
+          actor_id: string | null
+          antes: Json | null
+          creado_en: string
+          despues: Json | null
+          gym_id: string
+          id: number
+          registro_id: string | null
+          tabla: string | null
+        }
+        ComputedFields: never
         Insert: {
-          accion: string;
-          actor_id?: string | null;
-          antes?: Json | null;
-          creado_en?: string;
-          despues?: Json | null;
-          gym_id: string;
-          id?: never;
-          registro_id?: string | null;
-          tabla?: string | null;
-        };
+          accion: string
+          actor_id?: string | null
+          antes?: Json | null
+          creado_en?: string
+          despues?: Json | null
+          gym_id: string
+          id?: never
+          registro_id?: string | null
+          tabla?: string | null
+        }
         Update: {
-          accion?: string;
-          actor_id?: string | null;
-          antes?: Json | null;
-          creado_en?: string;
-          despues?: Json | null;
-          gym_id?: string;
-          id?: never;
-          registro_id?: string | null;
-          tabla?: string | null;
-        };
+          accion?: string
+          actor_id?: string | null
+          antes?: Json | null
+          creado_en?: string
+          despues?: Json | null
+          gym_id?: string
+          id?: never
+          registro_id?: string | null
+          tabla?: string | null
+        }
         Relationships: [
           {
-            foreignKeyName: "auditoria_gym_id_actor_id_fkey";
-            columns: ["gym_id", "actor_id"];
-            isOneToOne: false;
-            referencedRelation: "miembros";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "auditoria_gym_id_actor_id_fkey"
+            columns: ["gym_id", "actor_id"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
           },
           {
-            foreignKeyName: "auditoria_gym_id_fkey";
-            columns: ["gym_id"];
-            isOneToOne: false;
-            referencedRelation: "gyms";
-            referencedColumns: ["id"];
+            foreignKeyName: "auditoria_gym_id_fkey"
+            columns: ["gym_id"]
+            isOneToOne: false
+            referencedRelation: "gyms"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       congelamientos: {
         Row: {
-          anulado_en: string | null;
-          creado_en: string;
-          creado_por: string | null;
-          dias: number;
-          fin: string | null;
-          gym_id: string;
-          id: string;
-          inicio: string;
-          membresia_id: string;
-          miembro_id: string;
-          motivo: string;
-          nota: string;
-        };
-        ComputedFields: never;
+          anulado_en: string | null
+          creado_en: string
+          creado_por: string | null
+          dias: number
+          fin: string | null
+          gym_id: string
+          id: string
+          inicio: string
+          membresia_id: string
+          miembro_id: string
+          motivo: string
+          nota: string
+        }
+        ComputedFields: never
         Insert: {
-          anulado_en?: string | null;
-          creado_en?: string;
-          creado_por?: string | null;
-          dias: number;
-          fin?: never;
-          gym_id: string;
-          id?: string;
-          inicio: string;
-          membresia_id: string;
-          miembro_id: string;
-          motivo: string;
-          nota?: string;
-        };
+          anulado_en?: string | null
+          creado_en?: string
+          creado_por?: string | null
+          dias: number
+          fin?: never
+          gym_id: string
+          id?: string
+          inicio: string
+          membresia_id: string
+          miembro_id: string
+          motivo: string
+          nota?: string
+        }
         Update: {
-          anulado_en?: string | null;
-          creado_en?: string;
-          creado_por?: string | null;
-          dias?: number;
-          fin?: never;
-          gym_id?: string;
-          id?: string;
-          inicio?: string;
-          membresia_id?: string;
-          miembro_id?: string;
-          motivo?: string;
-          nota?: string;
-        };
+          anulado_en?: string | null
+          creado_en?: string
+          creado_por?: string | null
+          dias?: number
+          fin?: never
+          gym_id?: string
+          id?: string
+          inicio?: string
+          membresia_id?: string
+          miembro_id?: string
+          motivo?: string
+          nota?: string
+        }
         Relationships: [
           {
-            foreignKeyName: "congelamientos_gym_id_creado_por_fkey";
-            columns: ["gym_id", "creado_por"];
-            isOneToOne: false;
-            referencedRelation: "miembros";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "congelamientos_gym_id_creado_por_fkey"
+            columns: ["gym_id", "creado_por"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
           },
           {
-            foreignKeyName: "congelamientos_gym_id_membresia_id_fkey";
-            columns: ["gym_id", "membresia_id"];
-            isOneToOne: false;
-            referencedRelation: "membresias";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "congelamientos_gym_id_membresia_id_fkey"
+            columns: ["gym_id", "membresia_id"]
+            isOneToOne: false
+            referencedRelation: "membresias"
+            referencedColumns: ["gym_id", "id"]
           },
           {
-            foreignKeyName: "congelamientos_gym_id_miembro_id_fkey";
-            columns: ["gym_id", "miembro_id"];
-            isOneToOne: false;
-            referencedRelation: "miembros";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "congelamientos_gym_id_miembro_id_fkey"
+            columns: ["gym_id", "miembro_id"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
           },
-        ];
-      };
+        ]
+      }
       consentimientos: {
         Row: {
-          aceptado_en: string;
-          gym_id: string;
-          id: string;
-          miembro_id: string;
-          revocado_en: string | null;
-          tipo: string;
-          version_documento: string;
-        };
-        ComputedFields: never;
+          aceptado_en: string
+          gym_id: string
+          id: string
+          miembro_id: string
+          revocado_en: string | null
+          tipo: string
+          version_documento: string
+        }
+        ComputedFields: never
         Insert: {
-          aceptado_en?: string;
-          gym_id: string;
-          id?: string;
-          miembro_id: string;
-          revocado_en?: string | null;
-          tipo: string;
-          version_documento: string;
-        };
+          aceptado_en?: string
+          gym_id: string
+          id?: string
+          miembro_id: string
+          revocado_en?: string | null
+          tipo: string
+          version_documento: string
+        }
         Update: {
-          aceptado_en?: string;
-          gym_id?: string;
-          id?: string;
-          miembro_id?: string;
-          revocado_en?: string | null;
-          tipo?: string;
-          version_documento?: string;
-        };
+          aceptado_en?: string
+          gym_id?: string
+          id?: string
+          miembro_id?: string
+          revocado_en?: string | null
+          tipo?: string
+          version_documento?: string
+        }
         Relationships: [
           {
-            foreignKeyName: "consentimientos_gym_id_miembro_id_fkey";
-            columns: ["gym_id", "miembro_id"];
-            isOneToOne: false;
-            referencedRelation: "miembros";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "consentimientos_gym_id_miembro_id_fkey"
+            columns: ["gym_id", "miembro_id"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
           },
-        ];
-      };
+        ]
+      }
       contactos_emergencia: {
         Row: {
-          actualizado_en: string;
-          creado_en: string;
-          gym_id: string;
-          id: string;
-          miembro_id: string;
-          nombre: string;
-          parentesco: string;
-          telefono: string;
-        };
-        ComputedFields: never;
+          actualizado_en: string
+          creado_en: string
+          gym_id: string
+          id: string
+          miembro_id: string
+          nombre: string
+          parentesco: string
+          telefono: string
+        }
+        ComputedFields: never
         Insert: {
-          actualizado_en?: string;
-          creado_en?: string;
-          gym_id: string;
-          id?: string;
-          miembro_id: string;
-          nombre: string;
-          parentesco?: string;
-          telefono: string;
-        };
+          actualizado_en?: string
+          creado_en?: string
+          gym_id: string
+          id?: string
+          miembro_id: string
+          nombre: string
+          parentesco?: string
+          telefono: string
+        }
         Update: {
-          actualizado_en?: string;
-          creado_en?: string;
-          gym_id?: string;
-          id?: string;
-          miembro_id?: string;
-          nombre?: string;
-          parentesco?: string;
-          telefono?: string;
-        };
+          actualizado_en?: string
+          creado_en?: string
+          gym_id?: string
+          id?: string
+          miembro_id?: string
+          nombre?: string
+          parentesco?: string
+          telefono?: string
+        }
         Relationships: [
           {
-            foreignKeyName: "contactos_emergencia_gym_id_miembro_id_fkey";
-            columns: ["gym_id", "miembro_id"];
-            isOneToOne: false;
-            referencedRelation: "miembros";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "contactos_emergencia_gym_id_miembro_id_fkey"
+            columns: ["gym_id", "miembro_id"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
           },
-        ];
-      };
+        ]
+      }
       feriados: {
         Row: {
-          creado_en: string;
-          creado_por: string | null;
-          fecha: string;
-          gym_id: string;
-          id: string;
-          nombre: string;
-        };
-        ComputedFields: never;
+          creado_en: string
+          creado_por: string | null
+          fecha: string
+          gym_id: string
+          id: string
+          nombre: string
+        }
+        ComputedFields: never
         Insert: {
-          creado_en?: string;
-          creado_por?: string | null;
-          fecha: string;
-          gym_id: string;
-          id?: string;
-          nombre: string;
-        };
+          creado_en?: string
+          creado_por?: string | null
+          fecha: string
+          gym_id: string
+          id?: string
+          nombre: string
+        }
         Update: {
-          creado_en?: string;
-          creado_por?: string | null;
-          fecha?: string;
-          gym_id?: string;
-          id?: string;
-          nombre?: string;
-        };
+          creado_en?: string
+          creado_por?: string | null
+          fecha?: string
+          gym_id?: string
+          id?: string
+          nombre?: string
+        }
         Relationships: [
           {
-            foreignKeyName: "feriados_gym_id_creado_por_fkey";
-            columns: ["gym_id", "creado_por"];
-            isOneToOne: false;
-            referencedRelation: "miembros";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "feriados_gym_id_creado_por_fkey"
+            columns: ["gym_id", "creado_por"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
           },
           {
-            foreignKeyName: "feriados_gym_id_fkey";
-            columns: ["gym_id"];
-            isOneToOne: false;
-            referencedRelation: "gyms";
-            referencedColumns: ["id"];
+            foreignKeyName: "feriados_gym_id_fkey"
+            columns: ["gym_id"]
+            isOneToOne: false
+            referencedRelation: "gyms"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       fichas_salud: {
         Row: {
-          actualizado_en: string;
-          alergias: string;
-          alerta_coach: string;
-          condiciones: string;
-          creado_en: string;
-          gym_id: string;
-          lesiones: string;
-          medicamentos: string;
-          miembro_id: string;
-        };
-        ComputedFields: never;
+          actualizado_en: string
+          alergias: string
+          alerta_coach: string
+          condiciones: string
+          creado_en: string
+          gym_id: string
+          lesiones: string
+          medicamentos: string
+          miembro_id: string
+        }
+        ComputedFields: never
         Insert: {
-          actualizado_en?: string;
-          alergias?: string;
-          alerta_coach?: string;
-          condiciones?: string;
-          creado_en?: string;
-          gym_id: string;
-          lesiones?: string;
-          medicamentos?: string;
-          miembro_id: string;
-        };
+          actualizado_en?: string
+          alergias?: string
+          alerta_coach?: string
+          condiciones?: string
+          creado_en?: string
+          gym_id: string
+          lesiones?: string
+          medicamentos?: string
+          miembro_id: string
+        }
         Update: {
-          actualizado_en?: string;
-          alergias?: string;
-          alerta_coach?: string;
-          condiciones?: string;
-          creado_en?: string;
-          gym_id?: string;
-          lesiones?: string;
-          medicamentos?: string;
-          miembro_id?: string;
-        };
+          actualizado_en?: string
+          alergias?: string
+          alerta_coach?: string
+          condiciones?: string
+          creado_en?: string
+          gym_id?: string
+          lesiones?: string
+          medicamentos?: string
+          miembro_id?: string
+        }
         Relationships: [
           {
-            foreignKeyName: "fichas_salud_gym_id_miembro_id_fkey";
-            columns: ["gym_id", "miembro_id"];
-            isOneToOne: false;
-            referencedRelation: "miembros";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "fichas_salud_gym_id_miembro_id_fkey"
+            columns: ["gym_id", "miembro_id"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
           },
-        ];
-      };
+        ]
+      }
       gyms: {
         Row: {
-          acento: string;
-          actualizado_en: string;
-          codigo_registro: string | null;
-          codigo_rotado_en: string | null;
-          configuracion: NonNullable<Json>;
-          creado_en: string;
-          id: string;
-          logo_path: string | null;
-          moneda: string;
-          nombre: string;
-          slug: string;
-          zona_horaria: string;
-        };
-        ComputedFields: never;
+          acento: string
+          actualizado_en: string
+          codigo_registro: string | null
+          codigo_rotado_en: string | null
+          configuracion: NonNullable<Json>
+          creado_en: string
+          id: string
+          logo_path: string | null
+          moneda: string
+          nombre: string
+          slug: string
+          zona_horaria: string
+        }
+        ComputedFields: never
         Insert: {
-          acento?: string;
-          actualizado_en?: string;
-          codigo_registro?: string | null;
-          codigo_rotado_en?: string | null;
-          configuracion?: NonNullable<Json>;
-          creado_en?: string;
-          id?: string;
-          logo_path?: string | null;
-          moneda?: string;
-          nombre: string;
-          slug: string;
-          zona_horaria?: string;
-        };
+          acento?: string
+          actualizado_en?: string
+          codigo_registro?: string | null
+          codigo_rotado_en?: string | null
+          configuracion?: NonNullable<Json>
+          creado_en?: string
+          id?: string
+          logo_path?: string | null
+          moneda?: string
+          nombre: string
+          slug: string
+          zona_horaria?: string
+        }
         Update: {
-          acento?: string;
-          actualizado_en?: string;
-          codigo_registro?: string | null;
-          codigo_rotado_en?: string | null;
-          configuracion?: NonNullable<Json>;
-          creado_en?: string;
-          id?: string;
-          logo_path?: string | null;
-          moneda?: string;
-          nombre?: string;
-          slug?: string;
-          zona_horaria?: string;
-        };
-        Relationships: [];
-      };
+          acento?: string
+          actualizado_en?: string
+          codigo_registro?: string | null
+          codigo_rotado_en?: string | null
+          configuracion?: NonNullable<Json>
+          creado_en?: string
+          id?: string
+          logo_path?: string | null
+          moneda?: string
+          nombre?: string
+          slug?: string
+          zona_horaria?: string
+        }
+        Relationships: []
+      }
       invitaciones: {
         Row: {
-          aceptada_en: string | null;
-          aceptada_por: string | null;
-          anulada_en: string | null;
-          correo: string;
-          creada_en: string;
-          creada_por: string | null;
-          expira_en: string;
-          gym_id: string;
-          id: string;
-          roles: string[];
-          token_hash: string;
-        };
-        ComputedFields: never;
+          aceptada_en: string | null
+          aceptada_por: string | null
+          anulada_en: string | null
+          correo: string
+          creada_en: string
+          creada_por: string | null
+          expira_en: string
+          gym_id: string
+          id: string
+          roles: string[]
+          token_hash: string
+        }
+        ComputedFields: never
         Insert: {
-          aceptada_en?: string | null;
-          aceptada_por?: string | null;
-          anulada_en?: string | null;
-          correo: string;
-          creada_en?: string;
-          creada_por?: string | null;
-          expira_en?: string;
-          gym_id: string;
-          id?: string;
-          roles: string[];
-          token_hash: string;
-        };
+          aceptada_en?: string | null
+          aceptada_por?: string | null
+          anulada_en?: string | null
+          correo: string
+          creada_en?: string
+          creada_por?: string | null
+          expira_en?: string
+          gym_id: string
+          id?: string
+          roles: string[]
+          token_hash: string
+        }
         Update: {
-          aceptada_en?: string | null;
-          aceptada_por?: string | null;
-          anulada_en?: string | null;
-          correo?: string;
-          creada_en?: string;
-          creada_por?: string | null;
-          expira_en?: string;
-          gym_id?: string;
-          id?: string;
-          roles?: string[];
-          token_hash?: string;
-        };
+          aceptada_en?: string | null
+          aceptada_por?: string | null
+          anulada_en?: string | null
+          correo?: string
+          creada_en?: string
+          creada_por?: string | null
+          expira_en?: string
+          gym_id?: string
+          id?: string
+          roles?: string[]
+          token_hash?: string
+        }
         Relationships: [
           {
-            foreignKeyName: "invitaciones_gym_id_aceptada_por_fkey";
-            columns: ["gym_id", "aceptada_por"];
-            isOneToOne: false;
-            referencedRelation: "miembros";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "invitaciones_gym_id_aceptada_por_fkey"
+            columns: ["gym_id", "aceptada_por"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
           },
           {
-            foreignKeyName: "invitaciones_gym_id_creada_por_fkey";
-            columns: ["gym_id", "creada_por"];
-            isOneToOne: false;
-            referencedRelation: "miembros";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "invitaciones_gym_id_creada_por_fkey"
+            columns: ["gym_id", "creada_por"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
           },
           {
-            foreignKeyName: "invitaciones_gym_id_fkey";
-            columns: ["gym_id"];
-            isOneToOne: false;
-            referencedRelation: "gyms";
-            referencedColumns: ["id"];
+            foreignKeyName: "invitaciones_gym_id_fkey"
+            columns: ["gym_id"]
+            isOneToOne: false
+            referencedRelation: "gyms"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       membresias: {
         Row: {
-          actualizado_en: string;
-          asignada_por: string | null;
-          cancelada_en: string | null;
-          clases_paquete: number | null;
-          clases_por_semana: number | null;
-          clases_restantes: number | null;
-          creado_en: string;
-          dia_corte: number | null;
-          estado: string;
-          fin: string;
-          gym_id: string;
-          id: string;
-          inicio: string;
-          miembro_id: string;
-          moneda: string;
-          plan_id: string;
-          plan_nombre: string;
-          precio: number;
-          tipo_limite: string;
-          tipos_clase_ids: string[];
-        };
-        ComputedFields: never;
+          actualizado_en: string
+          asignada_por: string | null
+          cancelada_en: string | null
+          clases_paquete: number | null
+          clases_por_semana: number | null
+          clases_restantes: number | null
+          creado_en: string
+          dia_corte: number | null
+          estado: string
+          fin: string
+          gym_id: string
+          id: string
+          inicio: string
+          miembro_id: string
+          moneda: string
+          plan_id: string
+          plan_nombre: string
+          precio: number
+          tipo_limite: string
+          tipos_clase_ids: string[]
+        }
+        ComputedFields: never
         Insert: {
-          actualizado_en?: string;
-          asignada_por?: string | null;
-          cancelada_en?: string | null;
-          clases_paquete?: number | null;
-          clases_por_semana?: number | null;
-          clases_restantes?: number | null;
-          creado_en?: string;
-          dia_corte?: number | null;
-          estado?: string;
-          fin: string;
-          gym_id: string;
-          id?: string;
-          inicio: string;
-          miembro_id: string;
-          moneda: string;
-          plan_id: string;
-          plan_nombre: string;
-          precio: number;
-          tipo_limite: string;
-          tipos_clase_ids?: string[];
-        };
+          actualizado_en?: string
+          asignada_por?: string | null
+          cancelada_en?: string | null
+          clases_paquete?: number | null
+          clases_por_semana?: number | null
+          clases_restantes?: number | null
+          creado_en?: string
+          dia_corte?: number | null
+          estado?: string
+          fin: string
+          gym_id: string
+          id?: string
+          inicio: string
+          miembro_id: string
+          moneda: string
+          plan_id: string
+          plan_nombre: string
+          precio: number
+          tipo_limite: string
+          tipos_clase_ids?: string[]
+        }
         Update: {
-          actualizado_en?: string;
-          asignada_por?: string | null;
-          cancelada_en?: string | null;
-          clases_paquete?: number | null;
-          clases_por_semana?: number | null;
-          clases_restantes?: number | null;
-          creado_en?: string;
-          dia_corte?: number | null;
-          estado?: string;
-          fin?: string;
-          gym_id?: string;
-          id?: string;
-          inicio?: string;
-          miembro_id?: string;
-          moneda?: string;
-          plan_id?: string;
-          plan_nombre?: string;
-          precio?: number;
-          tipo_limite?: string;
-          tipos_clase_ids?: string[];
-        };
+          actualizado_en?: string
+          asignada_por?: string | null
+          cancelada_en?: string | null
+          clases_paquete?: number | null
+          clases_por_semana?: number | null
+          clases_restantes?: number | null
+          creado_en?: string
+          dia_corte?: number | null
+          estado?: string
+          fin?: string
+          gym_id?: string
+          id?: string
+          inicio?: string
+          miembro_id?: string
+          moneda?: string
+          plan_id?: string
+          plan_nombre?: string
+          precio?: number
+          tipo_limite?: string
+          tipos_clase_ids?: string[]
+        }
         Relationships: [
           {
-            foreignKeyName: "membresias_gym_id_asignada_por_fkey";
-            columns: ["gym_id", "asignada_por"];
-            isOneToOne: false;
-            referencedRelation: "miembros";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "membresias_gym_id_asignada_por_fkey"
+            columns: ["gym_id", "asignada_por"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
           },
           {
-            foreignKeyName: "membresias_gym_id_miembro_id_fkey";
-            columns: ["gym_id", "miembro_id"];
-            isOneToOne: false;
-            referencedRelation: "miembros";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "membresias_gym_id_miembro_id_fkey"
+            columns: ["gym_id", "miembro_id"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
           },
           {
-            foreignKeyName: "membresias_gym_id_plan_id_fkey";
-            columns: ["gym_id", "plan_id"];
-            isOneToOne: false;
-            referencedRelation: "planes";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "membresias_gym_id_plan_id_fkey"
+            columns: ["gym_id", "plan_id"]
+            isOneToOne: false
+            referencedRelation: "planes"
+            referencedColumns: ["gym_id", "id"]
           },
-        ];
-      };
+        ]
+      }
       miembros: {
         Row: {
-          actualizado_en: string;
-          apellidos: string;
-          creado_en: string;
-          estado: string;
-          fecha_nacimiento: string | null;
-          foto_path: string | null;
-          gym_id: string;
-          id: string;
-          nombre: string;
-          perfil_completo_en: string | null;
-          roles: string[];
-          telefono: string | null;
-          usuario_id: string;
-        };
-        ComputedFields: never;
+          actualizado_en: string
+          apellidos: string
+          creado_en: string
+          estado: string
+          fecha_nacimiento: string | null
+          foto_path: string | null
+          gym_id: string
+          id: string
+          nombre: string
+          perfil_completo_en: string | null
+          roles: string[]
+          telefono: string | null
+          usuario_id: string
+        }
+        ComputedFields: never
         Insert: {
-          actualizado_en?: string;
-          apellidos?: string;
-          creado_en?: string;
-          estado?: string;
-          fecha_nacimiento?: string | null;
-          foto_path?: string | null;
-          gym_id: string;
-          id?: string;
-          nombre?: string;
-          perfil_completo_en?: string | null;
-          roles?: string[];
-          telefono?: string | null;
-          usuario_id: string;
-        };
+          actualizado_en?: string
+          apellidos?: string
+          creado_en?: string
+          estado?: string
+          fecha_nacimiento?: string | null
+          foto_path?: string | null
+          gym_id: string
+          id?: string
+          nombre?: string
+          perfil_completo_en?: string | null
+          roles?: string[]
+          telefono?: string | null
+          usuario_id: string
+        }
         Update: {
-          actualizado_en?: string;
-          apellidos?: string;
-          creado_en?: string;
-          estado?: string;
-          fecha_nacimiento?: string | null;
-          foto_path?: string | null;
-          gym_id?: string;
-          id?: string;
-          nombre?: string;
-          perfil_completo_en?: string | null;
-          roles?: string[];
-          telefono?: string | null;
-          usuario_id?: string;
-        };
+          actualizado_en?: string
+          apellidos?: string
+          creado_en?: string
+          estado?: string
+          fecha_nacimiento?: string | null
+          foto_path?: string | null
+          gym_id?: string
+          id?: string
+          nombre?: string
+          perfil_completo_en?: string | null
+          roles?: string[]
+          telefono?: string | null
+          usuario_id?: string
+        }
         Relationships: [
           {
-            foreignKeyName: "miembros_gym_id_fkey";
-            columns: ["gym_id"];
-            isOneToOne: false;
-            referencedRelation: "gyms";
-            referencedColumns: ["id"];
+            foreignKeyName: "miembros_gym_id_fkey"
+            columns: ["gym_id"]
+            isOneToOne: false
+            referencedRelation: "gyms"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       pagos: {
         Row: {
-          actualizado_en: string;
-          comprobante_path: string | null;
-          creado_en: string;
-          estado: string;
-          fecha_pago: string;
-          gym_id: string;
-          id: string;
-          membresia_id: string | null;
-          metodo: string;
-          miembro_id: string;
-          moneda: string;
-          monto: number;
-          motivo_rechazo: string | null;
-          plan_id: string;
-          registrado_por: string | null;
-          revisado_en: string | null;
-          revisado_por: string | null;
-        };
-        ComputedFields: never;
+          actualizado_en: string
+          comprobante_path: string | null
+          creado_en: string
+          estado: string
+          fecha_pago: string
+          gym_id: string
+          id: string
+          membresia_id: string | null
+          metodo: string
+          miembro_id: string
+          moneda: string
+          monto: number
+          motivo_rechazo: string | null
+          plan_id: string
+          registrado_por: string | null
+          revisado_en: string | null
+          revisado_por: string | null
+        }
+        ComputedFields: never
         Insert: {
-          actualizado_en?: string;
-          comprobante_path?: string | null;
-          creado_en?: string;
-          estado?: string;
-          fecha_pago: string;
-          gym_id: string;
-          id?: string;
-          membresia_id?: string | null;
-          metodo: string;
-          miembro_id: string;
-          moneda: string;
-          monto: number;
-          motivo_rechazo?: string | null;
-          plan_id: string;
-          registrado_por?: string | null;
-          revisado_en?: string | null;
-          revisado_por?: string | null;
-        };
+          actualizado_en?: string
+          comprobante_path?: string | null
+          creado_en?: string
+          estado?: string
+          fecha_pago: string
+          gym_id: string
+          id?: string
+          membresia_id?: string | null
+          metodo: string
+          miembro_id: string
+          moneda: string
+          monto: number
+          motivo_rechazo?: string | null
+          plan_id: string
+          registrado_por?: string | null
+          revisado_en?: string | null
+          revisado_por?: string | null
+        }
         Update: {
-          actualizado_en?: string;
-          comprobante_path?: string | null;
-          creado_en?: string;
-          estado?: string;
-          fecha_pago?: string;
-          gym_id?: string;
-          id?: string;
-          membresia_id?: string | null;
-          metodo?: string;
-          miembro_id?: string;
-          moneda?: string;
-          monto?: number;
-          motivo_rechazo?: string | null;
-          plan_id?: string;
-          registrado_por?: string | null;
-          revisado_en?: string | null;
-          revisado_por?: string | null;
-        };
+          actualizado_en?: string
+          comprobante_path?: string | null
+          creado_en?: string
+          estado?: string
+          fecha_pago?: string
+          gym_id?: string
+          id?: string
+          membresia_id?: string | null
+          metodo?: string
+          miembro_id?: string
+          moneda?: string
+          monto?: number
+          motivo_rechazo?: string | null
+          plan_id?: string
+          registrado_por?: string | null
+          revisado_en?: string | null
+          revisado_por?: string | null
+        }
         Relationships: [
           {
-            foreignKeyName: "pagos_gym_id_membresia_id_fkey";
-            columns: ["gym_id", "membresia_id"];
-            isOneToOne: false;
-            referencedRelation: "membresias";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "pagos_gym_id_membresia_id_fkey"
+            columns: ["gym_id", "membresia_id"]
+            isOneToOne: false
+            referencedRelation: "membresias"
+            referencedColumns: ["gym_id", "id"]
           },
           {
-            foreignKeyName: "pagos_gym_id_miembro_id_fkey";
-            columns: ["gym_id", "miembro_id"];
-            isOneToOne: false;
-            referencedRelation: "miembros";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "pagos_gym_id_miembro_id_fkey"
+            columns: ["gym_id", "miembro_id"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
           },
           {
-            foreignKeyName: "pagos_gym_id_plan_id_fkey";
-            columns: ["gym_id", "plan_id"];
-            isOneToOne: false;
-            referencedRelation: "planes";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "pagos_gym_id_plan_id_fkey"
+            columns: ["gym_id", "plan_id"]
+            isOneToOne: false
+            referencedRelation: "planes"
+            referencedColumns: ["gym_id", "id"]
           },
           {
-            foreignKeyName: "pagos_gym_id_registrado_por_fkey";
-            columns: ["gym_id", "registrado_por"];
-            isOneToOne: false;
-            referencedRelation: "miembros";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "pagos_gym_id_registrado_por_fkey"
+            columns: ["gym_id", "registrado_por"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
           },
           {
-            foreignKeyName: "pagos_gym_id_revisado_por_fkey";
-            columns: ["gym_id", "revisado_por"];
-            isOneToOne: false;
-            referencedRelation: "miembros";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "pagos_gym_id_revisado_por_fkey"
+            columns: ["gym_id", "revisado_por"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
           },
-        ];
-      };
+        ]
+      }
       penalizaciones: {
         Row: {
-          creado_en: string;
-          fecha: string;
-          gym_id: string;
-          id: string;
-          levantada_en: string | null;
-          levantada_por: string | null;
-          miembro_id: string;
-          motivo_levantamiento: string | null;
-          reserva_id: string | null;
-        };
-        ComputedFields: never;
+          creado_en: string
+          fecha: string
+          gym_id: string
+          id: string
+          levantada_en: string | null
+          levantada_por: string | null
+          miembro_id: string
+          motivo_levantamiento: string | null
+          reserva_id: string | null
+        }
+        ComputedFields: never
         Insert: {
-          creado_en?: string;
-          fecha: string;
-          gym_id: string;
-          id?: string;
-          levantada_en?: string | null;
-          levantada_por?: string | null;
-          miembro_id: string;
-          motivo_levantamiento?: string | null;
-          reserva_id?: string | null;
-        };
+          creado_en?: string
+          fecha: string
+          gym_id: string
+          id?: string
+          levantada_en?: string | null
+          levantada_por?: string | null
+          miembro_id: string
+          motivo_levantamiento?: string | null
+          reserva_id?: string | null
+        }
         Update: {
-          creado_en?: string;
-          fecha?: string;
-          gym_id?: string;
-          id?: string;
-          levantada_en?: string | null;
-          levantada_por?: string | null;
-          miembro_id?: string;
-          motivo_levantamiento?: string | null;
-          reserva_id?: string | null;
-        };
+          creado_en?: string
+          fecha?: string
+          gym_id?: string
+          id?: string
+          levantada_en?: string | null
+          levantada_por?: string | null
+          miembro_id?: string
+          motivo_levantamiento?: string | null
+          reserva_id?: string | null
+        }
         Relationships: [
           {
-            foreignKeyName: "penalizaciones_gym_id_fkey";
-            columns: ["gym_id"];
-            isOneToOne: false;
-            referencedRelation: "gyms";
-            referencedColumns: ["id"];
+            foreignKeyName: "penalizaciones_gym_id_fkey"
+            columns: ["gym_id"]
+            isOneToOne: false
+            referencedRelation: "gyms"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "penalizaciones_gym_id_levantada_por_fkey";
-            columns: ["gym_id", "levantada_por"];
-            isOneToOne: false;
-            referencedRelation: "miembros";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "penalizaciones_gym_id_levantada_por_fkey"
+            columns: ["gym_id", "levantada_por"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
           },
           {
-            foreignKeyName: "penalizaciones_gym_id_miembro_id_fkey";
-            columns: ["gym_id", "miembro_id"];
-            isOneToOne: false;
-            referencedRelation: "miembros";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "penalizaciones_gym_id_miembro_id_fkey"
+            columns: ["gym_id", "miembro_id"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
           },
           {
-            foreignKeyName: "penalizaciones_gym_id_reserva_id_fkey";
-            columns: ["gym_id", "reserva_id"];
-            isOneToOne: false;
-            referencedRelation: "reservas";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "penalizaciones_gym_id_reserva_id_fkey"
+            columns: ["gym_id", "reserva_id"]
+            isOneToOne: false
+            referencedRelation: "reservas"
+            referencedColumns: ["gym_id", "id"]
           },
-        ];
-      };
+        ]
+      }
       planes: {
         Row: {
-          activo: boolean;
-          actualizado_en: string;
-          clases_paquete: number | null;
-          clases_por_semana: number | null;
-          creado_en: string;
-          descripcion: string;
-          es_pase: boolean;
-          gym_id: string;
-          id: string;
-          moneda: string;
-          nombre: string;
-          precio: number;
-          tipo_limite: string;
-          vigencia: number;
-          vigencia_unidad: string;
-        };
-        ComputedFields: never;
+          activo: boolean
+          actualizado_en: string
+          clases_paquete: number | null
+          clases_por_semana: number | null
+          creado_en: string
+          descripcion: string
+          es_pase: boolean
+          gym_id: string
+          id: string
+          moneda: string
+          nombre: string
+          precio: number
+          tipo_limite: string
+          vigencia: number
+          vigencia_unidad: string
+        }
+        ComputedFields: never
         Insert: {
-          activo?: boolean;
-          actualizado_en?: string;
-          clases_paquete?: number | null;
-          clases_por_semana?: number | null;
-          creado_en?: string;
-          descripcion?: string;
-          es_pase?: boolean;
-          gym_id: string;
-          id?: string;
-          moneda?: string;
-          nombre: string;
-          precio: number;
-          tipo_limite: string;
-          vigencia: number;
-          vigencia_unidad?: string;
-        };
+          activo?: boolean
+          actualizado_en?: string
+          clases_paquete?: number | null
+          clases_por_semana?: number | null
+          creado_en?: string
+          descripcion?: string
+          es_pase?: boolean
+          gym_id: string
+          id?: string
+          moneda?: string
+          nombre: string
+          precio: number
+          tipo_limite: string
+          vigencia: number
+          vigencia_unidad?: string
+        }
         Update: {
-          activo?: boolean;
-          actualizado_en?: string;
-          clases_paquete?: number | null;
-          clases_por_semana?: number | null;
-          creado_en?: string;
-          descripcion?: string;
-          es_pase?: boolean;
-          gym_id?: string;
-          id?: string;
-          moneda?: string;
-          nombre?: string;
-          precio?: number;
-          tipo_limite?: string;
-          vigencia?: number;
-          vigencia_unidad?: string;
-        };
+          activo?: boolean
+          actualizado_en?: string
+          clases_paquete?: number | null
+          clases_por_semana?: number | null
+          creado_en?: string
+          descripcion?: string
+          es_pase?: boolean
+          gym_id?: string
+          id?: string
+          moneda?: string
+          nombre?: string
+          precio?: number
+          tipo_limite?: string
+          vigencia?: number
+          vigencia_unidad?: string
+        }
         Relationships: [
           {
-            foreignKeyName: "planes_gym_id_fkey";
-            columns: ["gym_id"];
-            isOneToOne: false;
-            referencedRelation: "gyms";
-            referencedColumns: ["id"];
+            foreignKeyName: "planes_gym_id_fkey"
+            columns: ["gym_id"]
+            isOneToOne: false
+            referencedRelation: "gyms"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       planes_tipos_clase: {
         Row: {
-          gym_id: string;
-          plan_id: string;
-          tipo_clase_id: string;
-        };
-        ComputedFields: never;
+          gym_id: string
+          plan_id: string
+          tipo_clase_id: string
+        }
+        ComputedFields: never
         Insert: {
-          gym_id: string;
-          plan_id: string;
-          tipo_clase_id: string;
-        };
+          gym_id: string
+          plan_id: string
+          tipo_clase_id: string
+        }
         Update: {
-          gym_id?: string;
-          plan_id?: string;
-          tipo_clase_id?: string;
-        };
+          gym_id?: string
+          plan_id?: string
+          tipo_clase_id?: string
+        }
         Relationships: [
           {
-            foreignKeyName: "planes_tipos_clase_gym_id_plan_id_fkey";
-            columns: ["gym_id", "plan_id"];
-            isOneToOne: false;
-            referencedRelation: "planes";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "planes_tipos_clase_gym_id_plan_id_fkey"
+            columns: ["gym_id", "plan_id"]
+            isOneToOne: false
+            referencedRelation: "planes"
+            referencedColumns: ["gym_id", "id"]
           },
           {
-            foreignKeyName: "planes_tipos_clase_gym_id_tipo_clase_id_fkey";
-            columns: ["gym_id", "tipo_clase_id"];
-            isOneToOne: false;
-            referencedRelation: "tipos_clase";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "planes_tipos_clase_gym_id_tipo_clase_id_fkey"
+            columns: ["gym_id", "tipo_clase_id"]
+            isOneToOne: false
+            referencedRelation: "tipos_clase"
+            referencedColumns: ["gym_id", "id"]
           },
-        ];
-      };
+        ]
+      }
       plantillas_clase: {
         Row: {
-          activa: boolean;
-          actualizado_en: string;
-          coach_id: string | null;
-          creado_en: string;
-          cupo: number;
-          dia_semana: number;
-          duracion_min: number;
-          gym_id: string;
-          hora_inicio: string;
-          id: string;
-          tipo_clase_id: string;
-          vigente_desde: string;
-          vigente_hasta: string | null;
-        };
-        ComputedFields: never;
+          activa: boolean
+          actualizado_en: string
+          coach_id: string | null
+          creado_en: string
+          cupo: number
+          dia_semana: number
+          duracion_min: number
+          gym_id: string
+          hora_inicio: string
+          id: string
+          tipo_clase_id: string
+          vigente_desde: string
+          vigente_hasta: string | null
+        }
+        ComputedFields: never
         Insert: {
-          activa?: boolean;
-          actualizado_en?: string;
-          coach_id?: string | null;
-          creado_en?: string;
-          cupo: number;
-          dia_semana: number;
-          duracion_min?: number;
-          gym_id: string;
-          hora_inicio: string;
-          id?: string;
-          tipo_clase_id: string;
-          vigente_desde?: string;
-          vigente_hasta?: string | null;
-        };
+          activa?: boolean
+          actualizado_en?: string
+          coach_id?: string | null
+          creado_en?: string
+          cupo: number
+          dia_semana: number
+          duracion_min?: number
+          gym_id: string
+          hora_inicio: string
+          id?: string
+          tipo_clase_id: string
+          vigente_desde?: string
+          vigente_hasta?: string | null
+        }
         Update: {
-          activa?: boolean;
-          actualizado_en?: string;
-          coach_id?: string | null;
-          creado_en?: string;
-          cupo?: number;
-          dia_semana?: number;
-          duracion_min?: number;
-          gym_id?: string;
-          hora_inicio?: string;
-          id?: string;
-          tipo_clase_id?: string;
-          vigente_desde?: string;
-          vigente_hasta?: string | null;
-        };
+          activa?: boolean
+          actualizado_en?: string
+          coach_id?: string | null
+          creado_en?: string
+          cupo?: number
+          dia_semana?: number
+          duracion_min?: number
+          gym_id?: string
+          hora_inicio?: string
+          id?: string
+          tipo_clase_id?: string
+          vigente_desde?: string
+          vigente_hasta?: string | null
+        }
         Relationships: [
           {
-            foreignKeyName: "plantillas_clase_gym_id_coach_id_fkey";
-            columns: ["gym_id", "coach_id"];
-            isOneToOne: false;
-            referencedRelation: "miembros";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "plantillas_clase_gym_id_coach_id_fkey"
+            columns: ["gym_id", "coach_id"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
           },
           {
-            foreignKeyName: "plantillas_clase_gym_id_fkey";
-            columns: ["gym_id"];
-            isOneToOne: false;
-            referencedRelation: "gyms";
-            referencedColumns: ["id"];
+            foreignKeyName: "plantillas_clase_gym_id_fkey"
+            columns: ["gym_id"]
+            isOneToOne: false
+            referencedRelation: "gyms"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "plantillas_clase_gym_id_tipo_clase_id_fkey";
-            columns: ["gym_id", "tipo_clase_id"];
-            isOneToOne: false;
-            referencedRelation: "tipos_clase";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "plantillas_clase_gym_id_tipo_clase_id_fkey"
+            columns: ["gym_id", "tipo_clase_id"]
+            isOneToOne: false
+            referencedRelation: "tipos_clase"
+            referencedColumns: ["gym_id", "id"]
           },
-        ];
-      };
+        ]
+      }
       reservas: {
         Row: {
-          asistencia_marcada_por: string | null;
-          cancelada_en: string | null;
-          cancelada_por: string | null;
-          checkin_en: string | null;
-          creado_en: string;
-          desconto_clase: boolean;
-          en_espera_desde: string | null;
-          estado: string;
-          fecha_local: string;
-          gym_id: string;
-          id: string;
-          membresia_id: string;
-          miembro_id: string;
-          origen: string;
-          reservada_por: string | null;
-          sesion_id: string;
-        };
-        ComputedFields: never;
+          asistencia_marcada_por: string | null
+          cancelada_en: string | null
+          cancelada_por: string | null
+          checkin_en: string | null
+          creado_en: string
+          desconto_clase: boolean
+          en_espera_desde: string | null
+          estado: string
+          fecha_local: string
+          gym_id: string
+          id: string
+          membresia_id: string
+          miembro_id: string
+          origen: string
+          reservada_por: string | null
+          sesion_id: string
+        }
+        ComputedFields: never
         Insert: {
-          asistencia_marcada_por?: string | null;
-          cancelada_en?: string | null;
-          cancelada_por?: string | null;
-          checkin_en?: string | null;
-          creado_en?: string;
-          desconto_clase?: boolean;
-          en_espera_desde?: string | null;
-          estado?: string;
-          fecha_local: string;
-          gym_id: string;
-          id?: string;
-          membresia_id: string;
-          miembro_id: string;
-          origen?: string;
-          reservada_por?: string | null;
-          sesion_id: string;
-        };
+          asistencia_marcada_por?: string | null
+          cancelada_en?: string | null
+          cancelada_por?: string | null
+          checkin_en?: string | null
+          creado_en?: string
+          desconto_clase?: boolean
+          en_espera_desde?: string | null
+          estado?: string
+          fecha_local: string
+          gym_id: string
+          id?: string
+          membresia_id: string
+          miembro_id: string
+          origen?: string
+          reservada_por?: string | null
+          sesion_id: string
+        }
         Update: {
-          asistencia_marcada_por?: string | null;
-          cancelada_en?: string | null;
-          cancelada_por?: string | null;
-          checkin_en?: string | null;
-          creado_en?: string;
-          desconto_clase?: boolean;
-          en_espera_desde?: string | null;
-          estado?: string;
-          fecha_local?: string;
-          gym_id?: string;
-          id?: string;
-          membresia_id?: string;
-          miembro_id?: string;
-          origen?: string;
-          reservada_por?: string | null;
-          sesion_id?: string;
-        };
+          asistencia_marcada_por?: string | null
+          cancelada_en?: string | null
+          cancelada_por?: string | null
+          checkin_en?: string | null
+          creado_en?: string
+          desconto_clase?: boolean
+          en_espera_desde?: string | null
+          estado?: string
+          fecha_local?: string
+          gym_id?: string
+          id?: string
+          membresia_id?: string
+          miembro_id?: string
+          origen?: string
+          reservada_por?: string | null
+          sesion_id?: string
+        }
         Relationships: [
           {
-            foreignKeyName: "reservas_gym_id_asistencia_marcada_por_fkey";
-            columns: ["gym_id", "asistencia_marcada_por"];
-            isOneToOne: false;
-            referencedRelation: "miembros";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "reservas_gym_id_asistencia_marcada_por_fkey"
+            columns: ["gym_id", "asistencia_marcada_por"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
           },
           {
-            foreignKeyName: "reservas_gym_id_cancelada_por_fkey";
-            columns: ["gym_id", "cancelada_por"];
-            isOneToOne: false;
-            referencedRelation: "miembros";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "reservas_gym_id_cancelada_por_fkey"
+            columns: ["gym_id", "cancelada_por"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
           },
           {
-            foreignKeyName: "reservas_gym_id_fkey";
-            columns: ["gym_id"];
-            isOneToOne: false;
-            referencedRelation: "gyms";
-            referencedColumns: ["id"];
+            foreignKeyName: "reservas_gym_id_fkey"
+            columns: ["gym_id"]
+            isOneToOne: false
+            referencedRelation: "gyms"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "reservas_gym_id_membresia_id_fkey";
-            columns: ["gym_id", "membresia_id"];
-            isOneToOne: false;
-            referencedRelation: "membresias";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "reservas_gym_id_membresia_id_fkey"
+            columns: ["gym_id", "membresia_id"]
+            isOneToOne: false
+            referencedRelation: "membresias"
+            referencedColumns: ["gym_id", "id"]
           },
           {
-            foreignKeyName: "reservas_gym_id_miembro_id_fkey";
-            columns: ["gym_id", "miembro_id"];
-            isOneToOne: false;
-            referencedRelation: "miembros";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "reservas_gym_id_miembro_id_fkey"
+            columns: ["gym_id", "miembro_id"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
           },
           {
-            foreignKeyName: "reservas_gym_id_reservada_por_fkey";
-            columns: ["gym_id", "reservada_por"];
-            isOneToOne: false;
-            referencedRelation: "miembros";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "reservas_gym_id_reservada_por_fkey"
+            columns: ["gym_id", "reservada_por"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
           },
           {
-            foreignKeyName: "reservas_gym_id_sesion_id_fkey";
-            columns: ["gym_id", "sesion_id"];
-            isOneToOne: false;
-            referencedRelation: "sesiones";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "reservas_gym_id_sesion_id_fkey"
+            columns: ["gym_id", "sesion_id"]
+            isOneToOne: false
+            referencedRelation: "sesiones"
+            referencedColumns: ["gym_id", "id"]
           },
-        ];
-      };
+        ]
+      }
       sesiones: {
         Row: {
-          cancelada_en: string | null;
-          cancelada_por: string | null;
-          coach_id: string | null;
-          creado_en: string;
-          cupo: number;
-          estado: string;
-          fecha_local: string;
-          feriado_id: string | null;
-          gym_id: string;
-          id: string;
-          inicia_en: string;
-          modificada: boolean;
-          motivo_cancelacion: string | null;
-          plantilla_id: string | null;
-          termina_en: string;
-          tipo_clase_id: string;
-        };
-        ComputedFields: never;
+          cancelada_en: string | null
+          cancelada_por: string | null
+          coach_id: string | null
+          creado_en: string
+          cupo: number
+          estado: string
+          fecha_local: string
+          feriado_id: string | null
+          gym_id: string
+          id: string
+          inicia_en: string
+          modificada: boolean
+          motivo_cancelacion: string | null
+          plantilla_id: string | null
+          termina_en: string
+          tipo_clase_id: string
+        }
+        ComputedFields: never
         Insert: {
-          cancelada_en?: string | null;
-          cancelada_por?: string | null;
-          coach_id?: string | null;
-          creado_en?: string;
-          cupo: number;
-          estado?: string;
-          fecha_local: string;
-          feriado_id?: string | null;
-          gym_id: string;
-          id?: string;
-          inicia_en: string;
-          modificada?: boolean;
-          motivo_cancelacion?: string | null;
-          plantilla_id?: string | null;
-          termina_en: string;
-          tipo_clase_id: string;
-        };
+          cancelada_en?: string | null
+          cancelada_por?: string | null
+          coach_id?: string | null
+          creado_en?: string
+          cupo: number
+          estado?: string
+          fecha_local: string
+          feriado_id?: string | null
+          gym_id: string
+          id?: string
+          inicia_en: string
+          modificada?: boolean
+          motivo_cancelacion?: string | null
+          plantilla_id?: string | null
+          termina_en: string
+          tipo_clase_id: string
+        }
         Update: {
-          cancelada_en?: string | null;
-          cancelada_por?: string | null;
-          coach_id?: string | null;
-          creado_en?: string;
-          cupo?: number;
-          estado?: string;
-          fecha_local?: string;
-          feriado_id?: string | null;
-          gym_id?: string;
-          id?: string;
-          inicia_en?: string;
-          modificada?: boolean;
-          motivo_cancelacion?: string | null;
-          plantilla_id?: string | null;
-          termina_en?: string;
-          tipo_clase_id?: string;
-        };
+          cancelada_en?: string | null
+          cancelada_por?: string | null
+          coach_id?: string | null
+          creado_en?: string
+          cupo?: number
+          estado?: string
+          fecha_local?: string
+          feriado_id?: string | null
+          gym_id?: string
+          id?: string
+          inicia_en?: string
+          modificada?: boolean
+          motivo_cancelacion?: string | null
+          plantilla_id?: string | null
+          termina_en?: string
+          tipo_clase_id?: string
+        }
         Relationships: [
           {
-            foreignKeyName: "sesiones_gym_id_cancelada_por_fkey";
-            columns: ["gym_id", "cancelada_por"];
-            isOneToOne: false;
-            referencedRelation: "miembros";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "sesiones_gym_id_cancelada_por_fkey"
+            columns: ["gym_id", "cancelada_por"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
           },
           {
-            foreignKeyName: "sesiones_gym_id_coach_id_fkey";
-            columns: ["gym_id", "coach_id"];
-            isOneToOne: false;
-            referencedRelation: "miembros";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "sesiones_gym_id_coach_id_fkey"
+            columns: ["gym_id", "coach_id"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
           },
           {
-            foreignKeyName: "sesiones_gym_id_feriado_id_fkey";
-            columns: ["gym_id", "feriado_id"];
-            isOneToOne: false;
-            referencedRelation: "feriados";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "sesiones_gym_id_feriado_id_fkey"
+            columns: ["gym_id", "feriado_id"]
+            isOneToOne: false
+            referencedRelation: "feriados"
+            referencedColumns: ["gym_id", "id"]
           },
           {
-            foreignKeyName: "sesiones_gym_id_fkey";
-            columns: ["gym_id"];
-            isOneToOne: false;
-            referencedRelation: "gyms";
-            referencedColumns: ["id"];
+            foreignKeyName: "sesiones_gym_id_fkey"
+            columns: ["gym_id"]
+            isOneToOne: false
+            referencedRelation: "gyms"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "sesiones_gym_id_plantilla_id_fkey";
-            columns: ["gym_id", "plantilla_id"];
-            isOneToOne: false;
-            referencedRelation: "plantillas_clase";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "sesiones_gym_id_plantilla_id_fkey"
+            columns: ["gym_id", "plantilla_id"]
+            isOneToOne: false
+            referencedRelation: "plantillas_clase"
+            referencedColumns: ["gym_id", "id"]
           },
           {
-            foreignKeyName: "sesiones_gym_id_tipo_clase_id_fkey";
-            columns: ["gym_id", "tipo_clase_id"];
-            isOneToOne: false;
-            referencedRelation: "tipos_clase";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "sesiones_gym_id_tipo_clase_id_fkey"
+            columns: ["gym_id", "tipo_clase_id"]
+            isOneToOne: false
+            referencedRelation: "tipos_clase"
+            referencedColumns: ["gym_id", "id"]
           },
-        ];
-      };
+        ]
+      }
       solicitudes_datos: {
         Row: {
-          creada_en: string;
-          estado: string;
-          gym_id: string;
-          id: string;
-          miembro_id: string;
-          motivo_rechazo: string | null;
-          resuelta_en: string | null;
-          resuelta_por: string | null;
-          tipo: string;
-        };
-        ComputedFields: never;
+          creada_en: string
+          estado: string
+          gym_id: string
+          id: string
+          miembro_id: string
+          motivo_rechazo: string | null
+          resuelta_en: string | null
+          resuelta_por: string | null
+          tipo: string
+        }
+        ComputedFields: never
         Insert: {
-          creada_en?: string;
-          estado?: string;
-          gym_id: string;
-          id?: string;
-          miembro_id: string;
-          motivo_rechazo?: string | null;
-          resuelta_en?: string | null;
-          resuelta_por?: string | null;
-          tipo: string;
-        };
+          creada_en?: string
+          estado?: string
+          gym_id: string
+          id?: string
+          miembro_id: string
+          motivo_rechazo?: string | null
+          resuelta_en?: string | null
+          resuelta_por?: string | null
+          tipo: string
+        }
         Update: {
-          creada_en?: string;
-          estado?: string;
-          gym_id?: string;
-          id?: string;
-          miembro_id?: string;
-          motivo_rechazo?: string | null;
-          resuelta_en?: string | null;
-          resuelta_por?: string | null;
-          tipo?: string;
-        };
+          creada_en?: string
+          estado?: string
+          gym_id?: string
+          id?: string
+          miembro_id?: string
+          motivo_rechazo?: string | null
+          resuelta_en?: string | null
+          resuelta_por?: string | null
+          tipo?: string
+        }
         Relationships: [
           {
-            foreignKeyName: "solicitudes_datos_gym_id_miembro_id_fkey";
-            columns: ["gym_id", "miembro_id"];
-            isOneToOne: false;
-            referencedRelation: "miembros";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "solicitudes_datos_gym_id_miembro_id_fkey"
+            columns: ["gym_id", "miembro_id"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
           },
           {
-            foreignKeyName: "solicitudes_datos_gym_id_resuelta_por_fkey";
-            columns: ["gym_id", "resuelta_por"];
-            isOneToOne: false;
-            referencedRelation: "miembros";
-            referencedColumns: ["gym_id", "id"];
+            foreignKeyName: "solicitudes_datos_gym_id_resuelta_por_fkey"
+            columns: ["gym_id", "resuelta_por"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
           },
-        ];
-      };
+        ]
+      }
       tipos_clase: {
         Row: {
-          activo: boolean;
-          actualizado_en: string;
-          color: string;
-          creado_en: string;
-          gym_id: string;
-          id: string;
-          nombre: string;
-        };
-        ComputedFields: never;
+          activo: boolean
+          actualizado_en: string
+          color: string
+          creado_en: string
+          gym_id: string
+          id: string
+          nombre: string
+        }
+        ComputedFields: never
         Insert: {
-          activo?: boolean;
-          actualizado_en?: string;
-          color?: string;
-          creado_en?: string;
-          gym_id: string;
-          id?: string;
-          nombre: string;
-        };
+          activo?: boolean
+          actualizado_en?: string
+          color?: string
+          creado_en?: string
+          gym_id: string
+          id?: string
+          nombre: string
+        }
         Update: {
-          activo?: boolean;
-          actualizado_en?: string;
-          color?: string;
-          creado_en?: string;
-          gym_id?: string;
-          id?: string;
-          nombre?: string;
-        };
+          activo?: boolean
+          actualizado_en?: string
+          color?: string
+          creado_en?: string
+          gym_id?: string
+          id?: string
+          nombre?: string
+        }
         Relationships: [
           {
-            foreignKeyName: "tipos_clase_gym_id_fkey";
-            columns: ["gym_id"];
-            isOneToOne: false;
-            referencedRelation: "gyms";
-            referencedColumns: ["id"];
+            foreignKeyName: "tipos_clase_gym_id_fkey"
+            columns: ["gym_id"]
+            isOneToOne: false
+            referencedRelation: "gyms"
+            referencedColumns: ["id"]
           },
-        ];
-      };
-    };
+        ]
+      }
+    }
     Views: {
-      [_ in never]: never;
-    };
+      [_ in never]: never
+    }
     Functions: {
       aceptar_consentimiento: {
-        Args: { p_gym_id: string; p_tipo: string; p_version: string };
-        Returns: string;
-      };
+        Args: { p_gym_id: string; p_tipo: string; p_version: string }
+        Returns: string
+      }
       aceptar_invitacion: {
-        Args: { p_slug: string; p_token: string };
-        Returns: string;
-      };
+        Args: { p_slug: string; p_token: string }
+        Returns: string
+      }
       anular_congelamiento: {
-        Args: { p_congelamiento_id: string };
-        Returns: undefined;
-      };
+        Args: { p_congelamiento_id: string }
+        Returns: undefined
+      }
       anular_invitacion: {
-        Args: { p_invitacion_id: string };
-        Returns: undefined;
-      };
+        Args: { p_invitacion_id: string }
+        Returns: undefined
+      }
       aprobar_pago: {
-        Args: { p_inicio?: string; p_pago_id: string };
-        Returns: string;
-      };
+        Args: { p_inicio?: string; p_pago_id: string }
+        Returns: string
+      }
       asignar_plan: {
-        Args: { p_inicio?: string; p_miembro_id: string; p_plan_id: string };
-        Returns: string;
-      };
+        Args: { p_inicio?: string; p_miembro_id: string; p_plan_id: string }
+        Returns: string
+      }
       asignar_roles: {
-        Args: { p_estado?: string; p_miembro_id: string; p_roles: string[] };
-        Returns: undefined;
-      };
+        Args: { p_estado?: string; p_miembro_id: string; p_roles: string[] }
+        Returns: undefined
+      }
       cambiar_coach_sesion: {
-        Args: { p_coach_id: string; p_sesion_id: string };
-        Returns: undefined;
-      };
+        Args: { p_coach_id: string; p_sesion_id: string }
+        Returns: undefined
+      }
       cancelar_membresia: {
-        Args: { p_membresia_id: string };
-        Returns: undefined;
-      };
-      cancelar_reserva: { Args: { p_reserva_id: string }; Returns: undefined };
+        Args: { p_membresia_id: string }
+        Returns: undefined
+      }
+      cancelar_reserva: { Args: { p_reserva_id: string }; Returns: undefined }
       cancelar_sesion: {
-        Args: { p_motivo: string; p_sesion_id: string };
-        Returns: undefined;
-      };
+        Args: { p_motivo: string; p_sesion_id: string }
+        Returns: undefined
+      }
       codigo_registro_valido: {
-        Args: { p_codigo: string; p_slug: string };
-        Returns: boolean;
-      };
-      completar_perfil: { Args: { p_gym_id: string }; Returns: string[] };
+        Args: { p_codigo: string; p_slug: string }
+        Returns: boolean
+      }
+      completar_perfil: { Args: { p_gym_id: string }; Returns: string[] }
       congelar_membresia: {
         Args: {
-          p_dias: number;
-          p_inicio: string;
-          p_membresia_id: string;
-          p_motivo: string;
-          p_nota?: string;
-        };
-        Returns: string;
-      };
+          p_dias: number
+          p_inicio: string
+          p_membresia_id: string
+          p_motivo: string
+          p_nota?: string
+        }
+        Returns: string
+      }
       crear_invitacion: {
-        Args: { p_correo: string; p_gym_id: string; p_roles: string[] };
-        Returns: string;
-      };
+        Args: { p_correo: string; p_gym_id: string; p_roles: string[] }
+        Returns: string
+      }
       crear_sesion: {
         Args: {
-          p_coach_id?: string;
-          p_cupo: number;
-          p_duracion_min: number;
-          p_fecha: string;
-          p_gym_id: string;
-          p_hora: string;
-          p_tipo_clase_id: string;
-        };
-        Returns: string;
-      };
+          p_coach_id?: string
+          p_cupo: number
+          p_duracion_min: number
+          p_fecha: string
+          p_gym_id: string
+          p_hora: string
+          p_tipo_clase_id: string
+        }
+        Returns: string
+      }
       cupos_sesiones: {
-        Args: { p_desde: string; p_gym_id: string; p_hasta: string };
+        Args: { p_desde: string; p_gym_id: string; p_hasta: string }
         Returns: {
-          mia: boolean;
-          ocupados: number;
-          sesion_id: string;
-        }[];
-      };
+          mia: boolean
+          ocupados: number
+          sesion_id: string
+        }[]
+      }
       dias_congelables: {
-        Args: { p_fecha: string; p_miembro_id: string };
-        Returns: number;
-      };
+        Args: { p_fecha: string; p_miembro_id: string }
+        Returns: number
+      }
       estado_membresias: {
-        Args: { p_gym_id: string };
+        Args: { p_gym_id: string }
         Returns: {
-          clases_restantes: number;
-          congelada_hasta: string;
-          dias_restantes: number;
-          estado: string;
-          fin: string;
-          inicio: string;
-          membresia_id: string;
-          miembro_id: string;
-          plan_nombre: string;
-          renovacion_inicio: string;
-          vencio_el: string;
-        }[];
-      };
-      exportar_mis_datos: { Args: { p_gym_id: string }; Returns: Json };
+          clases_restantes: number
+          congelada_hasta: string
+          dias_restantes: number
+          estado: string
+          fin: string
+          inicio: string
+          membresia_id: string
+          miembro_id: string
+          plan_nombre: string
+          renovacion_inicio: string
+          vencio_el: string
+        }[]
+      }
+      exportar_mis_datos: { Args: { p_gym_id: string }; Returns: Json }
       fin_sugerido: {
-        Args: { p_inicio: string; p_miembro_id: string; p_plan_id: string };
-        Returns: string;
-      };
+        Args: { p_inicio: string; p_miembro_id: string; p_plan_id: string }
+        Returns: string
+      }
       gym_publico: {
-        Args: { p_slug: string };
+        Args: { p_slug: string }
         Returns: {
-          acento: string;
-          logo_path: string;
-          nombre: string;
-          slug: string;
-        }[];
-      };
+          acento: string
+          logo_path: string
+          nombre: string
+          slug: string
+        }[]
+      }
       inicio_sugerido: {
-        Args: { p_miembro_id: string; p_plan_id?: string };
-        Returns: string;
-      };
+        Args: { p_miembro_id: string; p_plan_id?: string }
+        Returns: string
+      }
       invitacion_publica: {
-        Args: { p_slug: string; p_token: string };
+        Args: { p_slug: string; p_token: string }
         Returns: {
-          correo: string;
-          expira_en: string;
-          roles: string[];
-        }[];
-      };
+          correo: string
+          expira_en: string
+          roles: string[]
+        }[]
+      }
       leer_ficha_salud: {
-        Args: { p_miembro_id: string };
+        Args: { p_miembro_id: string }
         Returns: {
-          actualizado_en: string;
-          alergias: string;
-          alerta_coach: string;
-          condiciones: string;
-          lesiones: string;
-          medicamentos: string;
-        }[];
-      };
-      mi_codigo_registro: { Args: { p_gym_id: string }; Returns: string };
+          actualizado_en: string
+          alergias: string
+          alerta_coach: string
+          condiciones: string
+          lesiones: string
+          medicamentos: string
+        }[]
+      }
+      mi_codigo_registro: { Args: { p_gym_id: string }; Returns: string }
       miembros_con_correo: {
-        Args: { p_gym_id: string };
+        Args: { p_gym_id: string }
         Returns: {
-          apellidos: string;
-          correo: string;
-          creado_en: string;
-          estado: string;
-          id: string;
-          nombre: string;
-          roles: string[];
-        }[];
-      };
+          apellidos: string
+          correo: string
+          creado_en: string
+          estado: string
+          id: string
+          nombre: string
+          roles: string[]
+        }[]
+      }
       modificar_sesion: {
         Args: {
-          p_coach_id?: string;
-          p_cupo: number;
-          p_duracion_min: number;
-          p_hora: string;
-          p_sesion_id: string;
-          p_tipo_clase_id: string;
-        };
-        Returns: undefined;
-      };
-      pedir_eliminacion: { Args: { p_gym_id: string }; Returns: string };
+          p_coach_id?: string
+          p_cupo: number
+          p_duracion_min: number
+          p_hora: string
+          p_sesion_id: string
+          p_tipo_clase_id: string
+        }
+        Returns: undefined
+      }
+      pedir_eliminacion: { Args: { p_gym_id: string }; Returns: string }
       periodo_de_pago: {
-        Args: { p_fecha: string; p_miembro_id: string; p_plan_id: string };
+        Args: { p_fecha: string; p_miembro_id: string; p_plan_id: string }
         Returns: {
-          fin: string;
-          inicio: string;
-        }[];
-      };
-      quitar_feriado: { Args: { p_feriado_id: string }; Returns: number };
-      reactivar_sesion: { Args: { p_sesion_id: string }; Returns: undefined };
+          fin: string
+          inicio: string
+        }[]
+      }
+      quitar_feriado: { Args: { p_feriado_id: string }; Returns: number }
+      reactivar_sesion: { Args: { p_sesion_id: string }; Returns: undefined }
       rechazar_pago: {
-        Args: { p_motivo: string; p_pago_id: string };
-        Returns: undefined;
-      };
+        Args: { p_motivo: string; p_pago_id: string }
+        Returns: undefined
+      }
       registrar_feriado: {
-        Args: { p_fecha: string; p_gym_id: string; p_nombre: string };
-        Returns: number;
-      };
+        Args: { p_fecha: string; p_gym_id: string; p_nombre: string }
+        Returns: number
+      }
       registrar_pago_efectivo: {
         Args: {
-          p_fecha_pago: string;
-          p_inicio?: string;
-          p_miembro_id: string;
-          p_monto: number;
-          p_plan_id: string;
-        };
-        Returns: string;
-      };
+          p_fecha_pago: string
+          p_inicio?: string
+          p_miembro_id: string
+          p_monto: number
+          p_plan_id: string
+        }
+        Returns: string
+      }
       reportar_pago: {
         Args: {
-          p_comprobante_path: string;
-          p_fecha_pago: string;
-          p_gym_id: string;
-          p_metodo: string;
-          p_monto: number;
-          p_plan_id: string;
-        };
-        Returns: string;
-      };
+          p_comprobante_path: string
+          p_fecha_pago: string
+          p_gym_id: string
+          p_metodo: string
+          p_monto: number
+          p_plan_id: string
+        }
+        Returns: string
+      }
       reservar_clase: {
-        Args: { p_miembro_id?: string; p_sesion_id: string };
-        Returns: string;
-      };
+        Args: { p_miembro_id?: string; p_sesion_id: string }
+        Returns: string
+      }
       resolver_eliminacion: {
-        Args: { p_aprobar: boolean; p_motivo?: string; p_solicitud_id: string };
-        Returns: undefined;
-      };
+        Args: { p_aprobar: boolean; p_motivo?: string; p_solicitud_id: string }
+        Returns: undefined
+      }
       revocar_consentimiento: {
-        Args: { p_gym_id: string; p_tipo: string };
-        Returns: undefined;
-      };
-      rotar_codigo_registro: { Args: { p_gym_id: string }; Returns: string };
+        Args: { p_gym_id: string; p_tipo: string }
+        Returns: undefined
+      }
+      rotar_codigo_registro: { Args: { p_gym_id: string }; Returns: string }
       unirme_al_gym: {
         Args: {
-          p_apellidos: string;
-          p_codigo: string;
-          p_nombre: string;
-          p_slug: string;
-        };
-        Returns: string;
-      };
-    };
+          p_apellidos: string
+          p_codigo: string
+          p_nombre: string
+          p_slug: string
+        }
+        Returns: string
+      }
+    }
     Enums: {
-      [_ in never]: never;
-    };
+      [_ in never]: never
+    }
     CompositeTypes: {
-      [_ in never]: never;
-    };
-  };
-};
+      [_ in never]: never
+    }
+  }
+}
 
-type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<
-  keyof Database,
-  "public"
->];
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+    schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
+  schema: keyof DatabaseWithoutInternals
 }
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
-      Row: infer R;
+      Row: infer R
     }
     ? R
     : never
@@ -1461,95 +1458,98 @@ export type Tables<
         DefaultSchema["Views"])
     ? (DefaultSchema["Tables"] &
         DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
-        Row: infer R;
+        Row: infer R
       }
       ? R
       : never
-    : never;
+    : never
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+    schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
+  schema: keyof DatabaseWithoutInternals
 }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Insert: infer I;
+      Insert: infer I
     }
     ? I
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
     ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Insert: infer I;
+        Insert: infer I
       }
       ? I
       : never
-    : never;
+    : never
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+    schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
+  schema: keyof DatabaseWithoutInternals
 }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Update: infer U;
+      Update: infer U
     }
     ? U
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
     ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Update: infer U;
+        Update: infer U
       }
       ? U
       : never
-    : never;
+    : never
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
   EnumName extends (DefaultSchemaEnumNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+    schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
     : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
+  schema: keyof DatabaseWithoutInternals
 }
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
     ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
-    : never;
+    : never
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
   CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+    schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
     : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
+  schema: keyof DatabaseWithoutInternals
 }
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
     ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
-    : never;
+    : never
 
 export const Constants = {
   public: {
     Enums: {},
   },
-} as const;
+} as const
