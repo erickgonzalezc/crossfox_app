@@ -11,6 +11,9 @@ import { useGym } from '@/rutas/contexto-gym'
 import { rutasAtleta } from '@/rutas/rutas'
 import { useMembresia } from '@/sesion/contexto-membresia'
 
+import { MembresiaMiembro } from './membresia-miembro'
+import { useMembresiasDelGym, type MembresiaFila, type PlanActivo } from './membresias-del-gym'
+
 type Rol = 'admin' | 'coach' | 'atleta'
 type Estado = 'pendiente' | 'activo' | 'inactivo'
 const ROLES: Rol[] = ['coach', 'admin', 'atleta']
@@ -74,7 +77,7 @@ export function Equipo() {
       <h1 className="titulo text-[34px]">{t('pantallas.equipo')}</h1>
       <Invitar alCrear={recargar} />
       <Invitaciones recargas={recargas} alCambiar={recargar} />
-      <Miembros recargas={recargas} />
+      <Miembros recargas={recargas} alCambiar={recargar} />
     </div>
   )
 }
@@ -241,12 +244,13 @@ function Invitaciones({ recargas, alCambiar }: { recargas: number; alCambiar: ()
   )
 }
 
-function Miembros({ recargas }: { recargas: number }) {
+function Miembros({ recargas, alCambiar }: { recargas: number; alCambiar: () => void }) {
   const { t } = useTranslation()
   const { gymId } = useMembresia()
   const [miembros, setMiembros] = useState<Miembro[] | null>(null)
   const [busqueda, setBusqueda] = useState('')
   const [orden, setOrden] = useState<Orden>('estado')
+  const { membresias, planes } = useMembresiasDelGym(recargas)
 
   useEffect(() => {
     let vigente = true
@@ -316,14 +320,31 @@ function Miembros({ recargas }: { recargas: number }) {
       )}
       <ul className="flex flex-col divide-y">
         {visibles.map((m) => (
-          <FilaMiembro key={m.id} miembro={m} />
+          // La clave incluye el estado: asignar un plan activa la cuenta y la fila se rehace.
+          <FilaMiembro
+            key={`${m.id}:${m.estado}`}
+            miembro={m}
+            membresias={membresias}
+            planes={planes}
+            alCambiar={alCambiar}
+          />
         ))}
       </ul>
     </section>
   )
 }
 
-function FilaMiembro({ miembro }: { miembro: Miembro }) {
+function FilaMiembro({
+  miembro,
+  membresias,
+  planes,
+  alCambiar,
+}: {
+  miembro: Miembro
+  membresias: MembresiaFila[]
+  planes: PlanActivo[]
+  alCambiar: () => void
+}) {
   const { t } = useTranslation()
   const [roles, setRoles] = useState(miembro.roles)
   const [estado, setEstado] = useState(miembro.estado)
@@ -392,6 +413,13 @@ function FilaMiembro({ miembro }: { miembro: Miembro }) {
           </Button>
         )}
       </div>
+      <MembresiaMiembro
+        miembroId={miembro.id}
+        inactivo={guardado.estado === 'inactivo'}
+        membresias={membresias}
+        planes={planes}
+        alCambiar={alCambiar}
+      />
       {aviso === 'ok' && <p className="text-sm text-exito">{t('equipo.guardado')}</p>}
       {aviso === 'sinAdmin' && <Aviso tipo="error">{t('equipo.sinAdmin')}</Aviso>}
       {aviso === 'error' && <Aviso tipo="error">{t('equipo.error')}</Aviso>}

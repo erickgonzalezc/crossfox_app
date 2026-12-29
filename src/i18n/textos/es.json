@@ -247,7 +247,7 @@
     },
     "anular": "Anular",
     "miembrosTitulo": "Miembros",
-    "miembrosDetalle": "Cambia los roles o el estado de cualquier miembro. Activar a un atleta pendiente le permite reservar.",
+    "miembrosDetalle": "Cambia los roles y el estado de cada miembro, y asígnale o renuévale el plan. Asignar un plan a una cuenta pendiente la activa.",
     "estados": {
       "pendiente": "Pendiente",
       "activo": "Activo",
@@ -382,6 +382,34 @@
     "tipoEjemplo": "Halterofilia",
     "color": "Color",
     "agregar": "Agregar",
-    "tipoRepetido": "Ya existe un tipo de clase con ese nombre."
+    "tipoRepetido": "Ya existe un tipo de clase con ese nombre.",
+    "renovacionTitulo": "Pagos atrasados",
+    "renovacionDetalle": "Si alguien renueva antes de que venza, la nueva membresía empieza el día después. Esto decide qué pasa cuando paga tarde. Al asignar, siempre puedes elegir otra fecha.",
+    "renovacion": {
+      "continua": "Sigue desde el vencimiento",
+      "desde_pago": "Empieza el día del pago"
+    },
+    "renovacionAyuda": {
+      "continua": "Como una mensualidad fija: si venció el 28 y paga el 30, la nueva empieza el 29.",
+      "desde_pago": "Si venció el 28 y paga el 30, la nueva empieza el 30."
+    }
+  },
+  "membresia": {
+    "hasta": "hasta el {{fecha}}",
+    "vencio": "Venció el {{fecha}}",
+    "sinPlan": "Sin plan",
+    "programada": "Sigue con {{plan}} desde el {{fecha}}.",
+    "cancelar": "Cancelar",
+    "confirmarCancelar": "¿Cancelar esta membresía? Queda en el historial.",
+    "renovar": "Renovar",
+    "asignar": "Asignar plan",
+    "sinPlanes": "No hay planes activos. Créalos en Planes.",
+    "cerrar": "Cerrar",
+    "plan": "Plan",
+    "inicio": "Empieza el",
+    "periodo": "Del {{inicio}} al {{fin}}.",
+    "traslape": "Esas fechas se cruzan con otra membresía vigente. Elige otro inicio.",
+    "error": "No se pudo asignar. Revisa los datos y tu conexión.",
+    "confirmar": "Asignar"
   }
 }
