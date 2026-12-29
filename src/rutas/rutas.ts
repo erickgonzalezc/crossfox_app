@@ -26,6 +26,7 @@ export const rutasAdmin = {
   panel: (gym: string) => `/${gym}/admin`,
   clases: (gym: string) => `/${gym}/admin/clases`,
   wod: (gym: string) => `/${gym}/admin/wod`,
+  equipamiento: (gym: string) => `/${gym}/admin/equipamiento`,
   atletas: (gym: string) => `/${gym}/admin/atletas`,
   pagos: (gym: string) => `/${gym}/admin/pagos`,
   planes: (gym: string) => `/${gym}/admin/planes`,

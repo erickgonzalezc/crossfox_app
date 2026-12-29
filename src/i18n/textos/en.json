@@ -22,7 +22,8 @@
     "irAdmin": "Go to admin",
     "irAtleta": "Go to athlete view",
     "equipo": "Team",
-    "miPerfil": "My profile"
+    "miPerfil": "My profile",
+    "equipamiento": "Equipment"
   },
   "pantallas": {
     "entrar": "Sign in",
@@ -40,7 +41,8 @@
     "pagosAdmin": "Payments",
     "planes": "Plans",
     "muroAdmin": "Feed",
-    "equipo": "Team"
+    "equipo": "Team",
+    "equipamiento": "Equipment"
   },
   "pendiente": {
     "detalle": "Gym: {{gym}} · Screen coming soon ({{ticket}})."
@@ -779,6 +781,53 @@
     "unidades": {
       "kg": "Kilos (kg)",
       "lb": "Pounds (lb)"
+    }
+  },
+  "equipamiento": {
+    "detalle": "What the box has to train with: bars, dumbbells, plates and more, with their weight and how many. Coaches check it when programming.",
+    "detalleCoach": "What the box has to train with. Only the admin changes it.",
+    "errorCarga": "We couldn't load the equipment. Reload the page.",
+    "error": "It couldn't be saved. Check the data and try again.",
+    "unidadTitulo": "Box weight unit",
+    "unidadDetalle": "Depends on your equipment. The WOD editor suggests it for each new WOD.",
+    "agregar": "Add equipment",
+    "vacio": "No equipment yet. Add the box's bars, dumbbells and plates.",
+    "vacioCoach": "The admin hasn't added the equipment yet.",
+    "editar": "Edit",
+    "editarTitulo": "Edit equipment",
+    "nuevoTitulo": "Add equipment",
+    "categoria": "Type",
+    "nombre": "Name",
+    "peso": "Weight",
+    "pesoAyuda": "Optional, for example for ropes or boxes.",
+    "cantidad": "Quantity",
+    "unidad": "Unit",
+    "notas": "Notes (optional)",
+    "notasEjemplo": "Example: 2 are being repaired",
+    "guardar": "Save",
+    "cancelar": "Cancel",
+    "desactivar": "Deactivate",
+    "reactivar": "Reactivate",
+    "desactivado": "deactivated",
+    "borrar": "Delete",
+    "confirmarBorrar": "Delete \"{{nombre}}\"? This can't be undone.",
+    "cantidadDe_one": "{{count}} unit",
+    "cantidadDe_other": "{{count}} units",
+    "categorias": {
+      "barra": "Bars",
+      "mancuerna": "Dumbbells",
+      "disco": "Plates",
+      "kettlebell": "Kettlebells",
+      "balon": "Balls",
+      "otro": "Other"
+    },
+    "ejemplos": {
+      "barra": "Men's bar",
+      "mancuerna": "Dumbbell",
+      "disco": "Bumper plate",
+      "kettlebell": "Kettlebell",
+      "balon": "Wall ball",
+      "otro": "Box, rope, rower..."
     }
   }
 }

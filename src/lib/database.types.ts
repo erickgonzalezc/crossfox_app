@@ -215,6 +215,57 @@ export type Database = {
           },
         ]
       }
+      equipos: {
+        Row: {
+          activo: boolean
+          actualizado_en: string
+          cantidad: number
+          categoria: string
+          creado_en: string
+          gym_id: string
+          id: string
+          nombre: string
+          notas: string
+          peso: number | null
+          unidad: string
+        }
+        ComputedFields: never
+        Insert: {
+          activo?: boolean
+          actualizado_en?: string
+          cantidad?: number
+          categoria: string
+          creado_en?: string
+          gym_id: string
+          id?: string
+          nombre: string
+          notas?: string
+          peso?: number | null
+          unidad?: string
+        }
+        Update: {
+          activo?: boolean
+          actualizado_en?: string
+          cantidad?: number
+          categoria?: string
+          creado_en?: string
+          gym_id?: string
+          id?: string
+          nombre?: string
+          notas?: string
+          peso?: number | null
+          unidad?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "equipos_gym_id_fkey"
+            columns: ["gym_id"]
+            isOneToOne: false
+            referencedRelation: "gyms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       feriados: {
         Row: {
           creado_en: string
