@@ -198,7 +198,6 @@ erDiagram
         uuid registrado_por FK "el atleta, o el admin si fue en efectivo"
         uuid revisado_por FK
         timestamptz revisado_en
-        text clave_idempotencia UK "F2-11"
         int numero_recibo "consecutivo por gym (F2-14)"
     }
 ```
@@ -213,7 +212,7 @@ erDiagram
 - **Estado activa / por vencer / vencida (F2-08):** no se guarda. Se calcula con una vista a partir de `fin` y la fecha de hoy, así cambia solo al llegar la fecha, sin tareas programadas.
 - **Personal coach, programas especiales, drop-in y clase suelta (F2-04, F2-13)** son planes como cualquier otro. Por ejemplo, la clase suelta es un `paquete` de 1 clase con vigencia de 1 día, y el personal coach es un plan que solo permite el tipo de clase "Personal". No necesitan tablas propias.
 - **Reportar un pago (F2-05):** el atleta tiene a lo sumo un pago pendiente (índice único parcial). Un reporte siempre trae comprobante en la carpeta del atleta; el efectivo no lleva comprobante, lo registra el admin y queda aprobado con su membresía.
-- **Aprobar un pago** es una función de base de datos: crea o extiende la membresía y registra la acción en la auditoría, todo en una sola transacción. La `clave_idempotencia` evita que un doble clic extienda la membresía dos veces.
+- **Aprobar un pago (F2-07)** es una función de base de datos: crea o extiende la membresía y registra la acción en la auditoría, todo en una sola transacción. **La clave de idempotencia es el propio pago (F2-11):** `aprobar_pago()` bloquea su fila y, si ya estaba aprobado, devuelve la misma membresía. Dos clics, o dos pestañas a la vez, no la extienden dos veces, así que no hace falta una columna aparte.
 
 ## 3. Clases, sesiones y reservas
 

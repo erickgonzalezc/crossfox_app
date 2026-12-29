@@ -476,5 +476,28 @@
     },
     "motivo": "Reason: {{motivo}}",
     "verComprobante": "See receipt"
+  },
+  "bandeja": {
+    "detalle": "Payments reported by athletes. Check the receipt: approving creates or extends their membership; rejecting shows them the reason and lets them report again.",
+    "errorCarga": "We couldn't load the payments. Reload the page.",
+    "sinPendientes": "No payments to review.",
+    "revisadosTitulo": "Recently reviewed",
+    "plan": "Plan",
+    "pagado": "Paid",
+    "reportado": "Reported",
+    "montoDistinto": "The amount doesn't match the plan price. Check the receipt before approving.",
+    "comprobanteDe": "Payment receipt from {{nombre}}",
+    "cargandoComprobante": "Loading the receipt…",
+    "inicio": "Membership starts on",
+    "noAprobable": "Can't approve: the plan is deactivated or the account is inactive. Reject it with a reason.",
+    "error": "Couldn't complete. Check your connection.",
+    "motivo": "Reason for rejecting",
+    "motivoAyuda": "The athlete will see it in their history, for example: “The amount isn't visible in the photo”.",
+    "confirmarRechazo": "Reject payment",
+    "aprobar": "Approve",
+    "rechazar": "Reject",
+    "avisoPanel_one": "{{count}} payment to review",
+    "avisoPanel_other": "{{count}} payments to review",
+    "revisar": "Review payments"
   }
 }
