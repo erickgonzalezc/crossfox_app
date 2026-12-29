@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import { Aviso, BotonPrincipal, Campo } from '@/components/formulario'
+import { TarjetaInstalar } from '@/components/tarjeta-instalar'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { supabase } from '@/lib/supabase'
 import { borrarFoto, prepararFoto, subirFoto, urlFoto } from '@/perfil/foto'
@@ -65,6 +66,7 @@ export function Perfil() {
       {carga.estado === 'listo' && (
         <>
           <FotoPerfil fotoInicial={carga.fotoPath} nombre={carga.datos.nombre} />
+          <TarjetaInstalar />
           <EnlaceSeccion
             a={rutasAtleta.pagos(gym.slug)}
             icono={CreditCard}

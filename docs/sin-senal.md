@@ -1,6 +1,20 @@
-# El WOD sin señal (F4-08)
+# La app instalada y el WOD sin señal (F0-09, F4-08)
 
-El atleta abre el WOD del día aunque no tenga señal en el box. Tiene dos partes.
+El atleta instala la app en el celular (F0-09) y abre el WOD del día aunque no tenga señal en el box (F4-08).
+
+## Instalar la app (F0-09)
+
+- **Manifest:** `public/manifest.webmanifest`, con `start_url` `/`. La app instalada abre en `/`, que lleva al último gym abierto en ese celular (`src/rutas/ultimo-gym.ts`).
+- **Íconos:** `public/iconos`. Es una kettlebell en el acento por defecto, sobre el fondo de la app.
+  - `icono.svg` es la fuente. El dibujo cabe en el 80 % central, así que sirve también como ícono "maskable".
+  - Los PNG de 192 y 512 y el `apple-touch-icon` de 180 se generaron desde ese SVG con un navegador sin ventana.
+- **Botón de instalar:** la tarjeta "Instala la app" del perfil (`TarjetaInstalar`).
+  - En Chrome y Edge abre el diálogo del navegador (`beforeinstallprompt`, `src/lib/instalar.ts`).
+  - En iPhone explica los pasos de Safari: Compartir → Agregar a inicio.
+  - Si la app ya se abrió instalada, no aparece.
+- **Título:** el de la ventana es el nombre del gym.
+
+El WOD sin señal tiene dos partes.
 
 ## 1. La app: service worker
 

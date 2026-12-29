@@ -22,6 +22,7 @@ export const SLUGS_RESERVADOS = new Set([
   'gym',
   'gyms',
   'icons',
+  'iconos',
   'legal',
   'manifest',
   'privacidad',

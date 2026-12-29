@@ -6,7 +6,7 @@ Toda la app vive en **un solo dominio**, y el gym va en la primera parte de la U
 
 | URL | Sección | Pantalla | Ticket |
 |---|---|---|---|
-| `/` | — | Pide entrar con el enlace del gym | — |
+| `/` | — | Lleva al último gym abierto en el celular (es donde arranca la app instalada, F0-09); si no hay, pide entrar con el enlace del gym | — |
 | `/{gym}/entrar` | Acceso | Iniciar sesión | F1-01 |
 | `/{gym}/recuperar` | Acceso | Pedir el enlace para poner una contraseña nueva | F1-09 |
 | `/{gym}/nueva-clave` | Acceso | Poner la contraseña nueva: llega el enlace del correo, o desde el perfil | F1-09 |
