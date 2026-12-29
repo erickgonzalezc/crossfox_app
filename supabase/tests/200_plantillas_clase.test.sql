@@ -125,11 +125,10 @@ select is(
 );
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000a008","role":"authenticated"}', true);
+update public.plantillas_clase set cupo = 99 where id = '00000000-0000-0000-0000-00000000a0a2';
 select is(
-  (with cambio as (
-     update public.plantillas_clase set cupo = 99 where id = '00000000-0000-0000-0000-00000000a0a2' returning 1)
-   select count(*) from cambio),
-  0::bigint,
+  (select cupo from public.plantillas_clase where id = '00000000-0000-0000-0000-00000000a0a2'),
+  12::smallint,
   'el coach no edita el horario'
 );
 

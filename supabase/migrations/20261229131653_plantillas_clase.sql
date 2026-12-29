@@ -51,7 +51,8 @@ for each row execute function privado.tocar_actualizado_en();
 
 -- El coach tiene que ser coach o admin activo del gym, y el tipo de clase
 -- tiene que estar activo. Se revisa solo cuando cambian, para que desactivar
--- un tipo no impida editar el cupo de una plantilla vieja.
+-- un tipo no impida editar el cupo de una plantilla vieja. Lo que no es del
+-- gym lo rechaza la llave foránea (23503), después de este trigger.
 create function privado.validar_plantilla()
 returns trigger
 language plpgsql
@@ -61,18 +62,18 @@ as $$
 begin
   if new.coach_id is not null
      and (tg_op = 'INSERT' or new.coach_id is distinct from old.coach_id)
-     and not exists (
+     and exists (
        select 1 from public.miembros m
        where m.gym_id = new.gym_id and m.id = new.coach_id
-         and m.estado = 'activo' and m.roles && array['coach', 'admin']
+         and not (m.estado = 'activo' and m.roles && array['coach', 'admin'])
      ) then
     raise exception 'El coach tiene que ser coach o admin activo del gym' using errcode = '22023';
   end if;
 
   if (tg_op = 'INSERT' or new.tipo_clase_id is distinct from old.tipo_clase_id)
-     and not exists (
+     and exists (
        select 1 from public.tipos_clase t
-       where t.gym_id = new.gym_id and t.id = new.tipo_clase_id and t.activo
+       where t.gym_id = new.gym_id and t.id = new.tipo_clase_id and not t.activo
      ) then
     raise exception 'El tipo de clase está desactivado' using errcode = '22023';
   end if;
