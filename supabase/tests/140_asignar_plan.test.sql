@@ -26,9 +26,9 @@ insert into public.miembros (id, gym_id, usuario_id, roles, estado, nombre) valu
   ('00000000-0000-0000-0000-0000000a0005', '00000000-0000-0000-0000-0000000000a0', '00000000-0000-0000-0000-00000000a005', '{admin}', 'activo', 'Admin'),
   ('00000000-0000-0000-0000-0000000b0005', '00000000-0000-0000-0000-0000000000b0', '00000000-0000-0000-0000-00000000b005', '{admin}', 'activo', 'Admin B');
 
-insert into public.planes (id, gym_id, nombre, precio, tipo_limite, vigencia_dias, activo) values
-  ('00000000-0000-0000-0000-00000000a0d1', '00000000-0000-0000-0000-0000000000a0', 'Mensual', 35000, 'ilimitado', 30, true),
-  ('00000000-0000-0000-0000-00000000a0d2', '00000000-0000-0000-0000-0000000000a0', 'Viejo', 20000, 'ilimitado', 30, false);
+insert into public.planes (id, gym_id, nombre, precio, tipo_limite, vigencia, vigencia_unidad, activo) values
+  ('00000000-0000-0000-0000-00000000a0d1', '00000000-0000-0000-0000-0000000000a0', 'Mensual', 35000, 'ilimitado', 30, 'dias', true),
+  ('00000000-0000-0000-0000-00000000a0d2', '00000000-0000-0000-0000-0000000000a0', 'Viejo', 20000, 'ilimitado', 30, 'dias', false);
 
 -- Beto: su mensualidad venció hace 11 días.
 insert into public.membresias (gym_id, miembro_id, plan_id, inicio) values

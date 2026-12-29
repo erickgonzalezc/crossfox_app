@@ -27,11 +27,11 @@ insert into public.miembros (id, gym_id, usuario_id, roles, estado, nombre) valu
 insert into public.tipos_clase (id, gym_id, nombre) values
   ('00000000-0000-0000-0000-00000000a0c1', '00000000-0000-0000-0000-0000000000a0', 'CrossFit');
 
-insert into public.planes (id, gym_id, nombre, precio, tipo_limite, clases_paquete, vigencia_dias, activo) values
-  ('00000000-0000-0000-0000-00000000a0d1', '00000000-0000-0000-0000-0000000000a0', 'Ilimitado', 35000, 'ilimitado', null, 30, true),
-  ('00000000-0000-0000-0000-00000000a0d2', '00000000-0000-0000-0000-0000000000a0', 'Paquete 10', 25000, 'paquete', 10, 60, true),
-  ('00000000-0000-0000-0000-00000000a0d3', '00000000-0000-0000-0000-0000000000a0', 'Viejo', 20000, 'ilimitado', null, 30, false),
-  ('00000000-0000-0000-0000-00000000b0d1', '00000000-0000-0000-0000-0000000000b0', 'Plan B', 10000, 'ilimitado', null, 30, true);
+insert into public.planes (id, gym_id, nombre, precio, tipo_limite, clases_paquete, vigencia, vigencia_unidad, activo) values
+  ('00000000-0000-0000-0000-00000000a0d1', '00000000-0000-0000-0000-0000000000a0', 'Ilimitado', 35000, 'ilimitado', null, 30, 'dias', true),
+  ('00000000-0000-0000-0000-00000000a0d2', '00000000-0000-0000-0000-0000000000a0', 'Paquete 10', 25000, 'paquete', 10, 60, 'dias', true),
+  ('00000000-0000-0000-0000-00000000a0d3', '00000000-0000-0000-0000-0000000000a0', 'Viejo', 20000, 'ilimitado', null, 30, 'dias', false),
+  ('00000000-0000-0000-0000-00000000b0d1', '00000000-0000-0000-0000-0000000000b0', 'Plan B', 10000, 'ilimitado', null, 30, 'dias', true);
 
 insert into public.planes_tipos_clase (gym_id, plan_id, tipo_clase_id) values
   ('00000000-0000-0000-0000-0000000000a0', '00000000-0000-0000-0000-00000000a0d2', '00000000-0000-0000-0000-00000000a0c1');
@@ -64,7 +64,7 @@ select results_eq(
   'un paquete empieza con todas sus clases y guarda los tipos permitidos'
 );
 
-update public.planes set precio = 40000, vigencia_dias = 15 where id = '00000000-0000-0000-0000-00000000a0d1';
+update public.planes set precio = 40000, vigencia = 15 where id = '00000000-0000-0000-0000-00000000a0d1';
 select is(
   (select precio from public.membresias where id = '00000000-0000-0000-0000-00000000a0e1'),
   35000::numeric(12,2),

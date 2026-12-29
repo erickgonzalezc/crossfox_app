@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Aviso, Campo } from '@/components/formulario'
 import { Button } from '@/components/ui/button'
-import { fechaHoy, formatearDia, formatearMonto, sumarDias } from '@/i18n/formato'
+import { fechaHoy, formatearDia, formatearMonto } from '@/i18n/formato'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 
@@ -118,6 +118,20 @@ function FormularioAsignar({
     }
   }, [miembroId])
 
+  // Hasta cuándo duraría: lo calcula la base con la misma regla que al asignar
+  // (meses con día de corte, que hereda la renovación).
+  const [fin, setFin] = useState<{ clave: string; fecha: string } | null>(null)
+  useEffect(() => {
+    if (!planId || !inicio) return
+    let vigente = true
+    supabase
+      .rpc('fin_sugerido', { p_miembro_id: miembroId, p_plan_id: planId, p_inicio: inicio })
+      .then(({ data }) => vigente && data && setFin({ clave: `${planId}:${inicio}`, fecha: data }))
+    return () => {
+      vigente = false
+    }
+  }, [miembroId, planId, inicio])
+
   async function asignar(evento: FormEvent) {
     evento.preventDefault()
     setOcupado(true)
@@ -173,12 +187,9 @@ function FormularioAsignar({
           />
         </div>
       </div>
-      {plan && inicio && (
+      {plan && fin?.clave === `${planId}:${inicio}` && (
         <p className="text-muted-foreground">
-          {t('membresia.periodo', {
-            inicio: formatearDia(inicio),
-            fin: formatearDia(sumarDias(inicio, plan.vigencia_dias - 1)),
-          })}
+          {t('membresia.periodo', { inicio: formatearDia(inicio), fin: formatearDia(fin.fecha) })}
         </p>
       )}
       {aviso === 'traslape' && <Aviso tipo="error">{t('membresia.traslape')}</Aviso>}
