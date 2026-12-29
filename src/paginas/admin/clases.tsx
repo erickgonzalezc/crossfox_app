@@ -11,6 +11,7 @@ import {
   formatearHora,
   formatearHoraDelDia,
   nombreDia,
+  sumarDias,
   sumarMinutos,
 } from '@/i18n/formato'
 import { supabase } from '@/lib/supabase'
@@ -240,11 +241,6 @@ type Sesion = {
 const COLUMNAS_SESION =
   'id, fecha_local, inicia_en, termina_en, tipo_clase_id, coach_id, cupo, estado, motivo_cancelacion, modificada, plantilla_id'
 
-/** "AAAA-MM-DD" n días después de `fecha`. */
-const sumarDias = (fecha: string, n: number) => {
-  const [a, m, d] = fecha.split('-').map(Number)
-  return new Date(Date.UTC(a, m - 1, d + n)).toISOString().slice(0, 10)
-}
 
 /** "HH:MM" en la hora del gym, para un instante. */
 const horaLocal = (instante: string) =>

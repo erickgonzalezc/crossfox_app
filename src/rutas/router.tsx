@@ -20,6 +20,7 @@ import { Pendiente } from '@/paginas/pendiente'
 import { Perfil } from '@/paginas/perfil'
 import { Recuperar } from '@/paginas/recuperar'
 import { Registro } from '@/paginas/registro'
+import { Reservas } from '@/paginas/reservas'
 import { GymRaiz } from './gym'
 import { LayoutAdmin, LayoutAtleta } from './layouts'
 import { RequiereSesion, RequiereStaff } from './requiere-sesion'
@@ -48,7 +49,7 @@ export const router = createBrowserRouter([
                 Component: LayoutAtleta,
                 children: [
                   { index: true, Component: Inicio },
-                  { path: 'reservas', element: <Pendiente pantalla="reservas" ticket="F3-07" /> },
+                  { path: 'reservas', element: <Reservas /> },
                   { path: 'wod', element: <Pendiente pantalla="wod" ticket="F4-04" /> },
                   { path: 'muro', element: <Pendiente pantalla="muro" ticket="F7-07" /> },
                   { path: 'perfil', Component: Perfil },
