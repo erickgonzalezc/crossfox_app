@@ -14,7 +14,7 @@
     "wod": "WOD",
     "muro": "Feed",
     "perfil": "Profile",
-    "panel": "Dashboard",
+    "panel": "Today",
     "clases": "Classes",
     "atletas": "Athletes",
     "pagos": "Payments",
@@ -697,5 +697,17 @@
     "cancelado": "You cancelled {{nombre}}'s booking.",
     "ayuda": "Books on the athlete's behalf with their rules: their plan, one class per day and the class limit. It's recorded that you did it.",
     "cerrada": "Bookings closed {{minutos}} minutes before the start."
+  },
+  "hoy": {
+    "titulo": "Today",
+    "otroDia": "Classes of the day",
+    "anterior": "Previous day",
+    "siguiente": "Next day",
+    "volverHoy": "Back to today",
+    "sinClases": "No classes this day.",
+    "errorCarga": "We couldn't load the classes. Reload the page.",
+    "voy": "You're in",
+    "reservarParaMi": "Book for me",
+    "noVoy": "Cancel my spot"
   }
 }

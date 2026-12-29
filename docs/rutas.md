@@ -22,7 +22,7 @@ Toda la app vive en **un solo dominio**, y el gym va en la primera parte de la U
 | `/{gym}/perfil/consentimientos` | Atleta | Descargo y permiso de datos de salud | F1-08 |
 | `/{gym}/perfil/datos` | Atleta | Descargar sus datos o pedir que los borren | F1-17 |
 | `/{gym}/pagos` | Atleta | Mi plan, reportar un pago con su comprobante e historial de pagos. Se llega desde Inicio y Perfil | F2-05, F2-09 |
-| `/{gym}/admin` | Admin | Panel | F6-01 |
+| `/{gym}/admin` | Admin | Hoy: las clases del día, quién va, reservar para mí y a nombre de un atleta; al admin, además, pagos por revisar y enlace de registro. El resumen del gym llega después | F3-09, F6-01 |
 | `/{gym}/admin/clases` | Admin | Plantillas y sesiones | F3-01 |
 | `/{gym}/admin/wod` | Admin | Editor de WOD | F4-02 |
 | `/{gym}/admin/atletas` | Admin | Lista de atletas | F6-02 |

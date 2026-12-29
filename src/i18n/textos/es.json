@@ -14,7 +14,7 @@
     "wod": "WOD",
     "muro": "Muro",
     "perfil": "Perfil",
-    "panel": "Panel",
+    "panel": "Hoy",
     "clases": "Clases",
     "atletas": "Atletas",
     "pagos": "Pagos",
@@ -697,5 +697,17 @@
     "cancelado": "Cancelaste la reserva de {{nombre}}.",
     "ayuda": "Reserva a nombre del atleta con sus reglas: su plan, una clase por día y el cupo. Queda registrado que lo hiciste tú.",
     "cerrada": "Las reservas cerraron {{minutos}} minutos antes del inicio."
+  },
+  "hoy": {
+    "titulo": "Hoy",
+    "otroDia": "Clases del día",
+    "anterior": "Día anterior",
+    "siguiente": "Día siguiente",
+    "volverHoy": "Volver a hoy",
+    "sinClases": "No hay clases este día.",
+    "errorCarga": "No pudimos cargar las clases. Recarga la página.",
+    "voy": "Vas",
+    "reservarParaMi": "Reservar para mí",
+    "noVoy": "Cancelar mi lugar"
   }
 }
