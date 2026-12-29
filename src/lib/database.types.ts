@@ -81,11 +81,13 @@ export type Database = {
           motivo: string
           nota: string
         }
+        ComputedFields: never
         Insert: {
           anulado_en?: string | null
           creado_en?: string
           creado_por?: string | null
           dias: number
+          fin?: never
           gym_id: string
           id?: string
           inicio: string
@@ -99,6 +101,7 @@ export type Database = {
           creado_en?: string
           creado_por?: string | null
           dias?: number
+          fin?: never
           gym_id?: string
           id?: string
           inicio?: string
@@ -107,7 +110,29 @@ export type Database = {
           motivo?: string
           nota?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "congelamientos_gym_id_creado_por_fkey"
+            columns: ["gym_id", "creado_por"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
+          },
+          {
+            foreignKeyName: "congelamientos_gym_id_membresia_id_fkey"
+            columns: ["gym_id", "membresia_id"]
+            isOneToOne: false
+            referencedRelation: "membresias"
+            referencedColumns: ["gym_id", "id"]
+          },
+          {
+            foreignKeyName: "congelamientos_gym_id_miembro_id_fkey"
+            columns: ["gym_id", "miembro_id"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
+          },
+        ]
       }
       consentimientos: {
         Row: {
@@ -600,6 +625,7 @@ export type Database = {
           clases_por_semana: number | null
           creado_en: string
           descripcion: string
+          es_pase: boolean
           gym_id: string
           id: string
           moneda: string
@@ -617,6 +643,7 @@ export type Database = {
           clases_por_semana?: number | null
           creado_en?: string
           descripcion?: string
+          es_pase?: boolean
           gym_id: string
           id?: string
           moneda?: string
@@ -633,6 +660,7 @@ export type Database = {
           clases_por_semana?: number | null
           creado_en?: string
           descripcion?: string
+          es_pase?: boolean
           gym_id?: string
           id?: string
           moneda?: string
@@ -820,14 +848,23 @@ export type Database = {
       }
       completar_perfil: { Args: { p_gym_id: string }; Returns: string[] }
       congelar_membresia: {
-        Args: { p_dias: number; p_inicio: string; p_membresia_id: string; p_motivo: string; p_nota?: string }
+        Args: {
+          p_dias: number
+          p_inicio: string
+          p_membresia_id: string
+          p_motivo: string
+          p_nota?: string
+        }
         Returns: string
       }
       crear_invitacion: {
         Args: { p_correo: string; p_gym_id: string; p_roles: string[] }
         Returns: string
       }
-      dias_congelables: { Args: { p_fecha: string; p_miembro_id: string }; Returns: number }
+      dias_congelables: {
+        Args: { p_fecha: string; p_miembro_id: string }
+        Returns: number
+      }
       estado_membresias: {
         Args: { p_gym_id: string }
         Returns: {
@@ -858,7 +895,10 @@ export type Database = {
           slug: string
         }[]
       }
-      inicio_sugerido: { Args: { p_miembro_id: string }; Returns: string }
+      inicio_sugerido: {
+        Args: { p_miembro_id: string; p_plan_id?: string }
+        Returns: string
+      }
       invitacion_publica: {
         Args: { p_slug: string; p_token: string }
         Returns: {
