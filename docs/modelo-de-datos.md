@@ -162,11 +162,13 @@ erDiagram
         numeric precio "copia congelada"
         text tipo_limite "copia congelada"
         int clases_por_semana "copia congelada"
+        int clases_paquete "copia congelada"
         uuid_array tipos_clase_ids "copia congelada"
         date inicio
         date fin "se extiende con congelamientos"
         int clases_restantes "solo paquetes"
         text estado "vigente | cancelada"
+        timestamptz cancelada_en
         uuid asignada_por FK
     }
     congelamientos {
@@ -201,7 +203,8 @@ erDiagram
 - **Planes (F2-01):** cada `tipo_limite` lleva su número y solo el suyo: `por_semana` exige `clases_por_semana` y `paquete` exige `clases_paquete`; `ilimitado` no lleva ninguno. Dos planes activos del mismo gym no pueden llamarse igual. Un plan no se borra: se desactiva, y deja de verlo el atleta. Crear y editar un plan queda en la auditoría.
 - **Tipos de clase permitidos:** un plan sin filas en `planes_tipos_clase` permite todos los tipos. La tabla `tipos_clase` se creó en F2-01, antes que el resto de la sección 3, porque los planes la necesitan.
 - **Versionado de planes (F2-10):** la membresía copia las condiciones del plan al momento de asignarlo. Si después el admin cambia el precio o el límite del plan, las membresías activas no se afectan. Por eso no hace falta guardar versiones de `planes`.
-- **Una sola membresía vigente por atleta (F2-03):** lo garantiza una restricción de exclusión sobre el rango `[inicio, fin]` (extensión `btree_gist`). Dos membresías del mismo atleta no pueden traslaparse en fechas.
+- **Una sola membresía vigente por atleta (F2-03):** lo garantiza una restricción de exclusión sobre el rango `[inicio, fin]` (extensión `btree_gist`). Dos membresías del mismo atleta no pueden traslaparse en fechas. Una cancelada no cuenta, y una renovación puede empezar el día después de que termina la actual.
+- **La copia del plan la hace la base (F2-03):** un trigger llena `plan_nombre`, `precio`, `moneda`, el límite y `tipos_clase_ids` desde el plan, sin importar lo que traiga la fila, y calcula `fin` con la vigencia si no viene. Rechaza un plan desactivado (F2-02) o de otro gym. Después, esas columnas ya no se pueden cambiar; solo `fin`, `clases_restantes` y el estado.
 - **Estado activa / por vencer / vencida (F2-08):** no se guarda. Se calcula con una vista a partir de `fin` y la fecha de hoy, así cambia solo al llegar la fecha, sin tareas programadas.
 - **Personal coach, programas especiales, drop-in y clase suelta (F2-04, F2-13)** son planes como cualquier otro. Por ejemplo, la clase suelta es un `paquete` de 1 clase con `vigencia_dias = 1`, y el personal coach es un plan que solo permite el tipo de clase "Personal". No necesitan tablas propias.
 - **Aprobar un pago** es una función de base de datos: crea o extiende la membresía y registra la acción en la auditoría, todo en una sola transacción. La `clave_idempotencia` evita que un doble clic extienda la membresía dos veces.
