@@ -224,7 +224,7 @@ export function Reservas() {
         </p>
       )}
 
-      <h2 className="titulo text-2xl capitalize">{formatearDiaSemana(dia)}</h2>
+      <h2 className="titulo text-2xl first-letter:uppercase">{formatearDiaSemana(dia)}</h2>
 
       {delDia.length === 0 && <p className="text-sm text-muted-foreground">{t('reservas.sinClases')}</p>}
       <ul className="flex flex-col gap-3">

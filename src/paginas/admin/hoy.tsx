@@ -121,7 +121,7 @@ export function Hoy() {
         </Button>
         <div className="flex flex-col items-center">
           <h1 className="titulo text-[30px]">{dia === hoy ? t('hoy.titulo') : t('hoy.otroDia')}</h1>
-          <span className="text-sm text-muted-foreground capitalize">{formatearDiaSemana(dia)}</span>
+          <span className="text-sm text-muted-foreground first-letter:uppercase">{formatearDiaSemana(dia)}</span>
         </div>
         <Button
           variant="outline"

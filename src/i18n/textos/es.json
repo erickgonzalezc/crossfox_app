@@ -734,7 +734,8 @@
     "deOtroDia": "WOD del día",
     "sinWodHoy": "El coach todavía no publicó el WOD de hoy. Vuelve más tarde.",
     "sinWod": "No hubo WOD este día.",
-    "errorCarga": "No pudimos cargar el WOD. Recarga la página."
+    "errorCarga": "No pudimos cargar el WOD. Recarga la página.",
+    "elegirFecha": "Buscar una fecha"
   },
   "editorWod": {
     "detalle": "Escribe el WOD de cada día, también de días futuros. Los atletas lo ven desde ese día a las 12:00 a. m.; antes, solo el staff.",
