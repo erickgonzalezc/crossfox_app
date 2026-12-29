@@ -735,7 +735,9 @@
     "sinWodHoy": "The coach hasn't posted today's WOD yet. Check back later.",
     "sinWod": "There was no WOD this day.",
     "errorCarga": "We couldn't load the WOD. Reload the page.",
-    "elegirFecha": "Pick a date"
+    "elegirFecha": "Pick a date",
+    "pesosEnKg": "Weights in kg",
+    "pesosEnLb": "Weights in lb"
   },
   "editorWod": {
     "detalle": "Write each day's WOD, future days too. Athletes see it from that day at 12:00 a.m.; before that, only staff.",
@@ -766,6 +768,17 @@
     "confirmarBorrar": "Delete the WOD \"{{titulo}}\"? This can't be undone.",
     "siBorrar": "Yes, delete",
     "repetido": "There's already a WOD that day for those classes. Pick another day or class type, or edit the existing one.",
-    "error": "Couldn't save. Check the details and your connection."
+    "error": "Couldn't save. Check the details and your connection.",
+    "duplicar": "Duplicate",
+    "copiaTitulo": "Duplicate WOD",
+    "copiaAyuda": "This is a copy of \"{{titulo}}\". Pick the date and change what you need.",
+    "copiarDe": "Copy from a previous WOD (optional)",
+    "elegirAnterior": "Pick a WOD…",
+    "copiarDeAyuda": "Fills the form with that WOD; then change anything you want.",
+    "unidad": "Weights in",
+    "unidades": {
+      "kg": "Kilos (kg)",
+      "lb": "Pounds (lb)"
+    }
   }
 }

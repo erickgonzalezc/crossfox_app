@@ -19,6 +19,7 @@ export function VistaWod({ wod, paraQuien, className }: { wod: Wod; paraQuien: s
         <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           {paraQuien} · {t(`wod.formato.${wod.formato as Formato}`)}
           {wod.time_cap_min ? ` · ${t('wod.timeCap', { min: wod.time_cap_min })}` : ''}
+          {` · ${t(wod.unidad_peso === 'lb' ? 'wod.pesosEnLb' : 'wod.pesosEnKg')}`}
         </span>
         <h3 className="titulo text-2xl">{wod.titulo}</h3>
       </header>

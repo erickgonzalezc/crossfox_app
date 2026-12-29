@@ -1213,6 +1213,7 @@ export type Database = {
           time_cap_min: number | null
           tipo_clase_id: string | null
           titulo: string
+          unidad_peso: string
         }
         ComputedFields: never
         Insert: {
@@ -1233,6 +1234,7 @@ export type Database = {
           time_cap_min?: number | null
           tipo_clase_id?: string | null
           titulo: string
+          unidad_peso?: string
         }
         Update: {
           actualizado_en?: string
@@ -1252,6 +1254,7 @@ export type Database = {
           time_cap_min?: number | null
           tipo_clase_id?: string | null
           titulo?: string
+          unidad_peso?: string
         }
         Relationships: [
           {

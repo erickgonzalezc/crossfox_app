@@ -1,21 +1,23 @@
-import { ChevronLeft, ChevronRight, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Copy, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { AreaTexto, Aviso, Campo } from '@/components/formulario'
 import { Button } from '@/components/ui/button'
-import { diaDeLaSemana, fechaHoy, formatearDiaSemana, partesDia, sumarDias } from '@/i18n/formato'
+import { diaDeLaSemana, fechaHoy, formatearDia, formatearDiaSemana, partesDia, sumarDias } from '@/i18n/formato'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import { useMembresia } from '@/sesion/contexto-membresia'
 import { VistaWod } from '@/wod/vista-wod'
-import { COLUMNAS_WOD, FORMATOS, type Formato, type Wod } from '@/wod/wod'
+import { COLUMNAS_WOD, FORMATOS, UNIDADES, type Formato, type Unidad, type Wod } from '@/wod/wod'
 
 type Tipo = { id: string; nombre: string; color: string; activo: boolean }
 
 /** Topes de la base (migración 20261229220000_wods). */
 const LARGO = { titulo: 120, texto: 4000, escala: 2000 }
 const TIME_CAP = { min: 1, max: 180 }
+/** Cuántos WOD anteriores se ofrecen para copiar. */
+const MAX_ANTERIORES = 60
 
 /**
  * /{gym}/admin/wod (F4-02): el coach y el admin escriben el WOD de cada día,
@@ -33,8 +35,11 @@ export function EditorWod() {
   const [tipos, setTipos] = useState<Tipo[]>([])
   const [error, setError] = useState(false)
   const [recargas, setRecargas] = useState(0)
-  /** Qué formulario está abierto: el id de un WOD, 'nuevo' o nada. */
+  /** Qué formulario está abierto: el id de un WOD, 'nuevo', una copia o nada. */
   const [abierto, setAbierto] = useState<string | null>(null)
+  /** F4-05: el WOD que se está duplicando. */
+  const [copia, setCopia] = useState<Wod | null>(null)
+  const [unidadBox, setUnidadBox] = useState<Unidad>('kg')
 
   const lunes = sumarDias(dia, 1 - diaDeLaSemana(dia))
   const domingo = sumarDias(lunes, 6)
@@ -47,6 +52,15 @@ export function EditorWod() {
       .eq('gym_id', gymId)
       .order('nombre')
       .then(({ data }) => vigente && setTipos(data ?? []))
+    supabase
+      .from('gyms')
+      .select('configuracion')
+      .eq('id', gymId)
+      .single()
+      .then(({ data }) => {
+        const config = (data?.configuracion ?? {}) as Record<string, unknown>
+        if (vigente && config.unidad_peso === 'lb') setUnidadBox('lb')
+      })
     return () => {
       vigente = false
     }
@@ -84,10 +98,18 @@ export function EditorWod() {
   const irA = (fecha: string) => {
     setDia(fecha)
     setAbierto(null)
+    setCopia(null)
   }
-  const alTerminar = (cambio: boolean) => {
+  /** Al guardar se va a la fecha del WOD, por si se guardó en otro día. */
+  const alTerminar = (cambio: boolean, fecha?: string) => {
     setAbierto(null)
+    setCopia(null)
+    if (fecha && fecha !== dia) setDia(fecha)
     if (cambio) setRecargas((n) => n + 1)
+  }
+  const duplicar = (w: Wod) => {
+    setCopia(w)
+    setAbierto('copia')
   }
 
   return (
@@ -172,23 +194,48 @@ export function EditorWod() {
                     tipos={tipos}
                     usados={usados}
                     admin={admin}
+                    unidadBox={unidadBox}
                     alTerminar={alTerminar}
                   />
                 </li>
               ) : (
                 <li key={w.id} className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
                   <VistaWod wod={w} paraQuien={nombreTipo(w.tipo_clase_id)} />
-                  <Button variant="outline" className="h-10 self-start rounded-xl" onClick={() => setAbierto(w.id)}>
-                    <Pencil aria-hidden />
-                    {t('editorWod.editar')}
-                  </Button>
+                  <div className="flex flex-wrap gap-2">
+                    <Button variant="outline" className="h-10 rounded-xl" onClick={() => setAbierto(w.id)}>
+                      <Pencil aria-hidden />
+                      {t('editorWod.editar')}
+                    </Button>
+                    <Button variant="outline" className="h-10 rounded-xl" onClick={() => duplicar(w)}>
+                      <Copy aria-hidden />
+                      {t('editorWod.duplicar')}
+                    </Button>
+                  </div>
                 </li>
               ),
             )}
           </ul>
 
-          {abierto === 'nuevo' ? (
-            <FormularioWod fecha={dia} tipos={tipos} usados={usados} admin={admin} alTerminar={alTerminar} />
+          {abierto === 'copia' && copia ? (
+            <FormularioWod
+              key={`copia-${copia.id}`}
+              base={copia}
+              fecha={sumarDias(dia > hoy ? dia : hoy, 1)}
+              tipos={tipos}
+              usados={new Set()}
+              admin={admin}
+              unidadBox={unidadBox}
+              alTerminar={alTerminar}
+            />
+          ) : abierto === 'nuevo' ? (
+            <FormularioWod
+              fecha={dia}
+              tipos={tipos}
+              usados={usados}
+              admin={admin}
+              unidadBox={unidadBox}
+              alTerminar={alTerminar}
+            />
           ) : (
             (!usados.has(null) || tipos.some((x) => x.activo && !usados.has(x.id))) && (
               <Button className="h-11 self-start rounded-xl" onClick={() => setAbierto('nuevo')}>
@@ -205,37 +252,78 @@ export function EditorWod() {
 
 function FormularioWod({
   wod,
+  base,
   fecha: fechaInicial,
   tipos,
   usados,
   admin,
+  unidadBox,
   alTerminar,
 }: {
+  /** El WOD que se edita. */
   wod?: Wod
+  /** F4-05: un WOD del que se copia todo para crear uno nuevo. */
+  base?: Wod
   fecha: string
   tipos: Tipo[]
   /** Los tipos (o null = todas) que ya tienen WOD ese día. */
   usados: Set<string | null>
   admin: boolean
-  alTerminar: (cambio: boolean) => void
+  /** La unidad de los pesos del box, para un WOD nuevo. */
+  unidadBox: Unidad
+  alTerminar: (cambio: boolean, fecha?: string) => void
 }) {
   const { t } = useTranslation()
   const { gymId } = useMembresia()
+  const fuente = wod ?? base
   // Por defecto, "todas las clases" si está libre; si no, el primer tipo libre.
   const libre = (id: string | null) => !usados.has(id) || id === (wod?.tipo_clase_id ?? undefined)
   const tipoInicial =
-    wod?.tipo_clase_id ?? (libre(null) ? '' : (tipos.find((x) => x.activo && libre(x.id))?.id ?? ''))
+    fuente?.tipo_clase_id ?? (libre(null) ? '' : (tipos.find((x) => x.activo && libre(x.id))?.id ?? ''))
   const [fecha, setFecha] = useState(wod?.fecha ?? fechaInicial)
   const [tipoId, setTipoId] = useState(tipoInicial)
-  const [titulo, setTitulo] = useState(wod?.titulo ?? '')
-  const [formato, setFormato] = useState<Formato>((wod?.formato as Formato) ?? 'for_time')
-  const [timeCap, setTimeCap] = useState(wod?.time_cap_min ? String(wod.time_cap_min) : '')
-  const [calentamiento, setCalentamiento] = useState(wod?.calentamiento ?? '')
-  const [fuerza, setFuerza] = useState(wod?.fuerza_skill ?? '')
-  const [descripcion, setDescripcion] = useState(wod?.descripcion ?? '')
-  const [rx, setRx] = useState(wod?.rx ?? '')
-  const [scaled, setScaled] = useState(wod?.scaled ?? '')
-  const [notas, setNotas] = useState(wod?.notas ?? '')
+  const [titulo, setTitulo] = useState(fuente?.titulo ?? '')
+  const [formato, setFormato] = useState<Formato>((fuente?.formato as Formato) ?? 'for_time')
+  const [timeCap, setTimeCap] = useState(fuente?.time_cap_min ? String(fuente.time_cap_min) : '')
+  const [calentamiento, setCalentamiento] = useState(fuente?.calentamiento ?? '')
+  const [fuerza, setFuerza] = useState(fuente?.fuerza_skill ?? '')
+  const [descripcion, setDescripcion] = useState(fuente?.descripcion ?? '')
+  const [rx, setRx] = useState(fuente?.rx ?? '')
+  const [scaled, setScaled] = useState(fuente?.scaled ?? '')
+  const [notas, setNotas] = useState(fuente?.notas ?? '')
+  const [unidad, setUnidad] = useState<Unidad>((fuente?.unidad_peso as Unidad) ?? unidadBox)
+  const [anteriores, setAnteriores] = useState<Wod[] | null>(null)
+
+  // F4-05: para un WOD nuevo, los anteriores que se pueden reutilizar.
+  useEffect(() => {
+    if (wod || base) return
+    let vigente = true
+    supabase
+      .from('wods')
+      .select(COLUMNAS_WOD)
+      .eq('gym_id', gymId)
+      .order('fecha', { ascending: false })
+      .limit(MAX_ANTERIORES)
+      .then(({ data }) => vigente && setAnteriores(data ?? []))
+    return () => {
+      vigente = false
+    }
+  }, [gymId, wod, base])
+
+  const copiarDe = (id: string) => {
+    const w = anteriores?.find((x) => x.id === id)
+    if (!w) return
+    setTitulo(w.titulo)
+    setFormato(w.formato as Formato)
+    setTimeCap(w.time_cap_min ? String(w.time_cap_min) : '')
+    setCalentamiento(w.calentamiento)
+    setFuerza(w.fuerza_skill)
+    setDescripcion(w.descripcion)
+    setRx(w.rx)
+    setScaled(w.scaled)
+    setNotas(w.notas)
+    setUnidad(w.unidad_peso as Unidad)
+  }
   const [ocupado, setOcupado] = useState(false)
   const [borrando, setBorrando] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -256,13 +344,14 @@ function FormularioWod({
       rx,
       scaled,
       notas,
+      unidad_peso: unidad,
     }
     const peticion = wod
       ? supabase.from('wods').update(datos).eq('id', wod.id)
       : supabase.from('wods').insert({ ...datos, gym_id: gymId })
     peticion.then(({ error: err }) => {
       setOcupado(false)
-      if (!err) return alTerminar(true)
+      if (!err) return alTerminar(true, fecha)
       setError(t(err.code === '23505' ? 'editorWod.repetido' : 'editorWod.error'))
     })
   }
@@ -283,7 +372,31 @@ function FormularioWod({
 
   return (
     <form onSubmit={guardar} className="flex flex-col gap-4 rounded-2xl border bg-card p-4">
-      <h3 className="titulo text-xl">{t(wod ? 'editorWod.editarTitulo' : 'editorWod.nuevoTitulo')}</h3>
+      <h3 className="titulo text-xl">
+        {t(wod ? 'editorWod.editarTitulo' : base ? 'editorWod.copiaTitulo' : 'editorWod.nuevoTitulo')}
+      </h3>
+      {base && <p className="text-sm text-muted-foreground">{t('editorWod.copiaAyuda', { titulo: base.titulo })}</p>}
+
+      {anteriores && anteriores.length > 0 && (
+        <label className="flex flex-col gap-1.5 text-sm font-semibold">
+          {t('editorWod.copiarDe')}
+          <select
+            defaultValue=""
+            onChange={(e) => copiarDe(e.target.value)}
+            className="h-11 rounded-[10px] border bg-background px-3 text-[15px] font-normal"
+          >
+            <option value="" disabled>
+              {t('editorWod.elegirAnterior')}
+            </option>
+            {anteriores.map((w) => (
+              <option key={w.id} value={w.id}>
+                {formatearDia(w.fecha)} · {w.titulo}
+              </option>
+            ))}
+          </select>
+          <span className="text-xs font-normal text-muted-foreground">{t('editorWod.copiarDeAyuda')}</span>
+        </label>
+      )}
 
       <div className="grid gap-3 sm:grid-cols-2">
         <Campo etiqueta={t('editorWod.fecha')} type="date" required value={fecha} onChange={(e) => setFecha(e.target.value)} />
@@ -346,6 +459,26 @@ function FormularioWod({
               )}
             >
               {t(`wod.formato.${f}`)}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-1.5">
+        <legend className="mb-1.5 text-sm font-semibold">{t('editorWod.unidad')}</legend>
+        <div className="flex flex-wrap gap-2">
+          {UNIDADES.map((u) => (
+            <button
+              key={u}
+              type="button"
+              aria-pressed={unidad === u}
+              onClick={() => setUnidad(u)}
+              className={cn(
+                'h-9 rounded-full border px-3 text-sm',
+                unidad === u ? 'border-primary bg-primary text-primary-foreground' : 'text-muted-foreground',
+              )}
+            >
+              {t(`editorWod.unidades.${u}`)}
             </button>
           ))}
         </div>
