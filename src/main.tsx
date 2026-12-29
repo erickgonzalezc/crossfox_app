@@ -4,6 +4,7 @@ import { RouterProvider } from 'react-router'
 
 import './i18n'
 import './index.css'
+import { registrarServiceWorker } from './lib/registrar-sw'
 import { router } from './rutas/router'
 import { ProveedorSesion } from './sesion/proveedor-sesion'
 
@@ -14,3 +15,5 @@ createRoot(document.getElementById('root')!).render(
     </ProveedorSesion>
   </StrictMode>,
 )
+
+registrarServiceWorker()

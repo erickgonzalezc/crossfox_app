@@ -5,6 +5,7 @@ import { Outlet, useParams } from 'react-router'
 import { supabase } from '@/lib/supabase'
 import { NoEncontrado } from '@/paginas/no-encontrado'
 import { ACENTO_POR_DEFECTO, acentoLegible, aplicarAcento } from '@/tema/acento'
+import { esFallaDeRed, guardarGym, leerGym } from '@/wod/sin-senal'
 import { GymContext, type Gym } from './contexto-gym'
 import { esSlugValido } from './slug'
 
@@ -39,23 +40,16 @@ function GymDeLaBase({ slug }: { slug: string }) {
       .then(({ data, error }) => {
         if (!vigente) return
         if (error) {
-          setCarga({ estado: 'error' })
+          // F4-08: sin señal, el gym que se guardó la última vez.
+          const guardado = esFallaDeRed(error) ? leerGym(slug) : null
+          setCarga(guardado ? { estado: 'listo', gym: guardado } : { estado: 'error' })
           return
         }
         const fila = data[0]
-        setCarga(
-          fila
-            ? {
-                estado: 'listo',
-                gym: {
-                  slug: fila.slug,
-                  nombre: fila.nombre,
-                  acento: acentoLegible(fila.acento),
-                  logoPath: fila.logo_path,
-                },
-              }
-            : { estado: 'no-existe' },
-        )
+        if (!fila) return setCarga({ estado: 'no-existe' })
+        const gym = { slug: fila.slug, nombre: fila.nombre, acento: acentoLegible(fila.acento), logoPath: fila.logo_path }
+        guardarGym(gym)
+        setCarga({ estado: 'listo', gym })
       })
     return () => {
       vigente = false

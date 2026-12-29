@@ -743,7 +743,14 @@
     "elegirFecha": "Buscar una fecha",
     "pesosEnKg": "Pesos en kg",
     "pesosEnLb": "Pesos en lb",
-    "movimientos": "Movimientos"
+    "movimientos": "Movimientos",
+    "sinSenalTitulo": "Sin conexión",
+    "sinSenalOtroDia": "No se pudo cargar este día. Sin señal solo está guardado el WOD del último día que abriste la app con conexión.",
+    "sinSenalNada": "No se pudo cargar el WOD y no hay uno guardado en este celular. Se guarda solo cada vez que abres la app con señal.",
+    "verGuardado": "Ver el WOD guardado ({{fecha}})",
+    "copiaGuardada": "Sin conexión: es la copia guardada el {{fecha}} a las {{hora}}.",
+    "ultimoGuardado": "Último WOD guardado",
+    "noEsDeHoy": "No es el de hoy: el de hoy se carga cuando vuelva la señal."
   },
   "editorWod": {
     "detalle": "Escribe el WOD de cada día, también de días futuros. Los atletas lo ven desde ese día a las 12:00 a. m.; antes, solo el staff.",

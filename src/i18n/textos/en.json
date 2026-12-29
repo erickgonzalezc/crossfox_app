@@ -743,7 +743,14 @@
     "elegirFecha": "Pick a date",
     "pesosEnKg": "Weights in kg",
     "pesosEnLb": "Weights in lb",
-    "movimientos": "Movements"
+    "movimientos": "Movements",
+    "sinSenalTitulo": "Offline",
+    "sinSenalOtroDia": "This day couldn't be loaded. Offline, only the WOD from the last day you opened the app online is saved.",
+    "sinSenalNada": "The WOD couldn't be loaded and there's none saved on this phone. It's saved automatically every time you open the app online.",
+    "verGuardado": "See the saved WOD ({{fecha}})",
+    "copiaGuardada": "Offline: this is the copy saved on {{fecha}} at {{hora}}.",
+    "ultimoGuardado": "Last saved WOD",
+    "noEsDeHoy": "It's not today's: today's loads when you're back online."
   },
   "editorWod": {
     "detalle": "Write each day's WOD, future days too. Athletes see it from that day at 12:00 a.m.; before that, only staff.",

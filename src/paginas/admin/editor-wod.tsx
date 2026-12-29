@@ -130,7 +130,9 @@ export function EditorWod() {
   /** F4-07: una copia en la biblioteca, para usarla otra vez. */
   const aBiblioteca = async (w: Wod) => {
     setAviso(null)
-    const { error: err } = await supabase.rpc('copiar_wod', { p_wod_id: w.id, p_fecha: null })
+    // p_fecha nula = a la biblioteca. Los tipos generados no marcan los
+    // parámetros de una función como opcionales, pero la función acepta null.
+    const { error: err } = await supabase.rpc('copiar_wod', { p_wod_id: w.id, p_fecha: null as unknown as string })
     setAviso(err ? 'error' : 'biblioteca')
   }
   const duplicar = (w: Wod) => {
