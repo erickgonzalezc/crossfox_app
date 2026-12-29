@@ -674,7 +674,7 @@
       "tipo_no_permitido": "Your plan doesn't include this type of class.",
       "limite_semanal": "You've used your plan's classes for that week.",
       "sin_clases": "You have no classes left in your pack.",
-      "penalizado": "You can't book today because of a no-show.",
+      "penalizado": "You can't book today: you have a no-show in a class today. If it's a mistake, talk to your coach.",
       "ya_reservo_dia": "You already have a class that day.",
       "ya_reservada": "You already booked this class.",
       "llena": "The class just filled up. Try another time.",
@@ -707,7 +707,16 @@
     "agregado": "Done: {{nombre}} is in the class.",
     "cancelado": "You cancelled {{nombre}}'s booking.",
     "ayuda": "Books on the athlete's behalf with their rules: their plan, one class per day and the class limit. It's recorded that you did it.",
-    "cerrada": "Bookings closed {{minutos}} minutes before the start."
+    "cerrada": "Bookings closed {{minutos}} minutes before the start.",
+    "asistio": "Attended",
+    "noVino": "No-show",
+    "asistenciaDe": "Attendance for {{nombre}}",
+    "faltanPorMarcar_one": "{{count}} left to mark.",
+    "faltanPorMarcar_other": "{{count}} left to mark.",
+    "listaCompleta": "Roll call complete.",
+    "todosVinieron": "The rest attended",
+    "noVinoAyuda": "A no-show can't book for the rest of the class day. If it was a mistake, mark them as attended and it's removed.",
+    "errorLista": "The attendance couldn't be saved. Try again."
   },
   "hoy": {
     "titulo": "Today",

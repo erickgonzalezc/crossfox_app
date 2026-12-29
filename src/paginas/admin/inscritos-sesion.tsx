@@ -1,4 +1,4 @@
-import { Search, UserPlus, X } from 'lucide-react'
+import { Check, Search, UserPlus, UserX, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -15,6 +15,9 @@ type Persona = { id: string; nombre: string; apellidos: string | null; estado: s
 type Inscrito = { id: string; miembro_id: string; estado: string; origen: string; en_espera_desde: string | null }
 
 const CORTE_POR_DEFECTO = 15
+/** F5-01: la lista se pasa desde 15 minutos antes hasta 2 días después del inicio (marcar_asistencia). */
+const LISTA_DESDE_MIN = 15
+const LISTA_HASTA_MS = 2 * 24 * 60 * 60_000
 /** Cuántos atletas se muestran al buscar para agregar. */
 const MAX_RESULTADOS = 6
 
@@ -31,6 +34,9 @@ const normalizar = (texto: string) =>
  * F3-09: quién va a una clase. Cualquier coach o el admin la ve, tenga o no
  * coach asignado, y puede reservar o cancelar a nombre de un atleta (cuando se
  * lo pide por mensaje). Las reglas son las del atleta: las aplica la base.
+ *
+ * F5-01: desde 15 minutos antes de la clase, el staff pasa lista: asistió o
+ * no vino. Un no-show penaliza al atleta ese día (F5-03, en la base).
  */
 export function InscritosSesion({
   sesion,
@@ -96,6 +102,9 @@ export function InscritosSesion({
     .sort((a, b) => (a.en_espera_desde ?? '').localeCompare(b.en_espera_desde ?? ''))
   const cancelada = sesion.estado === 'cancelada'
   const cerrada = ahora > Date.parse(sesion.inicia_en) - corte * 60_000
+  const inicio = Date.parse(sesion.inicia_en)
+  const pasaLista = !cancelada && ahora >= inicio - LISTA_DESDE_MIN * 60_000 && ahora <= inicio + LISTA_HASTA_MS
+  const sinMarcar = ocupan.filter((r) => r.estado === 'reservada')
   const yaVan = new Set(inscritos.map((r) => r.miembro_id))
   const termino = normalizar(busqueda.trim())
   const resultados = termino
@@ -122,6 +131,33 @@ export function InscritosSesion({
       .then(({ error }) => terminar(error, t('inscritos.agregado', { nombre: nombreCompleto(p) })))
   }
 
+  const marcar = (r: Inscrito, asistio: boolean) => {
+    setOcupado(true)
+    setMensaje(null)
+    supabase.rpc('marcar_asistencia', { p_reserva_id: r.id, p_asistio: asistio }).then(({ error }) => {
+      setOcupado(false)
+      if (error) return setMensaje({ tipo: 'error', texto: t('inscritos.errorLista') })
+      setRecargas((n) => n + 1)
+      alCambiar()
+    })
+  }
+
+  /** Marca como asistió a todos los que todavía no tienen marca. */
+  const todosVinieron = async () => {
+    setOcupado(true)
+    setMensaje(null)
+    for (const r of sinMarcar) {
+      const { error } = await supabase.rpc('marcar_asistencia', { p_reserva_id: r.id, p_asistio: true })
+      if (error) {
+        setMensaje({ tipo: 'error', texto: t('inscritos.errorLista') })
+        break
+      }
+    }
+    setOcupado(false)
+    setRecargas((n) => n + 1)
+    alCambiar()
+  }
+
   const cancelar = (r: Inscrito) => {
     setOcupado(true)
     setMensaje(null)
@@ -143,8 +179,38 @@ export function InscritosSesion({
               {t('inscritos.porStaff')}
             </span>
           )}
-          {(r.estado === 'asistio' || r.estado === 'no_show') && (
+          {!pasaLista && (r.estado === 'asistio' || r.estado === 'no_show') && (
             <span className="rounded-full border px-2 py-0.5 text-xs">{t(`inscritos.estado.${r.estado}`)}</span>
+          )}
+          {pasaLista && r.estado !== 'en_espera' && (
+            <span className="flex gap-1" role="group" aria-label={t('inscritos.asistenciaDe', { nombre: nombreCompleto(persona) })}>
+              <button
+                type="button"
+                disabled={ocupado}
+                aria-pressed={r.estado === 'asistio'}
+                onClick={() => marcar(r, true)}
+                className={cn(
+                  'flex h-8 items-center gap-1 rounded-lg border px-2 text-xs',
+                  r.estado === 'asistio' ? 'border-exito bg-exito text-background' : 'text-muted-foreground',
+                )}
+              >
+                <Check aria-hidden className="size-3.5" />
+                {t('inscritos.asistio')}
+              </button>
+              <button
+                type="button"
+                disabled={ocupado}
+                aria-pressed={r.estado === 'no_show'}
+                onClick={() => marcar(r, false)}
+                className={cn(
+                  'flex h-8 items-center gap-1 rounded-lg border px-2 text-xs',
+                  r.estado === 'no_show' ? 'border-destructive bg-destructive text-white' : 'text-muted-foreground',
+                )}
+              >
+                <UserX aria-hidden className="size-3.5" />
+                {t('inscritos.noVino')}
+              </button>
+            </span>
           )}
           {cancelable && confirmar !== r.id && (
             <Button
@@ -192,10 +258,29 @@ export function InscritosSesion({
         )}
       </div>
 
+      {pasaLista && ocupan.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-background/60 px-3 py-2 text-sm">
+          <span>
+            {sinMarcar.length === 0
+              ? t('inscritos.listaCompleta')
+              : t('inscritos.faltanPorMarcar', { count: sinMarcar.length })}
+          </span>
+          {sinMarcar.length > 0 && (
+            <Button variant="outline" className="h-8 rounded-lg text-xs" disabled={ocupado} onClick={() => void todosVinieron()}>
+              <Check aria-hidden />
+              {t('inscritos.todosVinieron')}
+            </Button>
+          )}
+        </div>
+      )}
+
       {ocupan.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('inscritos.nadie')}</p>
       ) : (
         <ol className="flex flex-col">{ocupan.map(fila)}</ol>
+      )}
+      {pasaLista && ocupan.some((r) => r.estado === 'no_show') && (
+        <p className="text-xs text-muted-foreground">{t('inscritos.noVinoAyuda')}</p>
       )}
 
       {enEspera.length > 0 && (

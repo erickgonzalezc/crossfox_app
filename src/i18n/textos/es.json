@@ -674,7 +674,7 @@
       "tipo_no_permitido": "Tu plan no incluye este tipo de clase.",
       "limite_semanal": "Ya usaste las clases de tu plan esa semana.",
       "sin_clases": "No te quedan clases en el paquete.",
-      "penalizado": "Hoy no puedes reservar por una falta sin aviso.",
+      "penalizado": "Hoy no puedes reservar: tienes una falta sin aviso en una clase de hoy. Si es un error, habla con tu coach.",
       "ya_reservo_dia": "Ya tienes una clase ese día.",
       "ya_reservada": "Ya tienes esta clase reservada.",
       "llena": "La clase se llenó. Prueba otro horario.",
@@ -707,7 +707,16 @@
     "agregado": "Listo: {{nombre}} quedó en la clase.",
     "cancelado": "Cancelaste la reserva de {{nombre}}.",
     "ayuda": "Reserva a nombre del atleta con sus reglas: su plan, una clase por día y el cupo. Queda registrado que lo hiciste tú.",
-    "cerrada": "Las reservas cerraron {{minutos}} minutos antes del inicio."
+    "cerrada": "Las reservas cerraron {{minutos}} minutos antes del inicio.",
+    "asistio": "Asistió",
+    "noVino": "No vino",
+    "asistenciaDe": "Asistencia de {{nombre}}",
+    "faltanPorMarcar_one": "Falta {{count}} por marcar.",
+    "faltanPorMarcar_other": "Faltan {{count}} por marcar.",
+    "listaCompleta": "Lista completa.",
+    "todosVinieron": "Los demás asistieron",
+    "noVinoAyuda": "Quien no vino no puede reservar el resto del día de la clase. Si te equivocaste, márcalo como que asistió y se quita.",
+    "errorLista": "No se pudo guardar la asistencia. Intenta de nuevo."
   },
   "hoy": {
     "titulo": "Hoy",
