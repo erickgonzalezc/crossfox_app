@@ -27,13 +27,13 @@ insert into public.tipos_clase (id, gym_id, nombre) values
 
 -- s1 empezó hace 3 horas, s2 hace 1 hora, s3 hace 3 días, s4 hace 3 horas pero
 -- se canceló; s5 es del gym B (6 horas de plazo) y empezó hace 4 horas.
-insert into public.sesiones (id, gym_id, tipo_clase_id, fecha_local, inicia_en, termina_en, cupo, estado, motivo_cancelacion)
+insert into public.sesiones (id, gym_id, tipo_clase_id, fecha_local, inicia_en, termina_en, cupo, estado, motivo_cancelacion, cancelada_en)
 select ('00000000-0000-0000-0000-00000000' || x.g || '0e' || x.n)::uuid,
        ('00000000-0000-0000-0000-0000000000' || x.g || '0')::uuid,
        ('00000000-0000-0000-0000-00000000' || x.g || '0c1')::uuid,
        ((now() + x.empieza) at time zone 'America/Costa_Rica')::date,
        now() + x.empieza, now() + x.empieza + interval '1 hour', 10, x.estado,
-       case when x.estado = 'cancelada' then 'Lluvia' end
+       case when x.estado = 'cancelada' then 'Lluvia' end, case when x.estado = 'cancelada' then now() end
 from (values ('a', '1', interval '-3 hours', 'programada'), ('a', '2', interval '-1 hour', 'programada'),
              ('a', '3', interval '-3 days', 'programada'), ('a', '4', interval '-3 hours', 'cancelada'),
              ('b', '5', interval '-4 hours', 'programada')) as x(g, n, empieza, estado);
