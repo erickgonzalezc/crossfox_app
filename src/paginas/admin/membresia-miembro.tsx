@@ -292,21 +292,26 @@ function FormularioAsignar({
 }) {
   const { t } = useTranslation()
   const [planId, setPlanId] = useState(planes[0]?.id ?? '')
-  const [inicio, setInicio] = useState('')
+  const [sugerido, setSugerido] = useState<{ planId: string; fecha: string } | null>(null)
+  const [inicioElegido, setInicioElegido] = useState<string | null>(null)
   const [ocupado, setOcupado] = useState(false)
   const [aviso, setAviso] = useState<'traslape' | 'error' | null>(null)
   const plan = planes.find((p) => p.id === planId)
+  // La que eligió el admin, o la que propone la base para el plan elegido.
+  const inicio = inicioElegido ?? (sugerido?.planId === planId ? sugerido.fecha : '')
 
-  // La fecha que propone la base: hoy, o el día después de la membresía actual.
+  // La fecha que propone la base: hoy, o el día después de la membresía
+  // actual. Un pase (F2-13) empieza hoy aunque la mensualidad haya vencido.
   useEffect(() => {
+    if (!planId) return
     let vigente = true
     supabase
-      .rpc('inicio_sugerido', { p_miembro_id: miembroId })
-      .then(({ data }) => vigente && data && setInicio((actual) => actual || data))
+      .rpc('inicio_sugerido', { p_miembro_id: miembroId, p_plan_id: planId })
+      .then(({ data }) => vigente && data && setSugerido({ planId, fecha: data }))
     return () => {
       vigente = false
     }
-  }, [miembroId])
+  }, [miembroId, planId])
 
   // Hasta cuándo duraría: lo calcula la base con la misma regla que al asignar
   // (meses con día de corte, que hereda la renovación).
@@ -373,7 +378,7 @@ function FormularioAsignar({
             type="date"
             required
             value={inicio}
-            onChange={(e) => setInicio(e.target.value)}
+            onChange={(e) => setInicioElegido(e.target.value)}
           />
         </div>
       </div>

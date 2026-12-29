@@ -147,6 +147,7 @@ erDiagram
         int clases_paquete "si es paquete"
         int vigencia
         text vigencia_unidad "meses | dias"
+        boolean es_pase "drop-in o clase suelta"
         bool activo
     }
     planes_tipos_clase {
@@ -216,6 +217,7 @@ erDiagram
 - **Estado activa / por vencer / congelada / vencida / sin plan (F2-08):** no se guarda. Lo calcula `estado_membresias()` con `fin`, la fecha de hoy del gym y los congelamientos, así cambia solo al llegar la fecha, sin tareas programadas. "Por vencer" es cuando quedan `gyms.configuracion.aviso_vencimiento_dias` días o menos (1 a 14, por defecto 3, contando el día que vence) y no hay una renovación ya pagada.
 - **Congelamiento (F2-12):** el admin congela una membresía vigente por vacaciones o lesión con `congelar_membresia()`. Los días congelados se suman al `fin`, y las renovaciones ya pagadas se corren los mismos días, así no se traslapan. Cada atleta tiene un tope de días al año calendario (por la fecha de inicio del congelamiento) en `gyms.configuracion.congelamiento_max_dias` (0 a 180, por defecto 30). Dos congelamientos del mismo atleta no se cruzan. Un congelamiento que todavía no empieza se anula con `anular_congelamiento()`, que devuelve las fechas; uno en curso o pasado ya no. Mientras está congelada, el atleta no puede reservar.
 - **Personal coach, programas especiales, drop-in y clase suelta (F2-04, F2-13)** son planes como cualquier otro. Por ejemplo, la clase suelta es un `paquete` de 1 clase con vigencia de 1 día, y el personal coach es un plan que solo permite el tipo de clase "Personal". No necesitan tablas propias.
+- **Pases (F2-13):** el drop-in y la clase suelta llevan `es_pase`, que exige un `paquete` en días y no cambia después de crear el plan. Un pase empieza el día del pago, o el día después de la membresía vigente para no traslaparse; nunca "sigue desde el vencimiento". Con la regla `continua`, una mensualidad pagada tarde sigue desde la última mensualidad, no desde el último pase, y si solo hubo pases empieza el día del pago. Un pase no se avisa "por vencer". El visitante entra con el código del gym como cualquier atleta (perfil, ficha de salud y consentimientos), paga, y al aprobarse el pago su cuenta se activa; la reserva (fase 3) descuenta la clase.
 - **Reportar un pago (F2-05):** el atleta tiene a lo sumo un pago pendiente (índice único parcial). Un reporte siempre trae comprobante en la carpeta del atleta; el efectivo no lleva comprobante, lo registra el admin y queda aprobado con su membresía.
 - **Aprobar un pago (F2-07)** es una función de base de datos: crea o extiende la membresía y registra la acción en la auditoría, todo en una sola transacción. **La clave de idempotencia es el propio pago (F2-11):** `aprobar_pago()` bloquea su fila y, si ya estaba aprobado, devuelve la misma membresía. Dos clics, o dos pestañas a la vez, no la extienden dos veces, así que no hace falta una columna aparte.
 

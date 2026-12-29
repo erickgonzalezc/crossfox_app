@@ -408,7 +408,11 @@
     "avisoVencimientoAyuda": "From 1 to 14, counting the expiry day.",
     "congelamientoMax": "Freeze days per year",
     "congelamientoMaxAyuda": "From 0 to 180 per athlete, per calendar year. 0 means no freezing.",
-    "guardarReglas": "Save rules"
+    "guardarReglas": "Save rules",
+    "pase": "Pass",
+    "esPase": "Drop-in pass or single class",
+    "esPaseAyuda": "A class pack that lasts days, for example 1 class for 1 day. It starts on the payment date, even if the person has an expired membership, and gets no \"about to expire\" warning.",
+    "esPaseFijo": "It's chosen when the plan is created and doesn't change later."
   },
   "membresia": {
     "hasta": "until {{fecha}}",
@@ -436,7 +440,7 @@
   "miPlan": {
     "sinPlanTitulo": "You don't have a plan yet",
     "sinPlan": "Report your payment so the gym can activate your plan.",
-    "vencidaTitulo": "Your membership expired",
+    "vencidaTitulo": "Your plan expired",
     "vencida": "{{plan}} expired on {{fecha}}. Report your payment to book again.",
     "activa": "Active until {{fecha}}.",
     "venceHoy": "It expires today. You can still book; report your payment to continue.",

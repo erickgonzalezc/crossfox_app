@@ -32,13 +32,15 @@ type Plan = {
   vigencia: number
   vigencia_unidad: Unidad
   activo: boolean
+  /** Pase de visitante o clase suelta (F2-13): paquete en días; no cambia después de crearlo. */
+  es_pase: boolean
   /** Tipos de clase permitidos; vacío = todos. */
   tipos: string[]
 }
 type TipoClase = { id: string; nombre: string; color: string; activo: boolean }
 
 const COLUMNAS_PLAN =
-  'id, nombre, descripcion, precio, moneda, tipo_limite, clases_por_semana, clases_paquete, vigencia, vigencia_unidad, activo, planes_tipos_clase(tipo_clase_id)'
+  'id, nombre, descripcion, precio, moneda, tipo_limite, clases_por_semana, clases_paquete, vigencia, vigencia_unidad, activo, es_pase, planes_tipos_clase(tipo_clase_id)'
 
 /**
  * /{gym}/admin/planes (F2-02): el admin crea, edita, desactiva y reactiva
@@ -193,7 +195,14 @@ function TarjetaPlan({
   return (
     <li className={cn('flex flex-col gap-3 rounded-2xl border bg-card p-5', !plan.activo && 'opacity-70')}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h3 className="titulo text-xl">{plan.nombre}</h3>
+        <h3 className="flex items-center gap-2 titulo text-xl">
+          {plan.nombre}
+          {plan.es_pase && (
+            <span className="rounded-full border border-info px-2 py-0.5 font-sans text-xs font-semibold text-info normal-case">
+              {t('planes.pase')}
+            </span>
+          )}
+        </h3>
         <span className="text-lg font-bold">{formatearMonto(plan.precio, plan.moneda)}</span>
       </div>
       <p className="text-sm">{resumen(plan)}</p>
@@ -253,6 +262,7 @@ function FormularioPlan({
   const [vigencia, setVigencia] = useState(String(plan?.vigencia ?? 1))
   const [unidad, setUnidad] = useState<Unidad>(plan?.vigencia_unidad ?? 'meses')
   const [permitidos, setPermitidos] = useState<string[]>(plan?.tipos ?? [])
+  const [esPase, setEsPase] = useState(plan?.es_pase ?? false)
   const [ocupado, setOcupado] = useState(false)
   const [aviso, setAviso] = useState<'repetido' | 'error' | null>(null)
 
@@ -293,7 +303,7 @@ function FormularioPlan({
     } else {
       const { data, error } = await supabase
         .from('planes')
-        .insert({ ...datos, gym_id: gymId })
+        .insert({ ...datos, gym_id: gymId, es_pase: esPase })
         .select('id')
         .single()
       if (error) return fallo(error.code)
@@ -349,6 +359,30 @@ function FormularioPlan({
           onChange={(e) => setDescripcion(e.target.value)}
         />
 
+        {/* Un pase es un paquete de clases en días; se elige al crear el plan. */}
+        <label className="flex items-start gap-3 text-sm">
+          <input
+            type="checkbox"
+            checked={esPase}
+            disabled={plan !== null}
+            onChange={(e) => {
+              setEsPase(e.target.checked)
+              if (e.target.checked) {
+                setTipoLimite('paquete')
+                setUnidad('dias')
+                if (!clases) setClases('1')
+              }
+            }}
+            className="mt-0.5 size-5 shrink-0 accent-primary"
+          />
+          <span>
+            <span className="font-semibold">{t('planes.esPase')}</span>
+            <span className="block text-muted-foreground">
+              {t(plan ? 'planes.esPaseFijo' : 'planes.esPaseAyuda')}
+            </span>
+          </span>
+        </label>
+
         <div className="flex gap-3">
           <div className="flex-1">
             <Campo
@@ -378,24 +412,26 @@ function FormularioPlan({
           </label>
         </div>
 
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1.5 text-sm font-semibold">{t('planes.limite')}</legend>
-          {TIPOS_LIMITE.map((tipo) => (
-            <label key={tipo} className="flex items-start gap-3 text-sm">
-              <input
-                type="radio"
-                name="tipo_limite"
-                checked={tipoLimite === tipo}
-                onChange={() => setTipoLimite(tipo)}
-                className="mt-0.5 size-5 shrink-0 accent-primary"
-              />
-              <span>
-                <span className="font-semibold">{t(`planes.limites.${tipo}`)}</span>
-                <span className="block text-muted-foreground">{t(`planes.limitesAyuda.${tipo}`)}</span>
-              </span>
-            </label>
-          ))}
-        </fieldset>
+        {!esPase && (
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-1.5 text-sm font-semibold">{t('planes.limite')}</legend>
+            {TIPOS_LIMITE.map((tipo) => (
+              <label key={tipo} className="flex items-start gap-3 text-sm">
+                <input
+                  type="radio"
+                  name="tipo_limite"
+                  checked={tipoLimite === tipo}
+                  onChange={() => setTipoLimite(tipo)}
+                  className="mt-0.5 size-5 shrink-0 accent-primary"
+                />
+                <span>
+                  <span className="font-semibold">{t(`planes.limites.${tipo}`)}</span>
+                  <span className="block text-muted-foreground">{t(`planes.limitesAyuda.${tipo}`)}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+        )}
 
         {tipoLimite !== 'ilimitado' && (
           <Campo
@@ -430,6 +466,7 @@ function FormularioPlan({
               {t('planes.unidad')}
               <select
                 value={unidad}
+                disabled={esPase}
                 onChange={(e) => setUnidad(e.target.value as Unidad)}
                 className="h-11 rounded-[10px] border bg-background px-3 text-[15px] font-normal"
               >
