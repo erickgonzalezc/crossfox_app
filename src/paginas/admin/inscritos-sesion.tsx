@@ -1,0 +1,251 @@
+import { Search, UserPlus, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { Aviso } from '@/components/formulario'
+import { Button } from '@/components/ui/button'
+import { formatearFecha, formatearHora } from '@/i18n/formato'
+import { supabase } from '@/lib/supabase'
+import { cn } from '@/lib/utils'
+import { explicarError } from '@/reservas/errores'
+import { useMembresia } from '@/sesion/contexto-membresia'
+
+type SesionBasica = { id: string; inicia_en: string; cupo: number; estado: string }
+type Persona = { id: string; nombre: string; apellidos: string | null; estado: string }
+type Inscrito = { id: string; miembro_id: string; estado: string; origen: string; en_espera_desde: string | null }
+
+const CORTE_POR_DEFECTO = 15
+/** Cuántos atletas se muestran al buscar para agregar. */
+const MAX_RESULTADOS = 6
+
+const nombreCompleto = (p: Persona | undefined) => (p ? [p.nombre, p.apellidos].filter(Boolean).join(' ') : '—')
+
+/** Quita tildes y mayúsculas, para buscar "jose" y encontrar "José". */
+const normalizar = (texto: string) =>
+  texto
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+
+/**
+ * F3-09: quién va a una clase. Cualquier coach o el admin la ve, tenga o no
+ * coach asignado, y puede reservar o cancelar a nombre de un atleta (cuando se
+ * lo pide por mensaje). Las reglas son las del atleta: las aplica la base.
+ */
+export function InscritosSesion({
+  sesion,
+  avisos,
+  alCambiar,
+}: {
+  sesion: SesionBasica
+  /** Sube con cada aviso de cupos en vivo (F3-08), para volver a cargar. */
+  avisos: number
+  alCambiar: () => void
+}) {
+  const { t } = useTranslation()
+  const { gymId } = useMembresia()
+  const [personas, setPersonas] = useState<Persona[] | null>(null)
+  const [corte, setCorte] = useState(CORTE_POR_DEFECTO)
+  const [inscritos, setInscritos] = useState<Inscrito[] | null>(null)
+  const [recargas, setRecargas] = useState(0)
+  const [busqueda, setBusqueda] = useState('')
+  const [confirmar, setConfirmar] = useState<string | null>(null)
+  const [ocupado, setOcupado] = useState(false)
+  const [mensaje, setMensaje] = useState<{ tipo: 'error' | 'ok'; texto: string } | null>(null)
+  const [ahora] = useState(Date.now)
+
+  useEffect(() => {
+    let vigente = true
+    Promise.all([
+      supabase.from('miembros').select('id, nombre, apellidos, estado').eq('gym_id', gymId).order('nombre'),
+      supabase.from('gyms').select('configuracion').eq('id', gymId).single(),
+    ]).then(([m, g]) => {
+      if (!vigente) return
+      setPersonas(m.data ?? [])
+      const config = (g.data?.configuracion ?? {}) as Record<string, unknown>
+      setCorte(Number(config.corte_reserva_min ?? CORTE_POR_DEFECTO))
+    })
+    return () => {
+      vigente = false
+    }
+  }, [gymId])
+
+  useEffect(() => {
+    let vigente = true
+    supabase
+      .from('reservas')
+      .select('id, miembro_id, estado, origen, en_espera_desde')
+      .eq('sesion_id', sesion.id)
+      .neq('estado', 'cancelada')
+      .order('creado_en')
+      .then(({ data }) => vigente && setInscritos(data ?? []))
+    return () => {
+      vigente = false
+    }
+  }, [sesion.id, recargas, avisos])
+
+  if (!personas || !inscritos) return <div className="h-24" aria-busy="true" />
+
+  const porId = new Map(personas.map((p) => [p.id, p]))
+  const ocupan = inscritos.filter((r) => r.estado !== 'en_espera')
+  const enEspera = inscritos
+    .filter((r) => r.estado === 'en_espera')
+    .sort((a, b) => (a.en_espera_desde ?? '').localeCompare(b.en_espera_desde ?? ''))
+  const cancelada = sesion.estado === 'cancelada'
+  const cerrada = ahora > Date.parse(sesion.inicia_en) - corte * 60_000
+  const yaVan = new Set(inscritos.map((r) => r.miembro_id))
+  const termino = normalizar(busqueda.trim())
+  const resultados = termino
+    ? personas
+        .filter((p) => p.estado === 'activo' && !yaVan.has(p.id) && normalizar(nombreCompleto(p)).includes(termino))
+        .slice(0, MAX_RESULTADOS)
+    : []
+
+  const terminar = (error: { hint?: string } | null, ok: string) => {
+    setOcupado(false)
+    setConfirmar(null)
+    if (error) return setMensaje({ tipo: 'error', texto: explicarError(t, error.hint, corte) })
+    setMensaje({ tipo: 'ok', texto: ok })
+    setBusqueda('')
+    setRecargas((n) => n + 1)
+    alCambiar()
+  }
+
+  const agregar = (p: Persona) => {
+    setOcupado(true)
+    setMensaje(null)
+    supabase
+      .rpc('reservar_clase', { p_sesion_id: sesion.id, p_miembro_id: p.id })
+      .then(({ error }) => terminar(error, t('inscritos.agregado', { nombre: nombreCompleto(p) })))
+  }
+
+  const cancelar = (r: Inscrito) => {
+    setOcupado(true)
+    setMensaje(null)
+    supabase
+      .rpc('cancelar_reserva', { p_reserva_id: r.id })
+      .then(({ error }) => terminar(error, t('inscritos.cancelado', { nombre: nombreCompleto(porId.get(r.miembro_id)) })))
+  }
+
+  const fila = (r: Inscrito, i: number) => {
+    const persona = porId.get(r.miembro_id)
+    const cancelable = !cancelada && !cerrada && (r.estado === 'reservada' || r.estado === 'en_espera')
+    return (
+      <li key={r.id} className="flex flex-col gap-2 border-b py-2 last:border-b-0">
+        <div className="flex items-center gap-2">
+          <span className="w-6 text-right text-xs text-muted-foreground">{i + 1}.</span>
+          <span className="flex-1 text-sm font-semibold">{nombreCompleto(persona)}</span>
+          {r.origen === 'coach' && (
+            <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
+              {t('inscritos.porStaff')}
+            </span>
+          )}
+          {(r.estado === 'asistio' || r.estado === 'no_show') && (
+            <span className="rounded-full border px-2 py-0.5 text-xs">{t(`inscritos.estado.${r.estado}`)}</span>
+          )}
+          {cancelable && confirmar !== r.id && (
+            <Button
+              variant="ghost"
+              className="h-8 rounded-lg px-2 text-xs"
+              disabled={ocupado}
+              onClick={() => setConfirmar(r.id)}
+            >
+              <X aria-hidden />
+              {t('inscritos.cancelar')}
+            </Button>
+          )}
+        </div>
+        {confirmar === r.id && (
+          <div className="flex flex-wrap items-center gap-2 pl-8">
+            <span className="text-sm">{t('inscritos.confirmar', { nombre: nombreCompleto(persona) })}</span>
+            <Button variant="outline" className="h-8 rounded-lg" disabled={ocupado} onClick={() => setConfirmar(null)}>
+              {t('inscritos.no')}
+            </Button>
+            <Button
+              variant="destructive"
+              className="h-8 rounded-lg"
+              disabled={ocupado}
+              aria-busy={ocupado}
+              onClick={() => cancelar(r)}
+            >
+              {t('inscritos.si')}
+            </Button>
+          </div>
+        )}
+      </li>
+    )
+  }
+
+  return (
+    <section className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
+      <div className="flex flex-col gap-0.5">
+        <h3 className="titulo text-xl">
+          {t('inscritos.titulo', { n: ocupan.length, cupo: sesion.cupo })}
+        </h3>
+        <p className="text-sm text-muted-foreground capitalize">
+          {formatearFecha(new Date(sesion.inicia_en))} · {formatearHora(new Date(sesion.inicia_en))}
+        </p>
+      </div>
+
+      {ocupan.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t('inscritos.nadie')}</p>
+      ) : (
+        <ol className="flex flex-col">{ocupan.map(fila)}</ol>
+      )}
+
+      {enEspera.length > 0 && (
+        <div className="flex flex-col gap-1">
+          <h4 className="text-sm font-semibold">{t('inscritos.enEspera', { count: enEspera.length })}</h4>
+          <ol className="flex flex-col">{enEspera.map(fila)}</ol>
+        </div>
+      )}
+
+      {!cancelada && !cerrada && (
+        <div className="flex flex-col gap-2">
+          <label className="flex items-center gap-2 rounded-xl border bg-background px-3">
+            <Search className="size-4 text-muted-foreground" aria-hidden />
+            <span className="sr-only">{t('inscritos.buscar')}</span>
+            <input
+              type="search"
+              value={busqueda}
+              onChange={(e) => {
+                setBusqueda(e.target.value)
+                setMensaje(null)
+              }}
+              placeholder={t('inscritos.buscar')}
+              className="h-11 flex-1 bg-transparent text-sm outline-none"
+            />
+          </label>
+          {termino && resultados.length === 0 && (
+            <p className="text-sm text-muted-foreground">{t('inscritos.sinResultados')}</p>
+          )}
+          {resultados.length > 0 && (
+            <ul className="flex flex-col gap-1">
+              {resultados.map((p) => (
+                <li key={p.id}>
+                  <button
+                    type="button"
+                    disabled={ocupado}
+                    onClick={() => agregar(p)}
+                    className={cn(
+                      'flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm hover:bg-background/60',
+                      ocupado && 'opacity-60',
+                    )}
+                  >
+                    <UserPlus className="size-4 text-primary" aria-hidden />
+                    <span className="flex-1">{nombreCompleto(p)}</span>
+                    <span className="text-xs text-muted-foreground">{t('inscritos.agregar')}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="text-xs text-muted-foreground">{t('inscritos.ayuda')}</p>
+        </div>
+      )}
+      {!cancelada && cerrada && <p className="text-sm text-muted-foreground">{t('inscritos.cerrada', { minutos: corte })}</p>}
+
+      {mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>}
+    </section>
+  )
+}

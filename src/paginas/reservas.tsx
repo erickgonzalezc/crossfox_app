@@ -14,9 +14,10 @@ import {
   partesDia,
   sumarDias,
 } from '@/i18n/formato'
-import type es from '@/i18n/textos/es.json'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
+import { useAvisosCupos } from '@/reservas/en-vivo'
+import { explicarError } from '@/reservas/errores'
 import { useMembresia } from '@/sesion/contexto-membresia'
 
 type Sesion = {
@@ -33,26 +34,6 @@ type Tipo = { id: string; nombre: string; color: string }
 type MiReserva = { id: string; sesion_id: string; estado: string }
 type Semana = { sesiones: Sesion[]; ocupados: Map<string, number>; mias: MiReserva[] }
 type Reglas = { corte: number; apertura: number }
-
-/** Los códigos que reservar_clase() y cancelar_reserva() mandan en el hint. */
-type CodigoError = keyof typeof es.reservas.errores
-const CODIGOS = new Set<string>([
-  'cuenta_no_activa',
-  'perfil_incompleto',
-  'sesion_cancelada',
-  'cerrada',
-  'fuera_de_ventana',
-  'sin_plan',
-  'congelada',
-  'tipo_no_permitido',
-  'limite_semanal',
-  'sin_clases',
-  'penalizado',
-  'ya_reservo_dia',
-  'ya_reservada',
-  'llena',
-  'no_cancelable',
-] satisfies CodigoError[])
 
 const CORTE_POR_DEFECTO = 15
 const APERTURA_POR_DEFECTO = 0
@@ -86,41 +67,8 @@ export function Reservas() {
   const desde = sumarDias(lunes, semana * 7)
   const hasta = sumarDias(desde, 6)
 
-  // F3-08: cupos en vivo. La base avisa por el canal privado del gym cuando
-  // cambian los lugares de una sesión (solo el id, nunca quién reservó); aquí
-  // se vuelve a pedir la semana. Se recarga también al reconectarse y al volver
-  // a la pestaña, por si un aviso se perdió mientras el celular dormía.
-  useEffect(() => {
-    let vivo = true
-    let espera: ReturnType<typeof setTimeout> | undefined
-    let conectado = false
-    const recargar = () => {
-      clearTimeout(espera)
-      espera = setTimeout(() => setRecargas((n) => n + 1), 400)
-    }
-    const canal = supabase
-      .channel(`cupos:${gymId}`, { config: { private: true } })
-      .on('broadcast', { event: 'cupos' }, recargar)
-    supabase.realtime.setAuth().then(() => {
-      if (!vivo) return
-      canal.subscribe((estado) => {
-        if (estado !== 'SUBSCRIBED') return
-        // La primera vez ya se cargó; después, es una reconexión.
-        if (conectado) recargar()
-        conectado = true
-      })
-    })
-    const alVolver = () => {
-      if (document.visibilityState === 'visible') recargar()
-    }
-    document.addEventListener('visibilitychange', alVolver)
-    return () => {
-      vivo = false
-      clearTimeout(espera)
-      document.removeEventListener('visibilitychange', alVolver)
-      supabase.removeChannel(canal)
-    }
-  }, [gymId])
+  // F3-08: se vuelve a pedir la semana cuando la base avisa que cambiaron los lugares.
+  const avisos = useAvisosCupos(gymId)
 
   useEffect(() => {
     let vigente = true
@@ -172,7 +120,7 @@ export function Reservas() {
     return () => {
       vigente = false
     }
-  }, [gymId, miembroId, desde, hasta, recargas])
+  }, [gymId, miembroId, desde, hasta, recargas, avisos])
 
   if (error) return <Aviso tipo="error">{t('reservas.errorCarga')}</Aviso>
   if (!tipos || !reglas || !datos) return <div className="h-96" aria-busy="true" />
@@ -307,10 +255,7 @@ function TarjetaClase({
   const quedan = Math.max(sesion.cupo - ocupados, 0)
   const reservada = mia?.estado === 'reservada'
 
-  const explicar = (hint: string | undefined) =>
-    t(hint && CODIGOS.has(hint) ? `reservas.errores.${hint as CodigoError}` : 'reservas.errores.generico', {
-      minutos: corte,
-    })
+  const explicar = (hint: string | undefined) => explicarError(t, hint, corte)
 
   const reservar = () => {
     setOcupado(true)
