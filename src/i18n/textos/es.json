@@ -587,6 +587,9 @@
     "crear_one": "Crear clase",
     "crear_other": "Crear {{count}} clases",
     "cancelar": "Cancelar",
-    "vistaHora": "La clase será de {{inicio}} a {{fin}}."
+    "vistaHora": "La clase será de {{inicio}} a {{fin}}.",
+    "proximasTitulo": "Próximos 7 días",
+    "proximasDetalle": "Las clases de cada fecha se crean solas todos los días, dos semanas adelante. Si cambias el horario, las clases futuras se actualizan en el momento.",
+    "sinProximas": "No hay clases en los próximos 7 días."
   }
 }

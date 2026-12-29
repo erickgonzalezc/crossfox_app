@@ -103,6 +103,7 @@ El `(select ...)` alrededor de cada función no es decorativo: hace que Postgres
 | `penalizaciones` | L propio | L de sus atletas | L; levantar por F |
 
 - **Horario (F3-01):** todos los miembros del gym leen las plantillas, también con la cuenta pendiente. Solo el admin las crea y edita, y nadie las borra: se desactivan.
+- **Sesiones (F3-02):** todos los miembros del gym las leen, también con la cuenta pendiente. Nadie las escribe directo: las crea la tarea diaria desde las plantillas, y las cambian funciones del admin (F3-03).
 - **Reservar a nombre de un atleta:** la misma función `reservar_clase` recibe el atleta como parámetro. Si quien llama no es ese atleta, la función exige que sea coach o admin del gym, y aplica todas las reglas al atleta, no a quien llama.
 - **Con quién entreno:** al abrir una sesión, el atleta ve cuántos lugares quedan y el nombre y la foto de los inscritos. Lo hace con la función `inscritos_sesion(sesion_id)`, que devuelve solo el nombre, la inicial del apellido y la foto, nunca el teléfono, la ficha de salud ni el plan. No se abre la tabla `miembros` a los atletas.
 

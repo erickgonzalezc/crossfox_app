@@ -785,6 +785,51 @@ export type Database = {
           },
         ]
       }
+      sesiones: {
+        Row: {
+          coach_id: string | null
+          creado_en: string
+          cupo: number
+          estado: string
+          fecha_local: string
+          gym_id: string
+          id: string
+          inicia_en: string
+          motivo_cancelacion: string | null
+          plantilla_id: string | null
+          termina_en: string
+          tipo_clase_id: string
+        }
+        Insert: {
+          coach_id?: string | null
+          creado_en?: string
+          cupo: number
+          estado?: string
+          fecha_local: string
+          gym_id: string
+          id?: string
+          inicia_en: string
+          motivo_cancelacion?: string | null
+          plantilla_id?: string | null
+          termina_en: string
+          tipo_clase_id: string
+        }
+        Update: {
+          coach_id?: string | null
+          creado_en?: string
+          cupo?: number
+          estado?: string
+          fecha_local?: string
+          gym_id?: string
+          id?: string
+          inicia_en?: string
+          motivo_cancelacion?: string | null
+          plantilla_id?: string | null
+          termina_en?: string
+          tipo_clase_id?: string
+        }
+        Relationships: []
+      }
       solicitudes_datos: {
         Row: {
           creada_en: string
