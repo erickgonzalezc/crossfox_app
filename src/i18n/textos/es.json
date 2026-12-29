@@ -43,7 +43,9 @@
     "muroAdmin": "Muro",
     "equipo": "Equipo",
     "equipamiento": "Equipamiento",
-    "movimientos": "Movimientos"
+    "movimientos": "Movimientos",
+    "biblioteca": "Biblioteca de WOD",
+    "ciclos": "Ciclos de programación"
   },
   "pendiente": {
     "detalle": "Gym: {{gym}} · Pantalla pendiente ({{ticket}})."
@@ -796,7 +798,17 @@
     "agregarMovimiento": "Agregar",
     "crearMovimiento": "Agregar \"{{nombre}}\" al catálogo",
     "errorMovimiento": "No se pudo agregar al catálogo. Intenta de nuevo.",
-    "errorMovimientos": "El WOD se guardó, pero no sus movimientos. Intenta guardar otra vez."
+    "errorMovimientos": "El WOD se guardó, pero no sus movimientos. Intenta guardar otra vez.",
+    "verCiclos": "Ciclos",
+    "verBiblioteca": "Biblioteca",
+    "aBiblioteca": "A la biblioteca",
+    "enBiblioteca": "Se guardó una copia en la biblioteca.",
+    "deBiblioteca": "Biblioteca",
+    "editarBiblioteca": "Editar WOD de la biblioteca",
+    "nuevoBiblioteca": "Nuevo WOD para la biblioteca",
+    "enCiclo": "Este WOD queda en el ciclo \"{{nombre}}\".",
+    "programandoCiclo": "Programando el ciclo \"{{nombre}}\": los WOD nuevos de sus fechas quedan en él.",
+    "volverCiclo": "Volver al ciclo"
   },
   "equipamiento": {
     "detalle": "Lo que tiene el box para entrenar: barras, mancuernas, discos y más, con su peso y cuántos hay. Los coaches lo consultan al programar.",
@@ -889,5 +901,53 @@
       "distancia": "Distancia",
       "calorias": "Calorías"
     }
+  },
+  "biblioteca": {
+    "detalle": "WOD sin fecha para usar cuando quieras: benchmarks, favoritos o los que se repiten. Los atletas no los ven hasta que los pones en un día.",
+    "errorCarga": "No pudimos cargar la biblioteca. Recarga la página.",
+    "nuevo": "Nuevo WOD en la biblioteca",
+    "vacia": "La biblioteca está vacía. Crea uno aquí o, en el editor, usa \"A la biblioteca\" en un WOD que ya tengas.",
+    "usar": "Usar en una fecha",
+    "queDia": "Día",
+    "copiar": "Copiar a ese día",
+    "usarAyuda": "Se copia con sus movimientos, para todas las clases. Después lo cambias en el editor.",
+    "repetido": "Ese día ya tiene un WOD para todas las clases."
+  },
+  "ciclos": {
+    "detalle": "Bloques de varias semanas, por ejemplo 6 semanas de fuerza. Programas el ciclo completo de una vez: cada día con su WOD, desde la biblioteca o repitiendo una semana en las siguientes.",
+    "errorCarga": "No pudimos cargar los ciclos. Recarga la página.",
+    "nuevo": "Nuevo ciclo",
+    "vacio": "Todavía no hay ciclos.",
+    "volver": "Volver a los ciclos",
+    "noExiste": "Este ciclo no existe o ya se borró.",
+    "rango_one": "{{inicio}} – {{fin}} · {{count}} semana",
+    "rango_other": "{{inicio}} – {{fin}} · {{count}} semanas",
+    "empieza": "Empieza el {{fecha}}",
+    "termino": "Terminó",
+    "enCurso": "En curso · semana {{semana}} de {{total}}",
+    "nuevoTitulo": "Nuevo ciclo",
+    "editarTitulo": "Editar ciclo",
+    "nombre": "Nombre",
+    "nombreEjemplo": "Ejemplo: Fuerza de enero",
+    "inicio": "Empieza",
+    "inicioAyuda": "Un lunes.",
+    "semanas": "Semanas",
+    "objetivo": "Objetivo (opcional)",
+    "objetivoEjemplo": "Ejemplo: subir el back squat; probar el 1RM en la semana 6.",
+    "debeSerLunes": "El ciclo empieza un lunes. Elige un lunes.",
+    "crear": "Crear ciclo",
+    "editar": "Editar",
+    "borrar": "Borrar",
+    "confirmarBorrar": "¿Borrar el ciclo \"{{nombre}}\"? Sus WOD se quedan en el calendario.",
+    "semana": "Semana {{n}}",
+    "repetir": "Repetir en las semanas siguientes",
+    "sinWod": "Sin WOD",
+    "fueraDelCiclo": "fuera del ciclo",
+    "copiados_one": "Se copió {{count}} WOD.",
+    "copiados_other": "Se copiaron {{count}} WOD.",
+    "yaTenian_one": "{{count}} día ya tenía WOD y no se cambió.",
+    "yaTenian_other": "{{count}} días ya tenían WOD y no se cambiaron.",
+    "usarBiblioteca": "Usar un WOD de la biblioteca",
+    "elegirWod": "Elige un WOD…"
   }
 }

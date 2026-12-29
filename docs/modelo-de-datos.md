@@ -355,15 +355,16 @@ erDiagram
         uuid id PK
         uuid gym_id FK
         text nombre
-        date inicio
-        int semanas
+        date inicio "un lunes"
+        int semanas "1 a 26"
+        text objetivo
     }
     wods {
         uuid id PK
         uuid gym_id FK
         uuid ciclo_id FK
         uuid tipo_clase_id FK "null = aplica a todas"
-        date fecha
+        date fecha "null = biblioteca"
         text titulo
         text calentamiento
         text fuerza_skill
@@ -400,9 +401,11 @@ erDiagram
 
 - **El WOD se oculta con RLS (F4-03),** no en la pantalla. La política solo deja leer al atleta los WOD cuya `fecha` no es posterior al día de hoy en Costa Rica, calculado en el servidor (ver la decisión 2). Un WOD de mañana no se puede leer ni con una consulta directa a la API.
 - **Un WOD por día y tipo de clase:** índice único `(gym_id, fecha, tipo_clase_id) nulls not distinct`, así "sin tipo" (para todas las clases) también es uno solo por día (F4-01).
-- **Firmado por el servidor:** un trigger pone `creado_por`, `actualizado_por` y las fechas con `privado.mi_miembro()`; lo que mande la app en esas columnas se ignora. Los ciclos (F4-07) todavía no existen.
+- **Firmado por el servidor:** un trigger pone `creado_por`, `actualizado_por` y las fechas con `privado.mi_miembro()`; lo que mande la app en esas columnas se ignora.
 - **Unidad de los pesos (F4-05):** cada WOD dice si sus pesos van en `kg` o `lb` (`unidad_peso`, `kg` por defecto). El editor propone la unidad del box, `gyms.configuracion.unidad_peso` (`kg` o `lb`), que depende del equipo que tenga.
 - **Equipamiento del box (F4-09):** `equipos` lista lo que tiene el box (barras de 45 o 35 lb, mancuernas, discos, kettlebells...) con su peso, unidad y cantidad. Cada equipo guarda su propia unidad, porque un box puede tener barras en libras y discos en kilos. Lo que ya no se usa se desactiva.
+- **Biblioteca (F4-07):** un WOD sin `fecha` es de la biblioteca. No le toca a ningún día, así que el atleta no lo ve (la política compara la fecha con hoy). El índice de un WOD por día solo cuenta los que tienen fecha. `copiar_wod(wod, fecha, ciclo)` lo copia con sus movimientos a un día, o un WOD con fecha a la biblioteca (`fecha` nula).
+- **Ciclos (F4-07):** `ciclos_programacion` es un bloque de varias semanas que empieza un lunes. Los WOD de esas fechas que se crean desde el ciclo llevan su `ciclo_id`; un WOD de la biblioteca nunca lo lleva. Repetir una semana en las siguientes es copiar cada WOD del ciclo 7, 14, 21... días después; un día que ya tiene WOD no se toca. Al borrar el ciclo sus WOD se quedan, sin ciclo.
 - **Duplicar o reutilizar (F4-05):** no hay tabla aparte: la app copia los campos de un WOD anterior a uno nuevo, que se guarda como cualquier otro.
 - **El catálogo de movimientos es de cada gym (F4-06).** Al crear un gym, un trigger carga el catálogo inicial (54 movimientos: halterofilia, fuerza, gimnásticos, cardio y pesas) con `privado.cargar_movimientos()`, que el staff amplía. El nombre no se repite en un gym, sin importar mayúsculas. `medida` dice cómo se mide cada uno, para los récords personales de la fase 6. Un movimiento que algún WOD usa no se borra: se desactiva.
 - **Movimientos del WOD (F4-06):** `wod_movimientos` guarda qué movimientos lleva cada parte (calentamiento, fuerza o el WOD), en orden y con su prescripción ("5x5 al 75%"). El editor los guarda todos juntos con `guardar_movimientos_wod()`, que reemplaza la lista del WOD en una sola transacción. Al borrar el WOD se borran sus movimientos.
