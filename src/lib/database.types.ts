@@ -1639,6 +1639,10 @@ export type Database = {
           medicamentos: string
         }[]
       }
+      levantar_penalizacion: {
+        Args: { p_motivo: string; p_penalizacion_id: string }
+        Returns: undefined
+      }
       marcar_asistencia: {
         Args: { p_asistio: boolean; p_reserva_id: string }
         Returns: string

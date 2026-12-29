@@ -982,5 +982,22 @@
     "horasAyuda": "De 1 a 24. Por defecto, 2.",
     "guardar": "Guardar",
     "error": "No se pudo guardar. Revisa que sea de 1 a 24 horas."
+  },
+  "penalizaciones": {
+    "titulo": "Penalizaciones",
+    "detalle": "Quien no vino a una clase sin avisar no puede reservar ese día. Si fue un error o hubo un buen motivo, levanta la penalización: puede volver a reservar y queda en el historial.",
+    "ninguna": "Nadie está penalizado hoy.",
+    "sinReservar": "no puede reservar el {{fecha}}",
+    "levantar": "Levantar",
+    "motivo": "Motivo",
+    "motivoAyuda": "Por ejemplo: avisó tarde por una emergencia. Queda en el historial.",
+    "volver": "Volver",
+    "confirmar": "Levantar penalización",
+    "error": "No se pudo levantar. Intenta de nuevo.",
+    "errorCarga": "No se pudieron cargar las penalizaciones.",
+    "historial_one": "Historial: {{count}} en los últimos {{dias}} días",
+    "historial_other": "Historial: {{count}} en los últimos {{dias}} días",
+    "levantadaPor": "Levantada por {{nombre}}: {{motivo}}",
+    "cumplida": "Cumplida"
   }
 }
