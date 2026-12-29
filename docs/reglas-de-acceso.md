@@ -33,7 +33,7 @@ Viven en un esquema `privado`, que la API de Supabase no expone. Son `security d
 | `privado.mi_miembro(gym_id)` | El `id` de mi fila en `miembros` de ese gym, si estoy activo o pendiente |
 | `privado.tengo_rol(gym_id, rol)` | `true` si tengo ese rol en ese gym y estoy activo |
 | `privado.soy_staff(gym_id)` | `true` si soy coach o admin en ese gym |
-| `privado.es_mi_atleta(gym_id, miembro_id)` | `true` si ese atleta está inscrito en una sesión que doy, desde ayer hasta 7 días adelante |
+| `privado.es_mi_atleta(gym_id, miembro_id)` | `true` si soy staff y ese atleta tiene una reserva (no cancelada) en cualquier clase del gym, desde ayer hasta 7 días adelante |
 | `privado.hoy(gym_id)` | La fecha de hoy en la zona horaria del gym |
 
 Así se ve una política típica:
@@ -76,7 +76,7 @@ El `(select ...)` alrededor de cada función no es decorativo: hace que Postgres
 - **Consentimientos (F1-08):** se aceptan con `aceptar_consentimiento()` y se revocan con `revocar_consentimiento()`, que solo aceptan la versión vigente del texto (`privado.version_vigente()`) y dejan auditoría. Revocar pone fecha a `revocado_en`, nunca borra la fila. El descargo no se revoca. Revocar el permiso de datos de salud borra la ficha de salud.
 - **Perfil completo (F1-07):** `miembros.perfil_completo_en` solo lo marca `completar_perfil()`, que devuelve lo que falta: nombre, al menos un contacto de emergencia, el descargo vigente y la ficha de salud. Borrar el último contacto o retirar el permiso de datos de salud deja el perfil incompleto otra vez. Cada atleta tiene hasta 3 contactos.
 - **La ficha de salud exige el permiso de datos de salud vigente** para crearse o editarse (`privado.tiene_consentimiento()`).
-- **"Sus atletas" del coach** los decide `privado.es_mi_atleta()`. Hasta que existan las clases y las reservas (fase 3), responde que no: por ahora solo el admin lee las fichas.
+- **"Sus atletas" del coach** los decide `privado.es_mi_atleta()` (F3-09): quien tiene una reserva en cualquier clase del gym, de ayer a 7 días adelante. Solo de ellos lee el coach la ficha de salud (queda en la auditoría) y los contactos de emergencia.
 
 ### Planes y pagos
 
@@ -99,9 +99,9 @@ El `(select ...)` alrededor de cada función no es decorativo: hace que Postgres
 | `tipos_clase`, `plantillas_clase` | L | L | L, C, E |
 | `feriados` | L | L | L; registrar y quitar por F |
 | `sesiones` | L | L; cambiar coach por F | L; cancelar o modificar por F |
-| `reservas` | L propio; reservar y cancelar por F | L (del gym; se limitará a sus clases en F3-09); reservar, cancelar y pasar lista por F | L; todo por F |
+| `reservas` | L propio; reservar y cancelar por F | L (todas las del gym); reservar, cancelar y pasar lista por F | L; todo por F |
 | `reservas_recurrentes` | L, C, E, B propio | — | L |
-| `penalizaciones` | L propio | L (del gym; se limitará a sus atletas en F3-09) | L; levantar por F |
+| `penalizaciones` | L propio | L (todas las del gym) | L; levantar por F |
 
 - **Horario (F3-01):** todos los miembros del gym leen las plantillas, también con la cuenta pendiente. Solo el admin las crea y edita, y nadie las borra: se desactivan.
 - **Sesiones (F3-02):** todos los miembros del gym las leen, también con la cuenta pendiente. Nadie las escribe directo: las crea la tarea diaria desde las plantillas, y las cambian funciones (F3-03): `modificar_sesion()`, `cancelar_sesion()`, `reactivar_sesion()` y `crear_sesion()` son solo del admin; `cambiar_coach_sesion()` es de coach y admin, para cubrir una clase.
@@ -184,6 +184,6 @@ Un PR que agrega una tabla sin sus pruebas de acceso no cumple la definición de
 
 Las tomó el dueño del gym el 2026-12-28.
 
-1. **El coach ve solo a sus atletas:** los inscritos en sesiones que él da, desde ayer hasta 7 días adelante. Eso aplica a las fichas de salud, los contactos de emergencia, los resultados y las penalizaciones. Un coach que cubre una clase de último minuto ve a esos atletas cuando el admin le asigna la sesión.
+1. **El coach ve todas las clases del gym** (decisión del dueño del gym del 2026-12-29, F3-09): quién va a cada una, tenga o no coach asignado, porque los coaches se cubren entre sí. Los datos sensibles (ficha de salud y contactos de emergencia) los ve solo de quien tiene una reserva en cualquier clase del gym desde ayer hasta 7 días adelante. Las reservas y las penalizaciones las ve todas.
 2. **El coach ve si la membresía de un atleta está vigente,** sin montos ni pagos. Los pagos los ve solo el admin.
 3. **Los atletas ven con quién van a entrenar:** el nombre, la inicial del apellido y la foto de los inscritos en la clase que seleccionan. La política de privacidad (F8-06) debe mencionarlo.

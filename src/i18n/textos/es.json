@@ -591,8 +591,8 @@
     "proximasTitulo": "Próximas clases",
     "proximasDetalle": "Las clases de cada fecha se crean solas todos los días, dos semanas adelante. Si cambias el horario, las clases futuras se actualizan en el momento, menos las que cambiaste o cancelaste solo para una fecha.",
     "sinProximas": "No hay clases en los próximos 7 días.",
-    "proximasAyudaAdmin": "Toca una clase para cambiarla o cancelarla solo en esa fecha.",
-    "proximasAyudaCoach": "Toca una clase para cambiar quién la da.",
+    "proximasAyudaAdmin": "Toca una clase para ver quién va, reservar o cancelar a nombre de un atleta, o cambiarla o cancelarla solo en esa fecha.",
+    "proximasAyudaCoach": "Toca una clase para ver quién va, reservar o cancelar a nombre de un atleta, o cambiar quién la da.",
     "estaSemana": "Estos 7 días",
     "semanaSiguiente": "Los 7 siguientes",
     "especial": "Clase especial",
@@ -613,7 +613,8 @@
     "confirmarCancelar": "Cancelar la clase",
     "noCancelar": "No cancelar",
     "cerrar": "Cerrar",
-    "sesionInvalida": "Revisa los datos: la hora no puede haber pasado, y el coach y el tipo de clase tienen que estar activos."
+    "sesionInvalida": "Revisa los datos: la hora no puede haber pasado, y el coach y el tipo de clase tienen que estar activos.",
+    "ocupados": "{{n}}/{{cupo}} reservados"
   },
   "feriados": {
     "titulo": "Feriados",
@@ -674,5 +675,27 @@
       "no_cancelable": "Esta reserva ya no se puede cancelar.",
       "generico": "No se pudo completar. Revisa tu conexión e intenta otra vez."
     }
+  },
+  "inscritos": {
+    "titulo": "Quién va ({{n}} de {{cupo}})",
+    "nadie": "Todavía nadie reservó esta clase.",
+    "enEspera_one": "En lista de espera ({{count}})",
+    "enEspera_other": "En lista de espera ({{count}})",
+    "porStaff": "Por el staff",
+    "estado": {
+      "asistio": "Asistió",
+      "no_show": "No vino"
+    },
+    "cancelar": "Cancelar",
+    "confirmar": "¿Cancelar la reserva de {{nombre}}?",
+    "no": "No",
+    "si": "Sí, cancelar",
+    "buscar": "Buscar atleta para agregar",
+    "sinResultados": "No hay atletas activos con ese nombre que no estén ya en la clase.",
+    "agregar": "Reservar",
+    "agregado": "Listo: {{nombre}} quedó en la clase.",
+    "cancelado": "Cancelaste la reserva de {{nombre}}.",
+    "ayuda": "Reserva a nombre del atleta con sus reglas: su plan, una clase por día y el cupo. Queda registrado que lo hiciste tú.",
+    "cerrada": "Las reservas cerraron {{minutos}} minutos antes del inicio."
   }
 }

@@ -16,8 +16,10 @@ import {
 } from '@/i18n/formato'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
+import { useAvisosCupos } from '@/reservas/en-vivo'
 import { useMembresia } from '@/sesion/contexto-membresia'
 
+import { InscritosSesion } from './inscritos-sesion'
 import { TiposClase, type TipoClase } from './tipos-clase'
 
 const DIAS = [1, 2, 3, 4, 5, 6, 7] as const
@@ -241,7 +243,6 @@ type Sesion = {
 const COLUMNAS_SESION =
   'id, fecha_local, inicia_en, termina_en, tipo_clase_id, coach_id, cupo, estado, motivo_cancelacion, modificada, plantilla_id'
 
-
 /** "HH:MM" en la hora del gym, para un instante. */
 const horaLocal = (instante: string) =>
   new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'America/Costa_Rica' })
@@ -249,8 +250,9 @@ const horaLocal = (instante: string) =>
 
 /**
  * Las sesiones de esta semana o la siguiente (F3-02): se crean solas cada día
- * desde el horario, 14 días adelante. Una sesión se abre para cambiarla,
- * cancelarla o reactivarla (F3-03); el coach solo cambia quién la da.
+ * desde el horario, 14 días adelante. Una sesión se abre para ver quién va
+ * (F3-09) y para cambiarla, cancelarla o reactivarla (F3-03); el coach solo
+ * cambia quién la da. Cualquier coach ve todas las clases del gym.
  */
 function ProximasSesiones({
   tipos,
@@ -270,23 +272,35 @@ function ProximasSesiones({
   const [hoy] = useState(fechaHoy)
   const [semana, setSemana] = useState<0 | 1>(0)
   const [sesiones, setSesiones] = useState<Sesion[] | null>(null)
+  const [ocupados, setOcupados] = useState<Map<string, number>>(new Map())
   const [abierta, setAbierta] = useState<string | 'nueva' | null>(null)
   const [propias, setPropias] = useState(0)
+  const [ahora] = useState(Date.now)
+  // F3-08: los lugares cambian en vivo cuando alguien reserva o cancela.
+  const avisos = useAvisosCupos(gymId)
 
   useEffect(() => {
     let vigente = true
-    supabase
-      .from('sesiones')
-      .select(COLUMNAS_SESION)
-      .eq('gym_id', gymId)
-      .gte('fecha_local', sumarDias(hoy, semana * 7))
-      .lte('fecha_local', sumarDias(hoy, semana * 7 + 6))
-      .order('inicia_en')
-      .then(({ data }) => vigente && setSesiones(data ?? []))
+    const desde = sumarDias(hoy, semana * 7)
+    const hasta = sumarDias(hoy, semana * 7 + 6)
+    Promise.all([
+      supabase
+        .from('sesiones')
+        .select(COLUMNAS_SESION)
+        .eq('gym_id', gymId)
+        .gte('fecha_local', desde)
+        .lte('fecha_local', hasta)
+        .order('inicia_en'),
+      supabase.rpc('cupos_sesiones', { p_gym_id: gymId, p_desde: desde, p_hasta: hasta }),
+    ]).then(([s, c]) => {
+      if (!vigente) return
+      setSesiones(s.data ?? [])
+      setOcupados(new Map((c.data ?? []).map((x) => [x.sesion_id, x.ocupados])))
+    })
     return () => {
       vigente = false
     }
-  }, [gymId, hoy, semana, recargas, propias])
+  }, [gymId, hoy, semana, recargas, propias, avisos])
 
   const alTerminar = (cambio: boolean) => {
     setAbierta(null)
@@ -336,6 +350,14 @@ function ProximasSesiones({
         <EditorSesion tipos={tipos} staff={staff} admin hoy={hoy} alTerminar={alTerminar} />
       )}
       {seleccionada && (
+        <InscritosSesion
+          key={`inscritos-${seleccionada.id}`}
+          sesion={seleccionada}
+          avisos={avisos}
+          alCambiar={() => setPropias((n) => n + 1)}
+        />
+      )}
+      {seleccionada && Date.parse(seleccionada.inicia_en) > ahora && (
         <EditorSesion
           key={seleccionada.id}
           sesion={seleccionada}
@@ -372,18 +394,19 @@ function ProximasSesiones({
                   const tipo = tipos.find((tc) => tc.id === s.tipo_clase_id)
                   const coach = staff.find((p) => p.id === s.coach_id)
                   const cancelada = s.estado === 'cancelada'
-                  const empezo = new Date(s.inicia_en) <= new Date()
+                  const termino = Date.parse(s.termina_en) <= ahora
+                  const n = ocupados.get(s.id) ?? 0
                   return (
                     <li key={s.id}>
                       <button
                         type="button"
-                        disabled={empezo}
+                        disabled={termino}
                         aria-pressed={abierta === s.id}
                         onClick={() => setAbierta(abierta === s.id ? null : s.id)}
                         className={cn(
                           'flex w-full items-start gap-2 rounded-lg px-1.5 py-1 text-left enabled:hover:bg-background/60',
                           abierta === s.id && 'bg-background/60',
-                          empezo && 'opacity-60',
+                          termino && 'opacity-60',
                         )}
                       >
                         <span
@@ -395,7 +418,10 @@ function ProximasSesiones({
                           {formatearHora(new Date(s.inicia_en))} · {tipo?.nombre ?? '—'}
                           <span className="text-muted-foreground">
                             {' · '}
-                            {coach?.nombre ?? t('clases.sinCoach')} · {t('clases.cupoDe', { count: s.cupo })}
+                            {coach?.nombre ?? t('clases.sinCoach')} ·{' '}
+                            <span className={cn(n >= s.cupo && !cancelada && 'font-semibold text-foreground')}>
+                              {t('clases.ocupados', { n, cupo: s.cupo })}
+                            </span>
                           </span>
                         </span>
                       </button>
