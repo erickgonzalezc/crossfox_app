@@ -614,5 +614,22 @@
     "noCancelar": "Don't cancel",
     "cerrar": "Close",
     "sesionInvalida": "Check the details: the time can't be in the past, and the coach and class type must be active."
+  },
+  "feriados": {
+    "titulo": "Holidays",
+    "detalleAdmin": "A holiday cancels every class that day in one step, with its name as the reason, and the schedule no longer creates classes on that date.",
+    "detalleCoach": "Days without classes. Only the admin changes them.",
+    "fecha": "Date",
+    "nombre": "Name",
+    "nombreEjemplo": "New Year's Day",
+    "registrar": "Close the day",
+    "cerrarDia": "Close this day",
+    "ayuda": "You can add it months ahead. If you want to hold a class that day anyway, create it with \"Special class\". Removing the holiday brings back the classes it canceled.",
+    "listo_one": "Done: {{count}} class was canceled.",
+    "listo_other": "Done: {{count}} classes were canceled.",
+    "repetido": "That day is already a holiday.",
+    "invalido": "The date goes from today to a year ahead, and the name needs at least 2 letters.",
+    "quitar": "Remove",
+    "confirmarQuitar": "Remove the holiday \"{{nombre}}\"? The classes it canceled will be scheduled again."
   }
 }

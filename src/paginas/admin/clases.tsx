@@ -1,4 +1,4 @@
-import { Ban, Pencil, Plus, Power, RotateCcw } from 'lucide-react'
+import { Ban, CalendarX, Pencil, Plus, Power, RotateCcw, Trash2 } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -56,6 +56,8 @@ export function Clases() {
   const [datos, setDatos] = useState<{ plantillas: Plantilla[]; tipos: TipoClase[]; staff: Persona[] } | null>(null)
   const [errorCarga, setErrorCarga] = useState(false)
   const [editando, setEditando] = useState<Plantilla | 'nueva' | null>(null)
+  // El día que se quiere cerrar desde Próximas clases; n rehace el formulario con esa fecha.
+  const [cerrarDia, setCerrarDia] = useState<{ fecha: string; n: number } | null>(null)
   const [recargas, setRecargas] = useState(0)
   const recargar = () => setRecargas((r) => r + 1)
 
@@ -189,7 +191,26 @@ export function Clases() {
       )}
 
       {datos && vigentes.length > 0 && (
-        <ProximasSesiones tipos={datos.tipos} staff={datos.staff} recargas={recargas} admin={admin} />
+        <ProximasSesiones
+          tipos={datos.tipos}
+          staff={datos.staff}
+          recargas={recargas}
+          admin={admin}
+          alCerrarDia={(fecha) => {
+            setCerrarDia((antes) => ({ fecha, n: (antes?.n ?? 0) + 1 }))
+            document.getElementById('feriados')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+          }}
+        />
+      )}
+
+      {datos && (
+        <Feriados
+          key={cerrarDia ? `${cerrarDia.fecha}:${cerrarDia.n}` : 'feriados'}
+          admin={admin}
+          fechaSugerida={cerrarDia?.fecha ?? null}
+          recargas={recargas}
+          alCambiar={recargar}
+        />
       )}
 
       {/* Con tipos ya creados, se manejan al final; sin ninguno, arriba. */}
@@ -240,11 +261,13 @@ function ProximasSesiones({
   staff,
   recargas,
   admin,
+  alCerrarDia,
 }: {
   tipos: TipoClase[]
   staff: Persona[]
   recargas: number
   admin: boolean
+  alCerrarDia: (fecha: string) => void
 }) {
   const { t } = useTranslation()
   const { gymId } = useMembresia()
@@ -334,7 +357,20 @@ function ProximasSesiones({
           const delDia = sesiones.filter((s) => s.fecha_local === fecha)
           return (
             <section key={fecha} className="flex flex-col gap-1.5 rounded-2xl border bg-card p-4 text-sm">
-              <h3 className="font-semibold capitalize">{formatearFecha(new Date(delDia[0].inicia_en))}</h3>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-semibold capitalize">{formatearFecha(new Date(delDia[0].inicia_en))}</h3>
+                {admin && delDia.some((s) => s.estado === 'programada' && new Date(s.inicia_en) > new Date()) && (
+                  <Button
+                    variant="ghost"
+                    className="h-7 rounded-lg px-2 text-xs"
+                    title={t('feriados.cerrarDia')}
+                    onClick={() => alCerrarDia(fecha)}
+                  >
+                    <CalendarX aria-hidden />
+                    {t('feriados.cerrarDia')}
+                  </Button>
+                )}
+              </div>
               <ul className="flex flex-col gap-1">
                 {delDia.map((s) => {
                   const tipo = tipos.find((tc) => tc.id === s.tipo_clase_id)
@@ -655,6 +691,148 @@ function EditorSesion({
           </div>
         </form>
       )}
+    </section>
+  )
+}
+
+type Feriado = { id: string; fecha: string; nombre: string }
+
+/**
+ * Feriados (F3-11): registrar uno cancela de un paso las clases de ese día, y
+ * la generación diaria se salta esa fecha. Quitarlo devuelve las clases.
+ */
+function Feriados({
+  admin,
+  fechaSugerida,
+  recargas,
+  alCambiar,
+}: {
+  admin: boolean
+  fechaSugerida: string | null
+  recargas: number
+  alCambiar: () => void
+}) {
+  const { t } = useTranslation()
+  const { gymId } = useMembresia()
+  const [hoy] = useState(fechaHoy)
+  const [feriados, setFeriados] = useState<Feriado[]>([])
+  const [fecha, setFecha] = useState(fechaSugerida ?? '')
+  const [nombre, setNombre] = useState('')
+  const [ocupado, setOcupado] = useState(false)
+  const [aviso, setAviso] = useState<{ tipo: 'ok' | 'repetido' | 'invalido' | 'error'; n?: number } | null>(null)
+
+  useEffect(() => {
+    let vigente = true
+    supabase
+      .from('feriados')
+      .select('id, fecha, nombre')
+      .eq('gym_id', gymId)
+      .gte('fecha', hoy)
+      .order('fecha')
+      .then(({ data }) => vigente && setFeriados(data ?? []))
+    return () => {
+      vigente = false
+    }
+  }, [gymId, hoy, recargas])
+
+  if (!admin && feriados.length === 0) return null
+
+  async function registrar(evento: FormEvent) {
+    evento.preventDefault()
+    setOcupado(true)
+    setAviso(null)
+    const { data, error } = await supabase.rpc('registrar_feriado', {
+      p_gym_id: gymId,
+      p_fecha: fecha,
+      p_nombre: nombre.trim(),
+    })
+    setOcupado(false)
+    if (error) {
+      setAviso({ tipo: error.code === '23505' ? 'repetido' : error.code === '22023' ? 'invalido' : 'error' })
+      return
+    }
+    setNombre('')
+    setFecha('')
+    alCambiar()
+    setAviso({ tipo: 'ok', n: data })
+  }
+
+  async function quitar(feriado: Feriado) {
+    if (!window.confirm(t('feriados.confirmarQuitar', { nombre: feriado.nombre }))) return
+    const { error } = await supabase.rpc('quitar_feriado', { p_feriado_id: feriado.id })
+    if (error) {
+      setAviso({ tipo: 'error' })
+      return
+    }
+    alCambiar()
+  }
+
+  return (
+    <section id="feriados" className="flex max-w-2xl scroll-mt-4 flex-col gap-3 rounded-2xl border bg-card p-5">
+      <div className="flex flex-col gap-1">
+        <h2 className="titulo text-2xl">{t('feriados.titulo')}</h2>
+        <p className="text-sm text-muted-foreground">{t(admin ? 'feriados.detalleAdmin' : 'feriados.detalleCoach')}</p>
+      </div>
+
+      {feriados.length > 0 && (
+        <ul className="flex flex-col divide-y">
+          {feriados.map((f) => (
+            <li key={f.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+              <span>
+                <span className="font-semibold">{f.nombre}</span>
+                <span className="text-muted-foreground"> · {formatearDia(f.fecha)}</span>
+              </span>
+              {admin && (
+                <Button variant="ghost" className="h-9 rounded-xl" onClick={() => void quitar(f)}>
+                  <Trash2 aria-hidden />
+                  {t('feriados.quitar')}
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {admin && (
+        <form onSubmit={registrar} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="sm:w-44">
+            <Campo
+              etiqueta={t('feriados.fecha')}
+              type="date"
+              required
+              min={hoy}
+              value={fecha}
+              onChange={(e) => setFecha(e.target.value)}
+            />
+          </div>
+          <div className="flex-1">
+            <Campo
+              etiqueta={t('feriados.nombre')}
+              placeholder={t('feriados.nombreEjemplo')}
+              required
+              minLength={2}
+              maxLength={60}
+              autoFocus={fechaSugerida !== null}
+              value={nombre}
+              onChange={(e) => setNombre(e.target.value)}
+            />
+          </div>
+          <Button type="submit" className="h-11 rounded-xl font-bold" disabled={ocupado || !fecha || nombre.trim().length < 2}>
+            <CalendarX aria-hidden />
+            {t(ocupado ? 'auth.enviando' : 'feriados.registrar')}
+          </Button>
+        </form>
+      )}
+      {admin && <p className="text-xs text-muted-foreground">{t('feriados.ayuda')}</p>}
+
+      {aviso?.tipo === 'ok' && (
+        <p role="status" className="text-sm text-exito">
+          {t('feriados.listo', { count: aviso.n ?? 0 })}
+        </p>
+      )}
+      {aviso?.tipo === 'repetido' && <Aviso tipo="error">{t('feriados.repetido')}</Aviso>}
+      {aviso?.tipo === 'invalido' && <Aviso tipo="error">{t('feriados.invalido')}</Aviso>}
+      {aviso?.tipo === 'error' && <Aviso tipo="error">{t('clases.error')}</Aviso>}
     </section>
   )
 }

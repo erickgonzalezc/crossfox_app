@@ -215,6 +215,33 @@ export type Database = {
           },
         ]
       }
+      feriados: {
+        Row: {
+          creado_en: string
+          creado_por: string | null
+          fecha: string
+          gym_id: string
+          id: string
+          nombre: string
+        }
+        Insert: {
+          creado_en?: string
+          creado_por?: string | null
+          fecha: string
+          gym_id: string
+          id?: string
+          nombre: string
+        }
+        Update: {
+          creado_en?: string
+          creado_por?: string | null
+          fecha?: string
+          gym_id?: string
+          id?: string
+          nombre?: string
+        }
+        Relationships: []
+      }
       fichas_salud: {
         Row: {
           actualizado_en: string
@@ -794,6 +821,7 @@ export type Database = {
           cupo: number
           estado: string
           fecha_local: string
+          feriado_id: string | null
           gym_id: string
           id: string
           inicia_en: string
@@ -812,6 +840,7 @@ export type Database = {
           cupo: number
           estado?: string
           fecha_local: string
+          feriado_id?: string | null
           gym_id: string
           id?: string
           inicia_en: string
@@ -829,6 +858,7 @@ export type Database = {
           cupo?: number
           estado?: string
           fecha_local?: string
+          feriado_id?: string | null
           gym_id?: string
           id?: string
           inicia_en?: string
@@ -839,6 +869,13 @@ export type Database = {
           tipo_clase_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "sesiones_gym_id_cancelada_por_fkey"
+            columns: ["gym_id", "cancelada_por"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
+          },
           {
             foreignKeyName: "sesiones_gym_id_coach_id_fkey"
             columns: ["gym_id", "coach_id"]
@@ -1125,10 +1162,15 @@ export type Database = {
           inicio: string
         }[]
       }
+      quitar_feriado: { Args: { p_feriado_id: string }; Returns: number }
       reactivar_sesion: { Args: { p_sesion_id: string }; Returns: undefined }
       rechazar_pago: {
         Args: { p_motivo: string; p_pago_id: string }
         Returns: undefined
+      }
+      registrar_feriado: {
+        Args: { p_fecha: string; p_gym_id: string; p_nombre: string }
+        Returns: number
       }
       registrar_pago_efectivo: {
         Args: {
