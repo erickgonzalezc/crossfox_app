@@ -224,6 +224,7 @@ export type Database = {
           id: string
           nombre: string
         }
+        ComputedFields: never
         Insert: {
           creado_en?: string
           creado_por?: string | null
@@ -240,7 +241,22 @@ export type Database = {
           id?: string
           nombre?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "feriados_gym_id_creado_por_fkey"
+            columns: ["gym_id", "creado_por"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
+          },
+          {
+            foreignKeyName: "feriados_gym_id_fkey"
+            columns: ["gym_id"]
+            isOneToOne: false
+            referencedRelation: "gyms"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       fichas_salud: {
         Row: {
@@ -881,6 +897,13 @@ export type Database = {
             columns: ["gym_id", "coach_id"]
             isOneToOne: false
             referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
+          },
+          {
+            foreignKeyName: "sesiones_gym_id_feriado_id_fkey"
+            columns: ["gym_id", "feriado_id"]
+            isOneToOne: false
+            referencedRelation: "feriados"
             referencedColumns: ["gym_id", "id"]
           },
           {
