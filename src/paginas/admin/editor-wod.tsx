@@ -1,15 +1,31 @@
 import { ChevronLeft, ChevronRight, Copy, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
 import { AreaTexto, Aviso, Campo } from '@/components/formulario'
 import { Button } from '@/components/ui/button'
 import { diaDeLaSemana, fechaHoy, formatearDia, formatearDiaSemana, partesDia, sumarDias } from '@/i18n/formato'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
+import { useGym } from '@/rutas/contexto-gym'
+import { rutasAdmin } from '@/rutas/rutas'
 import { useMembresia } from '@/sesion/contexto-membresia'
 import { VistaWod } from '@/wod/vista-wod'
-import { COLUMNAS_WOD, FORMATOS, UNIDADES, type Formato, type Unidad, type Wod } from '@/wod/wod'
+import { ElegirMovimientos, type Elegido } from '@/wod/elegir-movimientos'
+import {
+  COLUMNAS_MOVIMIENTO,
+  COLUMNAS_WOD,
+  FORMATOS,
+  PARTES,
+  UNIDADES,
+  movimientosDe,
+  type Formato,
+  type Movimiento,
+  type Parte,
+  type Unidad,
+  type Wod,
+} from '@/wod/wod'
 
 type Tipo = { id: string; nombre: string; color: string; activo: boolean }
 
@@ -28,6 +44,7 @@ const MAX_ANTERIORES = 60
 export function EditorWod() {
   const { t } = useTranslation()
   const { gymId, roles } = useMembresia()
+  const { slug } = useGym()
   const admin = roles.includes('admin')
   const [hoy] = useState(fechaHoy)
   const [dia, setDia] = useState(hoy)
@@ -117,6 +134,9 @@ export function EditorWod() {
       <div className="flex flex-col gap-1">
         <h1 className="titulo text-[34px]">{t('pantallas.editorWod')}</h1>
         <p className="text-sm text-muted-foreground">{t('editorWod.detalle')}</p>
+        <Link to={rutasAdmin.movimientos(slug)} className="self-start text-sm font-semibold text-primary hover:underline">
+          {t('editorWod.verCatalogo')}
+        </Link>
       </div>
 
       <div className="flex items-center gap-2">
@@ -293,6 +313,34 @@ function FormularioWod({
   const [notas, setNotas] = useState(fuente?.notas ?? '')
   const [unidad, setUnidad] = useState<Unidad>((fuente?.unidad_peso as Unidad) ?? unidadBox)
   const [anteriores, setAnteriores] = useState<Wod[] | null>(null)
+  const [movs, setMovs] = useState(() => elegidosDe(fuente))
+  const [catalogo, setCatalogo] = useState<Movimiento[]>([])
+
+  // F4-06: el catálogo de movimientos del gym.
+  useEffect(() => {
+    let vigente = true
+    supabase
+      .from('movimientos')
+      .select(COLUMNAS_MOVIMIENTO)
+      .eq('gym_id', gymId)
+      .order('nombre')
+      .then(({ data }) => vigente && setCatalogo(data ?? []))
+    return () => {
+      vigente = false
+    }
+  }, [gymId])
+
+  const crearMovimiento = async (nombre: string) => {
+    const { data, error: err } = await supabase
+      .from('movimientos')
+      .insert({ gym_id: gymId, nombre })
+      .select(COLUMNAS_MOVIMIENTO)
+      .single()
+    if (err || !data) return null
+    setCatalogo((c) => [...c, data].sort((a, b) => a.nombre.localeCompare(b.nombre)))
+    return data
+  }
+  const cambiarParte = (parte: Parte) => (elegidos: Elegido[]) => setMovs((m) => ({ ...m, [parte]: elegidos }))
 
   // F4-05: para un WOD nuevo, los anteriores que se pueden reutilizar.
   useEffect(() => {
@@ -323,6 +371,7 @@ function FormularioWod({
     setScaled(w.scaled)
     setNotas(w.notas)
     setUnidad(w.unidad_peso as Unidad)
+    setMovs(elegidosDe(w))
   }
   const [ocupado, setOcupado] = useState(false)
   const [borrando, setBorrando] = useState(false)
@@ -347,12 +396,27 @@ function FormularioWod({
       unidad_peso: unidad,
     }
     const peticion = wod
-      ? supabase.from('wods').update(datos).eq('id', wod.id)
-      : supabase.from('wods').insert({ ...datos, gym_id: gymId })
-    peticion.then(({ error: err }) => {
+      ? supabase.from('wods').update(datos).eq('id', wod.id).select('id').single()
+      : supabase
+          .from('wods')
+          .insert({ ...datos, gym_id: gymId })
+          .select('id')
+          .single()
+    peticion.then(async ({ data, error: err }) => {
+      if (err || !data) {
+        setOcupado(false)
+        return setError(t(err?.code === '23505' ? 'editorWod.repetido' : 'editorWod.error'))
+      }
+      // F4-06: los movimientos se guardan aparte, todos juntos.
+      const { error: errMovs } = await supabase.rpc('guardar_movimientos_wod', {
+        p_wod_id: data.id,
+        p_movimientos: PARTES.flatMap((parte) =>
+          movs[parte].map((m) => ({ movimiento_id: m.movimiento_id, parte, prescripcion: m.prescripcion })),
+        ),
+      })
       setOcupado(false)
-      if (!err) return alTerminar(true, fecha)
-      setError(t(err.code === '23505' ? 'editorWod.repetido' : 'editorWod.error'))
+      if (errMovs) return setError(t('editorWod.errorMovimientos'))
+      alTerminar(true, fecha)
     })
   }
 
@@ -436,12 +500,26 @@ function FormularioWod({
         value={calentamiento}
         onChange={(e) => setCalentamiento(e.target.value)}
       />
+      <ElegirMovimientos
+        etiqueta={t('editorWod.movimientosDe', { parte: t('wod.calentamiento') })}
+        catalogo={catalogo}
+        elegidos={movs.calentamiento}
+        alCambiar={cambiarParte('calentamiento')}
+        alCrear={crearMovimiento}
+      />
       <AreaTexto
         etiqueta={t('wod.fuerzaSkill')}
         maxLength={LARGO.texto}
         placeholder={t('editorWod.fuerzaEjemplo')}
         value={fuerza}
         onChange={(e) => setFuerza(e.target.value)}
+      />
+      <ElegirMovimientos
+        etiqueta={t('editorWod.movimientosDe', { parte: t('wod.fuerzaSkill') })}
+        catalogo={catalogo}
+        elegidos={movs.fuerza}
+        alCambiar={cambiarParte('fuerza')}
+        alCrear={crearMovimiento}
       />
 
       <fieldset className="flex flex-col gap-1.5">
@@ -492,6 +570,13 @@ function FormularioWod({
         placeholder={t('editorWod.wodEjemplo')}
         value={descripcion}
         onChange={(e) => setDescripcion(e.target.value)}
+      />
+      <ElegirMovimientos
+        etiqueta={t('editorWod.movimientosDe', { parte: t('wod.elWod') })}
+        catalogo={catalogo}
+        elegidos={movs.wod}
+        alCambiar={cambiarParte('wod')}
+        alCrear={crearMovimiento}
       />
       <Campo
         etiqueta={t('editorWod.timeCap')}
@@ -544,4 +629,18 @@ function FormularioWod({
       )}
     </form>
   )
+}
+
+/** Los movimientos de un WOD guardado, listos para el formulario. */
+function elegidosDe(wod?: Wod): Record<Parte, Elegido[]> {
+  const de = (parte: Parte) =>
+    wod
+      ? movimientosDe(wod, parte).map((m) => ({
+          clave: `${parte}-${m.orden}`,
+          movimiento_id: m.movimiento_id,
+          nombre: m.movimientos?.nombre ?? '',
+          prescripcion: m.prescripcion,
+        }))
+      : []
+  return { calentamiento: de('calentamiento'), fuerza: de('fuerza'), wod: de('wod') }
 }

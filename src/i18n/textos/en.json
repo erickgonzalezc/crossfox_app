@@ -42,7 +42,8 @@
     "planes": "Plans",
     "muroAdmin": "Feed",
     "equipo": "Team",
-    "equipamiento": "Equipment"
+    "equipamiento": "Equipment",
+    "movimientos": "Movements"
   },
   "pendiente": {
     "detalle": "Gym: {{gym}} · Screen coming soon ({{ticket}})."
@@ -739,7 +740,8 @@
     "errorCarga": "We couldn't load the WOD. Reload the page.",
     "elegirFecha": "Pick a date",
     "pesosEnKg": "Weights in kg",
-    "pesosEnLb": "Weights in lb"
+    "pesosEnLb": "Weights in lb",
+    "movimientos": "Movements"
   },
   "editorWod": {
     "detalle": "Write each day's WOD, future days too. Athletes see it from that day at 12:00 a.m.; before that, only staff.",
@@ -781,7 +783,20 @@
     "unidades": {
       "kg": "Kilos (kg)",
       "lb": "Pounds (lb)"
-    }
+    },
+    "verCatalogo": "Movement catalog",
+    "movimientosDe": "Movements · {{parte}}",
+    "prescripcionDe": "Prescription for {{nombre}}",
+    "prescripcionEjemplo": "E.g.: 5x5 at 75%, 21-15-9, 400 m",
+    "subir": "Move {{nombre}} up",
+    "bajar": "Move {{nombre}} down",
+    "quitar": "Remove {{nombre}}",
+    "buscarMovimiento": "Find a movement for {{parte}}",
+    "buscarMovimientoEjemplo": "Search the catalog: back squat, burpee…",
+    "agregarMovimiento": "Add",
+    "crearMovimiento": "Add \"{{nombre}}\" to the catalog",
+    "errorMovimiento": "It couldn't be added to the catalog. Try again.",
+    "errorMovimientos": "The WOD was saved, but not its movements. Try saving again."
   },
   "equipamiento": {
     "detalle": "What the box has to train with: bars, dumbbells, plates and more, with their weight and how many. Coaches check it when programming.",
@@ -828,6 +843,51 @@
       "kettlebell": "Kettlebell",
       "balon": "Wall ball",
       "otro": "Box, rope, rower..."
+    }
+  },
+  "movimientos": {
+    "detalle": "The movements WODs are built from. The gym starts with a default catalog and the staff adds to it; what's no longer used gets deactivated.",
+    "volver": "Back to WOD",
+    "errorCarga": "We couldn't load the catalog. Reload the page.",
+    "agregar": "Add movement",
+    "buscar": "Search",
+    "buscarEjemplo": "Movement name",
+    "sinResultados": "No movements with that name.",
+    "editar": "Edit",
+    "editarNombre": "Edit {{nombre}}",
+    "editarTitulo": "Edit movement",
+    "nuevoTitulo": "Add movement",
+    "nombre": "Name",
+    "nombreEjemplo": "Example: Zercher squat",
+    "categoria": "Category",
+    "medida": "Measured in",
+    "medidaAyuda": "For personal records.",
+    "guardar": "Save",
+    "cancelar": "Cancel",
+    "desactivar": "Deactivate",
+    "reactivar": "Reactivate",
+    "desactivado": "deactivated",
+    "borrar": "Delete",
+    "confirmarBorrar": "Delete \"{{nombre}}\"? This can't be undone.",
+    "avisos": {
+      "repetido": "There's already a movement with that name.",
+      "enUso": "Some WODs use this movement: deactivate it instead of deleting it.",
+      "error": "It couldn't be saved. Try again."
+    },
+    "categorias": {
+      "halterofilia": "Weightlifting",
+      "fuerza": "Strength",
+      "gimnasticos": "Gymnastics",
+      "cardio": "Cardio",
+      "pesas": "Kettlebell, dumbbell and ball",
+      "otro": "Other"
+    },
+    "medidas": {
+      "peso": "Weight",
+      "reps": "Reps",
+      "tiempo": "Time",
+      "distancia": "Distance",
+      "calorias": "Calories"
     }
   }
 }

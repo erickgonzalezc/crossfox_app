@@ -118,6 +118,7 @@ El `(select ...)` alrededor de cada función no es decorativo: hace que Postgres
 | `movimientos`, `ciclos_programacion` | L | L, C, E | L, C, E, B |
 | `equipos` | — | L | L, C, E, B |
 
+- **Movimientos (F4-06):** todos los miembros del gym leen el catálogo; coach y admin lo amplían y editan, solo el admin borra. Los movimientos de un WOD se leen con la misma regla que su WOD: si el atleta todavía no puede ver el WOD, tampoco sus movimientos. Los cambia el staff con `guardar_movimientos_wod()`, que corre con los permisos de quien llama.
 - **Equipamiento (F4-09):** el coach lo lee para programar con lo que hay; solo el admin lo cambia. El atleta no lo ve. La unidad de los pesos del box vive en `gyms.configuracion.unidad_peso` (`kg` o `lb`), que solo el admin edita.
 - **La regla del WOD es una política de RLS:** `fecha <= privado.hoy(gym_id)` para quien no es staff. Un WOD de mañana no aparece ni con una consulta directa a la API. También lo ve el atleta con la cuenta pendiente (F4-03). El coach y el admin crean y editan WODs directo en la tabla (RLS); solo el admin los borra.
 

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/lib/utils'
 
-import type { Formato, Wod } from './wod'
+import { movimientosDe, type Formato, type MovimientoWod, type Wod } from './wod'
 
 /**
  * El WOD como lo lee el atleta y el staff: encabezado con el tipo de clase,
@@ -24,9 +24,9 @@ export function VistaWod({ wod, paraQuien, className }: { wod: Wod; paraQuien: s
         <h3 className="titulo text-2xl">{wod.titulo}</h3>
       </header>
 
-      <Parte titulo={t('wod.calentamiento')} texto={wod.calentamiento} />
-      <Parte titulo={t('wod.fuerzaSkill')} texto={wod.fuerza_skill} />
-      <Parte titulo={t('wod.elWod')} texto={wod.descripcion} destacada />
+      <Parte titulo={t('wod.calentamiento')} texto={wod.calentamiento} movimientos={movimientosDe(wod, 'calentamiento')} />
+      <Parte titulo={t('wod.fuerzaSkill')} texto={wod.fuerza_skill} movimientos={movimientosDe(wod, 'fuerza')} />
+      <Parte titulo={t('wod.elWod')} texto={wod.descripcion} movimientos={movimientosDe(wod, 'wod')} destacada />
 
       {(wod.rx.trim() || wod.scaled.trim()) && (
         <div className="grid gap-3 sm:grid-cols-2">
@@ -43,15 +43,19 @@ export function VistaWod({ wod, paraQuien, className }: { wod: Wod; paraQuien: s
 function Parte({
   titulo,
   texto,
+  movimientos = [],
   destacada = false,
   recuadro = false,
 }: {
   titulo: string
   texto: string
+  /** F4-06: los movimientos del catálogo de esta parte. */
+  movimientos?: MovimientoWod[]
   destacada?: boolean
   recuadro?: boolean
 }) {
-  if (!texto.trim()) return null
+  const { t } = useTranslation()
+  if (!texto.trim() && movimientos.length === 0) return null
   return (
     <section
       className={cn(
@@ -61,7 +65,19 @@ function Parte({
       )}
     >
       <h4 className="text-xs font-bold tracking-wide text-primary uppercase">{titulo}</h4>
-      <p className={cn('text-[15px] leading-relaxed whitespace-pre-line', destacada && 'font-semibold')}>{texto}</p>
+      {texto.trim() && (
+        <p className={cn('text-[15px] leading-relaxed whitespace-pre-line', destacada && 'font-semibold')}>{texto}</p>
+      )}
+      {movimientos.length > 0 && (
+        <ul className="flex flex-wrap gap-1.5" aria-label={t('wod.movimientos')}>
+          {movimientos.map((m) => (
+            <li key={`${m.parte}-${m.orden}`} className="rounded-full border bg-card px-2.5 py-1 text-xs">
+              <span className="font-semibold">{m.movimientos?.nombre}</span>
+              {m.prescripcion && <span className="text-muted-foreground"> · {m.prescripcion}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   )
 }

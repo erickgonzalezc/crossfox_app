@@ -27,6 +27,7 @@ export const rutasAdmin = {
   clases: (gym: string) => `/${gym}/admin/clases`,
   wod: (gym: string) => `/${gym}/admin/wod`,
   equipamiento: (gym: string) => `/${gym}/admin/equipamiento`,
+  movimientos: (gym: string) => `/${gym}/admin/wod/movimientos`,
   atletas: (gym: string) => `/${gym}/admin/atletas`,
   pagos: (gym: string) => `/${gym}/admin/pagos`,
   planes: (gym: string) => `/${gym}/admin/planes`,

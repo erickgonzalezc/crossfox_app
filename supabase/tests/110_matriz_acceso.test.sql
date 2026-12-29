@@ -80,7 +80,7 @@ select is_empty(
 -- columna (gyms, invitaciones, los update) o por función.
 select is(
   (
-    select string_agg(c.relname || ':' || priv, ', ' order by c.relname, priv)
+    select string_agg(c.relname || ':' || priv, ', ' order by c.relname collate "C", priv)
     from pg_class c
     join pg_namespace n on n.oid = c.relnamespace
     cross join unnest(array['select', 'insert', 'update', 'delete', 'truncate', 'references', 'trigger']) priv
@@ -90,9 +90,9 @@ select is(
   ),
   'auditoria:select, congelamientos:select, consentimientos:select, contactos_emergencia:delete, '
   'contactos_emergencia:insert, contactos_emergencia:select, equipos:delete, equipos:insert, equipos:select, feriados:select, fichas_salud:insert, '
-  'fichas_salud:select, membresias:select, miembros:select, pagos:select, penalizaciones:select, planes:select, planes_tipos_clase:delete, '
+  'fichas_salud:select, membresias:select, miembros:select, movimientos:delete, movimientos:insert, movimientos:select, pagos:select, penalizaciones:select, planes:select, planes_tipos_clase:delete, '
   'planes_tipos_clase:insert, planes_tipos_clase:select, plantillas_clase:select, reservas:select, sesiones:select, solicitudes_datos:select, '
-  'tipos_clase:select, wods:delete, wods:insert, wods:select',
+  'tipos_clase:select, wod_movimientos:delete, wod_movimientos:insert, wod_movimientos:select, wods:delete, wods:insert, wods:select',
   'authenticated solo tiene los permisos de tabla de la matriz'
 );
 
@@ -265,8 +265,8 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 select is(
   pruebas.filas_visibles('00000000-0000-0000-0000-0000000000a0'),
   'comprobantes=1, consentimientos=2, contactos_emergencia=1, fichas_salud=1, fotos=1, gyms=1, membresias=1, '
-  'miembros=1, pagos=1, planes=1, planes_tipos_clase=1, solicitudes_datos=1, tipos_clase=1',
-  'el atleta solo ve lo suyo, y los planes activos'
+  'miembros=1, movimientos=54, pagos=1, planes=1, planes_tipos_clase=1, solicitudes_datos=1, tipos_clase=1',
+  'el atleta solo ve lo suyo, los planes activos y el catálogo de movimientos'
 );
 
 -- Coach: el gym, todos los miembros y todos los planes. Fichas y contactos solo de sus atletas
@@ -274,8 +274,8 @@ select is(
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000a002","role":"authenticated"}', true);
 select is(
   pruebas.filas_visibles('00000000-0000-0000-0000-0000000000a0'),
-  'fotos=1, gyms=1, miembros=4, planes=2, planes_tipos_clase=1, tipos_clase=1',
-  'el coach ve el gym, los miembros y los planes, nada más'
+  'fotos=1, gyms=1, miembros=4, movimientos=54, planes=2, planes_tipos_clase=1, tipos_clase=1',
+  'el coach ve el gym, los miembros, los planes y los movimientos, nada más'
 );
 select throws_ok(
   $$ select public.miembros_con_correo('00000000-0000-0000-0000-0000000000a0') $$,
@@ -290,7 +290,7 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 select is(
   pruebas.filas_visibles('00000000-0000-0000-0000-0000000000a0'),
   'auditoria=5, comprobantes=1, consentimientos=3, contactos_emergencia=2, fotos=1, gyms=1, invitaciones=1, '
-  'membresias=1, miembros=4, pagos=1, planes=2, planes_tipos_clase=1, solicitudes_datos=1, tipos_clase=1',
+  'membresias=1, miembros=4, movimientos=54, pagos=1, planes=2, planes_tipos_clase=1, solicitudes_datos=1, tipos_clase=1',
   'el admin ve todo su gym salvo las fichas de salud'
 );
 

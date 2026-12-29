@@ -42,7 +42,8 @@
     "planes": "Planes",
     "muroAdmin": "Muro",
     "equipo": "Equipo",
-    "equipamiento": "Equipamiento"
+    "equipamiento": "Equipamiento",
+    "movimientos": "Movimientos"
   },
   "pendiente": {
     "detalle": "Gym: {{gym}} · Pantalla pendiente ({{ticket}})."
@@ -739,7 +740,8 @@
     "errorCarga": "No pudimos cargar el WOD. Recarga la página.",
     "elegirFecha": "Buscar una fecha",
     "pesosEnKg": "Pesos en kg",
-    "pesosEnLb": "Pesos en lb"
+    "pesosEnLb": "Pesos en lb",
+    "movimientos": "Movimientos"
   },
   "editorWod": {
     "detalle": "Escribe el WOD de cada día, también de días futuros. Los atletas lo ven desde ese día a las 12:00 a. m.; antes, solo el staff.",
@@ -781,7 +783,20 @@
     "unidades": {
       "kg": "Kilos (kg)",
       "lb": "Libras (lb)"
-    }
+    },
+    "verCatalogo": "Catálogo de movimientos",
+    "movimientosDe": "Movimientos · {{parte}}",
+    "prescripcionDe": "Prescripción de {{nombre}}",
+    "prescripcionEjemplo": "Ej.: 5x5 al 75%, 21-15-9, 400 m",
+    "subir": "Subir {{nombre}}",
+    "bajar": "Bajar {{nombre}}",
+    "quitar": "Quitar {{nombre}}",
+    "buscarMovimiento": "Buscar un movimiento para {{parte}}",
+    "buscarMovimientoEjemplo": "Busca en el catálogo: back squat, burpee…",
+    "agregarMovimiento": "Agregar",
+    "crearMovimiento": "Agregar \"{{nombre}}\" al catálogo",
+    "errorMovimiento": "No se pudo agregar al catálogo. Intenta de nuevo.",
+    "errorMovimientos": "El WOD se guardó, pero no sus movimientos. Intenta guardar otra vez."
   },
   "equipamiento": {
     "detalle": "Lo que tiene el box para entrenar: barras, mancuernas, discos y más, con su peso y cuántos hay. Los coaches lo consultan al programar.",
@@ -828,6 +843,51 @@
       "kettlebell": "Kettlebell",
       "balon": "Wall ball",
       "otro": "Cajón, cuerda, remo..."
+    }
+  },
+  "movimientos": {
+    "detalle": "Los movimientos con los que se arma el WOD. El gym empieza con un catálogo inicial y el staff lo amplía; lo que ya no se usa se desactiva.",
+    "volver": "Volver al WOD",
+    "errorCarga": "No pudimos cargar el catálogo. Recarga la página.",
+    "agregar": "Agregar movimiento",
+    "buscar": "Buscar",
+    "buscarEjemplo": "Nombre del movimiento",
+    "sinResultados": "No hay movimientos con ese nombre.",
+    "editar": "Editar",
+    "editarNombre": "Editar {{nombre}}",
+    "editarTitulo": "Editar movimiento",
+    "nuevoTitulo": "Agregar movimiento",
+    "nombre": "Nombre",
+    "nombreEjemplo": "Ejemplo: Zercher squat",
+    "categoria": "Categoría",
+    "medida": "Se mide en",
+    "medidaAyuda": "Para los récords personales.",
+    "guardar": "Guardar",
+    "cancelar": "Cancelar",
+    "desactivar": "Desactivar",
+    "reactivar": "Reactivar",
+    "desactivado": "desactivado",
+    "borrar": "Borrar",
+    "confirmarBorrar": "¿Borrar \"{{nombre}}\"? No se puede deshacer.",
+    "avisos": {
+      "repetido": "Ya hay un movimiento con ese nombre.",
+      "enUso": "Hay WOD que usan este movimiento: desactívalo en vez de borrarlo.",
+      "error": "No se pudo guardar. Intenta de nuevo."
+    },
+    "categorias": {
+      "halterofilia": "Halterofilia",
+      "fuerza": "Fuerza",
+      "gimnasticos": "Gimnásticos",
+      "cardio": "Cardio",
+      "pesas": "Kettlebell, mancuerna y balón",
+      "otro": "Otros"
+    },
+    "medidas": {
+      "peso": "Peso",
+      "reps": "Repeticiones",
+      "tiempo": "Tiempo",
+      "distancia": "Distancia",
+      "calorias": "Calorías"
     }
   }
 }
