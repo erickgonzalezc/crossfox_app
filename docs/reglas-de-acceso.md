@@ -99,13 +99,14 @@ El `(select ...)` alrededor de cada función no es decorativo: hace que Postgres
 | `tipos_clase`, `plantillas_clase` | L | L | L, C, E |
 | `feriados` | L | L | L; registrar y quitar por F |
 | `sesiones` | L | L; cambiar coach por F | L; cancelar o modificar por F |
-| `reservas` | L propio; reservar y cancelar por F | L de sus clases; reservar, cancelar y pasar lista por F | L; todo por F |
+| `reservas` | L propio; reservar y cancelar por F | L (del gym; se limitará a sus clases en F3-09); reservar, cancelar y pasar lista por F | L; todo por F |
 | `reservas_recurrentes` | L, C, E, B propio | — | L |
-| `penalizaciones` | L propio | L de sus atletas | L; levantar por F |
+| `penalizaciones` | L propio | L (del gym; se limitará a sus atletas en F3-09) | L; levantar por F |
 
 - **Horario (F3-01):** todos los miembros del gym leen las plantillas, también con la cuenta pendiente. Solo el admin las crea y edita, y nadie las borra: se desactivan.
 - **Sesiones (F3-02):** todos los miembros del gym las leen, también con la cuenta pendiente. Nadie las escribe directo: las crea la tarea diaria desde las plantillas, y las cambian funciones (F3-03): `modificar_sesion()`, `cancelar_sesion()`, `reactivar_sesion()` y `crear_sesion()` son solo del admin; `cambiar_coach_sesion()` es de coach y admin, para cubrir una clase.
-- **Reservar a nombre de un atleta:** la misma función `reservar_clase` recibe el atleta como parámetro. Si quien llama no es ese atleta, la función exige que sea coach o admin del gym, y aplica todas las reglas al atleta, no a quien llama.
+- **Reservas (F3-04):** nadie escribe `reservas` ni `penalizaciones` directo. Se reserva con `reservar_clase()`, que aplica todas las reglas con la sesión bloqueada. `cupos_sesiones()` da a cualquier miembro del gym cuántos lugares hay ocupados y si uno es suyo, sin decir quiénes son.
+- **Reservar a nombre de un atleta:** la misma función `reservar_clase` recibe el atleta como parámetro. Si quien llama no es ese atleta, la función exige que sea coach o admin del gym, y aplica todas las reglas al atleta, no a quien llama. La reserva queda con origen `coach` y en la auditoría.
 - **Con quién entreno:** al abrir una sesión, el atleta ve cuántos lugares quedan y el nombre y la foto de los inscritos. Lo hace con la función `inscritos_sesion(sesion_id)`, que devuelve solo el nombre, la inicial del apellido y la foto, nunca el teléfono, la ficha de salud ni el plan. No se abre la tabla `miembros` a los atletas.
 
 ### WOD

@@ -660,6 +660,42 @@ export type Database = {
           },
         ]
       }
+      penalizaciones: {
+        Row: {
+          creado_en: string
+          fecha: string
+          gym_id: string
+          id: string
+          levantada_en: string | null
+          levantada_por: string | null
+          miembro_id: string
+          motivo_levantamiento: string | null
+          reserva_id: string | null
+        }
+        Insert: {
+          creado_en?: string
+          fecha: string
+          gym_id: string
+          id?: string
+          levantada_en?: string | null
+          levantada_por?: string | null
+          miembro_id: string
+          motivo_levantamiento?: string | null
+          reserva_id?: string | null
+        }
+        Update: {
+          creado_en?: string
+          fecha?: string
+          gym_id?: string
+          id?: string
+          levantada_en?: string | null
+          levantada_por?: string | null
+          miembro_id?: string
+          motivo_levantamiento?: string | null
+          reserva_id?: string | null
+        }
+        Relationships: []
+      }
       planes: {
         Row: {
           activo: boolean
@@ -827,6 +863,63 @@ export type Database = {
             referencedColumns: ["gym_id", "id"]
           },
         ]
+      }
+      reservas: {
+        Row: {
+          asistencia_marcada_por: string | null
+          cancelada_en: string | null
+          cancelada_por: string | null
+          checkin_en: string | null
+          creado_en: string
+          desconto_clase: boolean
+          en_espera_desde: string | null
+          estado: string
+          fecha_local: string
+          gym_id: string
+          id: string
+          membresia_id: string
+          miembro_id: string
+          origen: string
+          reservada_por: string | null
+          sesion_id: string
+        }
+        Insert: {
+          asistencia_marcada_por?: string | null
+          cancelada_en?: string | null
+          cancelada_por?: string | null
+          checkin_en?: string | null
+          creado_en?: string
+          desconto_clase?: boolean
+          en_espera_desde?: string | null
+          estado?: string
+          fecha_local: string
+          gym_id: string
+          id?: string
+          membresia_id: string
+          miembro_id: string
+          origen?: string
+          reservada_por?: string | null
+          sesion_id: string
+        }
+        Update: {
+          asistencia_marcada_por?: string | null
+          cancelada_en?: string | null
+          cancelada_por?: string | null
+          checkin_en?: string | null
+          creado_en?: string
+          desconto_clase?: boolean
+          en_espera_desde?: string | null
+          estado?: string
+          fecha_local?: string
+          gym_id?: string
+          id?: string
+          membresia_id?: string
+          miembro_id?: string
+          origen?: string
+          reservada_por?: string | null
+          sesion_id?: string
+        }
+        Relationships: []
       }
       sesiones: {
         Row: {
@@ -1096,6 +1189,10 @@ export type Database = {
         }
         Returns: string
       }
+      cupos_sesiones: {
+        Args: { p_desde: string; p_gym_id: string; p_hasta: string }
+        Returns: { mia: boolean; ocupados: number; sesion_id: string }[]
+      }
       dias_congelables: {
         Args: { p_fecha: string; p_miembro_id: string }
         Returns: number
@@ -1214,6 +1311,10 @@ export type Database = {
           p_monto: number
           p_plan_id: string
         }
+        Returns: string
+      }
+      reservar_clase: {
+        Args: { p_miembro_id?: string; p_sesion_id: string }
         Returns: string
       }
       resolver_eliminacion: {
