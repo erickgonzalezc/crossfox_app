@@ -472,6 +472,7 @@ export type Database = {
           revisado_en: string | null
           revisado_por: string | null
         }
+        ComputedFields: never
         Insert: {
           actualizado_en?: string
           comprobante_path?: string | null
@@ -512,10 +513,38 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "pagos_gym_id_membresia_id_fkey"
+            columns: ["gym_id", "membresia_id"]
+            isOneToOne: false
+            referencedRelation: "membresias"
+            referencedColumns: ["gym_id", "id"]
+          },
+          {
+            foreignKeyName: "pagos_gym_id_miembro_id_fkey"
+            columns: ["gym_id", "miembro_id"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
+          },
+          {
             foreignKeyName: "pagos_gym_id_plan_id_fkey"
             columns: ["gym_id", "plan_id"]
             isOneToOne: false
             referencedRelation: "planes"
+            referencedColumns: ["gym_id", "id"]
+          },
+          {
+            foreignKeyName: "pagos_gym_id_registrado_por_fkey"
+            columns: ["gym_id", "registrado_por"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
+          },
+          {
+            foreignKeyName: "pagos_gym_id_revisado_por_fkey"
+            columns: ["gym_id", "revisado_por"]
+            isOneToOne: false
+            referencedRelation: "miembros"
             referencedColumns: ["gym_id", "id"]
           },
         ]
@@ -722,6 +751,10 @@ export type Database = {
         Args: { p_invitacion_id: string }
         Returns: undefined
       }
+      aprobar_pago: {
+        Args: { p_inicio?: string; p_pago_id: string }
+        Returns: string
+      }
       asignar_plan: {
         Args: { p_inicio?: string; p_miembro_id: string; p_plan_id: string }
         Returns: string
@@ -790,13 +823,26 @@ export type Database = {
           roles: string[]
         }[]
       }
+      pedir_eliminacion: { Args: { p_gym_id: string }; Returns: string }
       periodo_de_pago: {
         Args: { p_fecha: string; p_miembro_id: string; p_plan_id: string }
-        Returns: { fin: string; inicio: string }[]
+        Returns: {
+          fin: string
+          inicio: string
+        }[]
       }
-      pedir_eliminacion: { Args: { p_gym_id: string }; Returns: string }
+      rechazar_pago: {
+        Args: { p_motivo: string; p_pago_id: string }
+        Returns: undefined
+      }
       registrar_pago_efectivo: {
-        Args: { p_fecha_pago: string; p_inicio?: string; p_miembro_id: string; p_monto: number; p_plan_id: string }
+        Args: {
+          p_fecha_pago: string
+          p_inicio?: string
+          p_miembro_id: string
+          p_monto: number
+          p_plan_id: string
+        }
         Returns: string
       }
       reportar_pago: {

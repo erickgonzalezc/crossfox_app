@@ -65,7 +65,8 @@ export function LayoutAdmin() {
     { a: rutasAdmin.clases(slug), texto: 'clases', icono: CalendarDays },
     { a: rutasAdmin.wod(slug), texto: 'wod', icono: Dumbbell },
     { a: rutasAdmin.atletas(slug), texto: 'atletas', icono: Users },
-    { a: rutasAdmin.pagos(slug), texto: 'pagos', icono: CreditCard },
+    // Pagos y Equipo solo para el admin: el coach no los lee (RLS).
+    ...(admin ? [{ a: rutasAdmin.pagos(slug), texto: 'pagos' as const, icono: CreditCard }] : []),
     { a: rutasAdmin.planes(slug), texto: 'planes', icono: Tags },
     { a: rutasAdmin.muro(slug), texto: 'muro', icono: Megaphone },
     ...(admin ? [{ a: rutasAdmin.equipo(slug), texto: 'equipo' as const, icono: UserCog }] : []),

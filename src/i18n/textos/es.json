@@ -476,5 +476,28 @@
     },
     "motivo": "Motivo: {{motivo}}",
     "verComprobante": "Ver comprobante"
+  },
+  "bandeja": {
+    "detalle": "Los pagos que reportaron los atletas. Revisa el comprobante: al aprobar se crea o se extiende su membresía; al rechazar, el atleta ve el motivo y puede reportar de nuevo.",
+    "errorCarga": "No pudimos cargar los pagos. Recarga la página.",
+    "sinPendientes": "No hay pagos por revisar.",
+    "revisadosTitulo": "Revisados hace poco",
+    "plan": "Plan",
+    "pagado": "Pagado",
+    "reportado": "Reportado",
+    "montoDistinto": "El monto no coincide con el precio del plan. Revisa el comprobante antes de aprobar.",
+    "comprobanteDe": "Comprobante de pago de {{nombre}}",
+    "cargandoComprobante": "Cargando el comprobante…",
+    "inicio": "La membresía empieza el",
+    "noAprobable": "No se puede aprobar: el plan está desactivado o la cuenta está inactiva. Recházalo con un motivo.",
+    "error": "No se pudo completar. Revisa tu conexión.",
+    "motivo": "Motivo del rechazo",
+    "motivoAyuda": "El atleta lo verá en su historial, por ejemplo: «No se ve el monto en la foto».",
+    "confirmarRechazo": "Rechazar pago",
+    "aprobar": "Aprobar",
+    "rechazar": "Rechazar",
+    "avisoPanel_one": "{{count}} pago por revisar",
+    "avisoPanel_other": "{{count}} pagos por revisar",
+    "revisar": "Revisar pagos"
   }
 }
