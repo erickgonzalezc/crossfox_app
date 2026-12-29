@@ -66,6 +66,45 @@ export type Database = {
           },
         ]
       }
+      ciclos_programacion: {
+        Row: {
+          creado_en: string
+          gym_id: string
+          id: string
+          inicio: string
+          nombre: string
+          objetivo: string
+          semanas: number
+        }
+        ComputedFields: never
+        Insert: {
+          creado_en?: string
+          gym_id: string
+          id?: string
+          inicio: string
+          nombre: string
+          objetivo?: string
+          semanas: number
+        }
+        Update: {
+          creado_en?: string
+          gym_id?: string
+          id?: string
+          inicio?: string
+          nombre?: string
+          objetivo?: string
+          semanas?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ciclos_programacion_gym_id_fkey"
+            columns: ["gym_id"]
+            isOneToOne: false
+            referencedRelation: "gyms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       congelamientos: {
         Row: {
           anulado_en: string | null
@@ -1342,10 +1381,11 @@ export type Database = {
           actualizado_en: string
           actualizado_por: string | null
           calentamiento: string
+          ciclo_id: string | null
           creado_en: string
           creado_por: string | null
           descripcion: string
-          fecha: string
+          fecha: string | null
           formato: string
           fuerza_skill: string
           gym_id: string
@@ -1363,10 +1403,11 @@ export type Database = {
           actualizado_en?: string
           actualizado_por?: string | null
           calentamiento?: string
+          ciclo_id?: string | null
           creado_en?: string
           creado_por?: string | null
           descripcion: string
-          fecha: string
+          fecha?: string | null
           formato?: string
           fuerza_skill?: string
           gym_id: string
@@ -1383,10 +1424,11 @@ export type Database = {
           actualizado_en?: string
           actualizado_por?: string | null
           calentamiento?: string
+          ciclo_id?: string | null
           creado_en?: string
           creado_por?: string | null
           descripcion?: string
-          fecha?: string
+          fecha?: string | null
           formato?: string
           fuerza_skill?: string
           gym_id?: string
@@ -1405,6 +1447,13 @@ export type Database = {
             columns: ["gym_id", "actualizado_por"]
             isOneToOne: false
             referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
+          },
+          {
+            foreignKeyName: "wods_gym_id_ciclo_id_fkey"
+            columns: ["gym_id", "ciclo_id"]
+            isOneToOne: false
+            referencedRelation: "ciclos_programacion"
             referencedColumns: ["gym_id", "id"]
           },
           {
@@ -1489,6 +1538,10 @@ export type Database = {
           p_motivo: string
           p_nota?: string
         }
+        Returns: string
+      }
+      copiar_wod: {
+        Args: { p_ciclo_id?: string; p_fecha: string | null; p_wod_id: string }
         Returns: string
       }
       crear_invitacion: {

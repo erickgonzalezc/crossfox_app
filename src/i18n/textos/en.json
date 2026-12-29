@@ -43,7 +43,9 @@
     "muroAdmin": "Feed",
     "equipo": "Team",
     "equipamiento": "Equipment",
-    "movimientos": "Movements"
+    "movimientos": "Movements",
+    "biblioteca": "WOD library",
+    "ciclos": "Programming cycles"
   },
   "pendiente": {
     "detalle": "Gym: {{gym}} · Screen coming soon ({{ticket}})."
@@ -796,7 +798,17 @@
     "agregarMovimiento": "Add",
     "crearMovimiento": "Add \"{{nombre}}\" to the catalog",
     "errorMovimiento": "It couldn't be added to the catalog. Try again.",
-    "errorMovimientos": "The WOD was saved, but not its movements. Try saving again."
+    "errorMovimientos": "The WOD was saved, but not its movements. Try saving again.",
+    "verCiclos": "Cycles",
+    "verBiblioteca": "Library",
+    "aBiblioteca": "To library",
+    "enBiblioteca": "A copy was saved to the library.",
+    "deBiblioteca": "Library",
+    "editarBiblioteca": "Edit library WOD",
+    "nuevoBiblioteca": "New library WOD",
+    "enCiclo": "This WOD goes in the \"{{nombre}}\" cycle.",
+    "programandoCiclo": "Programming the \"{{nombre}}\" cycle: new WODs on its dates go in it.",
+    "volverCiclo": "Back to the cycle"
   },
   "equipamiento": {
     "detalle": "What the box has to train with: bars, dumbbells, plates and more, with their weight and how many. Coaches check it when programming.",
@@ -889,5 +901,53 @@
       "distancia": "Distance",
       "calorias": "Calories"
     }
+  },
+  "biblioteca": {
+    "detalle": "Undated WODs to use whenever you want: benchmarks, favorites or the ones you repeat. Athletes don't see them until you put them on a day.",
+    "errorCarga": "We couldn't load the library. Reload the page.",
+    "nuevo": "New library WOD",
+    "vacia": "The library is empty. Create one here or, in the editor, use \"To library\" on a WOD you already have.",
+    "usar": "Use on a date",
+    "queDia": "Day",
+    "copiar": "Copy to that day",
+    "usarAyuda": "It's copied with its movements, for all classes. You can change it in the editor afterwards.",
+    "repetido": "That day already has a WOD for all classes."
+  },
+  "ciclos": {
+    "detalle": "Multi-week blocks, for example 6 weeks of strength. Program the whole cycle at once: each day with its WOD, from the library or repeating a week in the following ones.",
+    "errorCarga": "We couldn't load the cycles. Reload the page.",
+    "nuevo": "New cycle",
+    "vacio": "No cycles yet.",
+    "volver": "Back to cycles",
+    "noExiste": "This cycle doesn't exist or was deleted.",
+    "rango_one": "{{inicio}} – {{fin}} · {{count}} week",
+    "rango_other": "{{inicio}} – {{fin}} · {{count}} weeks",
+    "empieza": "Starts on {{fecha}}",
+    "termino": "Finished",
+    "enCurso": "In progress · week {{semana}} of {{total}}",
+    "nuevoTitulo": "New cycle",
+    "editarTitulo": "Edit cycle",
+    "nombre": "Name",
+    "nombreEjemplo": "Example: January strength",
+    "inicio": "Starts",
+    "inicioAyuda": "A Monday.",
+    "semanas": "Weeks",
+    "objetivo": "Goal (optional)",
+    "objetivoEjemplo": "Example: raise the back squat; test the 1RM in week 6.",
+    "debeSerLunes": "A cycle starts on a Monday. Pick a Monday.",
+    "crear": "Create cycle",
+    "editar": "Edit",
+    "borrar": "Delete",
+    "confirmarBorrar": "Delete the \"{{nombre}}\" cycle? Its WODs stay on the calendar.",
+    "semana": "Week {{n}}",
+    "repetir": "Repeat in the following weeks",
+    "sinWod": "No WOD",
+    "fueraDelCiclo": "outside the cycle",
+    "copiados_one": "{{count}} WOD copied.",
+    "copiados_other": "{{count}} WODs copied.",
+    "yaTenian_one": "{{count}} day already had a WOD and wasn't changed.",
+    "yaTenian_other": "{{count}} days already had a WOD and weren't changed.",
+    "usarBiblioteca": "Use a library WOD",
+    "elegirWod": "Pick a WOD…"
   }
 }
