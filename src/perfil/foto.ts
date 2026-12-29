@@ -45,3 +45,31 @@ export async function urlFoto(ruta: string): Promise<string | null> {
 export async function borrarFoto(ruta: string): Promise<void> {
   await supabase.storage.from(BUCKET).remove([ruta])
 }
+
+/**
+ * URLs firmadas ya pedidas, mientras les quede vida. Así, cuando el calendario
+ * se recarga en vivo (F3-08), las fotos no se vuelven a descargar ni parpadean.
+ */
+const cache = new Map<string, { url: string; vence: number }>()
+const MARGEN_MS = 5 * 60 * 1000
+
+/** URLs firmadas de varias fotos en una sola llamada (las de los inscritos de la semana). */
+export async function urlsFotos(rutas: string[]): Promise<Map<string, string>> {
+  const ahora = Date.now()
+  const resultado = new Map<string, string>()
+  const faltan: string[] = []
+  for (const ruta of rutas) {
+    const guardada = cache.get(ruta)
+    if (guardada && guardada.vence > ahora + MARGEN_MS) resultado.set(ruta, guardada.url)
+    else faltan.push(ruta)
+  }
+  if (faltan.length > 0) {
+    const { data } = await supabase.storage.from(BUCKET).createSignedUrls(faltan, VIGENCIA_URL)
+    for (const x of data ?? []) {
+      if (!x.path || !x.signedUrl) continue
+      cache.set(x.path, { url: x.signedUrl, vence: ahora + VIGENCIA_URL * 1000 })
+      resultado.set(x.path, x.signedUrl)
+    }
+  }
+  return resultado
+}

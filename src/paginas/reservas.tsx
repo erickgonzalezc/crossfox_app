@@ -16,6 +16,7 @@ import {
 } from '@/i18n/formato'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
+import { urlsFotos } from '@/perfil/foto'
 import { useAvisosCupos } from '@/reservas/en-vivo'
 import { explicarError } from '@/reservas/errores'
 import { useMembresia } from '@/sesion/contexto-membresia'
@@ -32,7 +33,14 @@ type Sesion = {
 }
 type Tipo = { id: string; nombre: string; color: string }
 type MiReserva = { id: string; sesion_id: string; estado: string }
-type Semana = { sesiones: Sesion[]; ocupados: Map<string, number>; mias: MiReserva[] }
+/** Quien ocupa un lugar en una clase: nombre, inicial del apellido y foto (inscritos_sesiones). */
+type Inscrito = { nombre: string; inicial: string | null; foto: string | null; soyYo: boolean }
+type Semana = {
+  sesiones: Sesion[]
+  ocupados: Map<string, number>
+  mias: MiReserva[]
+  inscritos: Map<string, Inscrito[]>
+}
 type Reglas = { corte: number; apertura: number }
 
 const CORTE_POR_DEFECTO = 15
@@ -108,13 +116,29 @@ export function Reservas() {
         .in('estado', ['reservada', 'en_espera'])
         .gte('fecha_local', desde)
         .lte('fecha_local', hasta),
-    ]).then(([sesiones, cupos, mias]) => {
+      supabase.rpc('inscritos_sesiones', { p_gym_id: gymId, p_desde: desde, p_hasta: hasta }),
+    ]).then(async ([sesiones, cupos, mias, inscritos]) => {
       if (!vigente) return
-      if (sesiones.error || cupos.error || mias.error) return setError(true)
+      if (sesiones.error || cupos.error || mias.error || inscritos.error) return setError(true)
+      // Las fotos se ven con URLs firmadas, todas en una sola llamada.
+      const fotos = await urlsFotos([...new Set(inscritos.data.flatMap((i) => (i.foto_path ? [i.foto_path] : [])))])
+      if (!vigente) return
+      const porSesion = new Map<string, Inscrito[]>()
+      for (const i of inscritos.data) {
+        const lista = porSesion.get(i.sesion_id) ?? []
+        lista.push({
+          nombre: i.nombre,
+          inicial: i.inicial,
+          foto: i.foto_path ? (fotos.get(i.foto_path) ?? null) : null,
+          soyYo: i.soy_yo,
+        })
+        porSesion.set(i.sesion_id, lista)
+      }
       setDatos({
         sesiones: sesiones.data,
         ocupados: new Map(cupos.data.map((c) => [c.sesion_id, c.ocupados])),
         mias: mias.data,
+        inscritos: porSesion,
       })
     })
     return () => {
@@ -211,6 +235,7 @@ export function Reservas() {
             tipo={tipos.find((tc) => tc.id === s.tipo_clase_id)}
             ocupados={datos.ocupados.get(s.id) ?? 0}
             mia={datos.mias.find((r) => r.sesion_id === s.id)}
+            inscritos={datos.inscritos.get(s.id) ?? []}
             otraEseDia={sesionDeMiDia != null && sesionDeMiDia.sesion_id !== s.id}
             semanaCerrada={cerradaLaSemana}
             corte={reglas.corte}
@@ -228,6 +253,7 @@ function TarjetaClase({
   tipo,
   ocupados,
   mia,
+  inscritos,
   otraEseDia,
   semanaCerrada,
   corte,
@@ -238,6 +264,7 @@ function TarjetaClase({
   tipo: Tipo | undefined
   ocupados: number
   mia: MiReserva | undefined
+  inscritos: Inscrito[]
   otraEseDia: boolean
   semanaCerrada: boolean
   corte: number
@@ -247,6 +274,7 @@ function TarjetaClase({
   const { t } = useTranslation()
   const [ocupado, setOcupado] = useState(false)
   const [confirmando, setConfirmando] = useState(false)
+  const [verQuienVa, setVerQuienVa] = useState(false)
   const [mensaje, setMensaje] = useState<{ tipo: 'error' | 'ok'; texto: string } | null>(null)
 
   const cancelada = sesion.estado === 'cancelada'
@@ -319,6 +347,10 @@ function TarjetaClase({
         <p className="text-sm text-destructive">{t('reservas.claseCancelada', { motivo: sesion.motivo_cancelacion })}</p>
       )}
 
+      {!cancelada && inscritos.length > 0 && (
+        <QuienVa inscritos={inscritos} abierto={verQuienVa} alTocar={() => setVerQuienVa((v) => !v)} />
+      )}
+
       {!cancelada && reservada && !cerrada && !confirmando && (
         <Button variant="outline" className="h-11 rounded-xl" disabled={ocupado} onClick={() => setConfirmando(true)}>
           {t('reservas.cancelar')}
@@ -368,5 +400,71 @@ function TarjetaClase({
 
       {mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>}
     </li>
+  )
+}
+
+/** Cuántas fotos se ven encimadas antes de "+N". */
+const FOTOS_VISIBLES = 5
+
+/**
+ * Con quién entreno: las fotos de los inscritos, encimadas. Al tocarlas se abre
+ * la lista con el nombre y la inicial del apellido.
+ */
+function QuienVa({ inscritos, abierto, alTocar }: { inscritos: Inscrito[]; abierto: boolean; alTocar: () => void }) {
+  const { t } = useTranslation()
+  const extra = inscritos.length - FOTOS_VISIBLES
+
+  return (
+    <div className="flex flex-col gap-2">
+      <button
+        type="button"
+        onClick={alTocar}
+        aria-expanded={abierto}
+        className="flex items-center gap-3 self-start rounded-full py-0.5 pr-2 text-left hover:bg-background/60"
+      >
+        <span className="flex -space-x-2">
+          {inscritos.slice(0, FOTOS_VISIBLES).map((i, n) => (
+            <Avatar key={n} inscrito={i} className="size-8 ring-2 ring-card" />
+          ))}
+          {extra > 0 && (
+            <span className="flex size-8 items-center justify-center rounded-full bg-elevada text-xs font-bold ring-2 ring-card">
+              +{extra}
+            </span>
+          )}
+        </span>
+        <span className="text-sm text-muted-foreground">
+          {t(abierto ? 'reservas.ocultarQuienVa' : 'reservas.verQuienVa', { count: inscritos.length })}
+        </span>
+      </button>
+      {abierto && (
+        <ul className="flex flex-col gap-2 rounded-xl border bg-background p-3">
+          {inscritos.map((i, n) => (
+            <li key={n} className="flex items-center gap-3 text-sm">
+              <Avatar inscrito={i} className="size-9" />
+              <span className="font-semibold">
+                {[i.nombre, i.inicial && `${i.inicial}.`].filter(Boolean).join(' ')}
+              </span>
+              {i.soyYo && <span className="text-xs text-muted-foreground">{t('reservas.tu')}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+/** La foto del inscrito o, si no tiene, sus iniciales. */
+function Avatar({ inscrito, className }: { inscrito: Inscrito; className?: string }) {
+  if (inscrito.foto) {
+    return <img src={inscrito.foto} alt="" className={cn('shrink-0 rounded-full object-cover', className)} />
+  }
+  return (
+    <span
+      aria-hidden
+      className={cn('flex shrink-0 items-center justify-center rounded-full bg-elevada text-xs font-bold', className)}
+    >
+      {inscrito.nombre.charAt(0).toUpperCase()}
+      {inscrito.inicial ?? ''}
+    </span>
   )
 }

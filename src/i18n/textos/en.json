@@ -674,7 +674,12 @@
       "llena": "The class just filled up. Try another time.",
       "no_cancelable": "This booking can no longer be cancelled.",
       "generico": "That didn't work. Check your connection and try again."
-    }
+    },
+    "verQuienVa_one": "{{count}} going · see who",
+    "verQuienVa_other": "{{count}} going · see who",
+    "ocultarQuienVa_one": "Hide",
+    "ocultarQuienVa_other": "Hide",
+    "tu": "(you)"
   },
   "inscritos": {
     "titulo": "Who's coming ({{n}} of {{cupo}})",
