@@ -982,5 +982,22 @@
     "horasAyuda": "From 1 to 24. Default: 2.",
     "guardar": "Save",
     "error": "Couldn't save. Make sure it's between 1 and 24 hours."
+  },
+  "penalizaciones": {
+    "titulo": "Penalties",
+    "detalle": "Anyone who missed a class without notice can't book that day. If it was a mistake or there was a good reason, lift the penalty: they can book again and it stays in the history.",
+    "ninguna": "Nobody is penalized today.",
+    "sinReservar": "can't book on {{fecha}}",
+    "levantar": "Lift",
+    "motivo": "Reason",
+    "motivoAyuda": "For example: gave late notice because of an emergency. It stays in the history.",
+    "volver": "Back",
+    "confirmar": "Lift penalty",
+    "error": "Couldn't lift it. Try again.",
+    "errorCarga": "Couldn't load the penalties.",
+    "historial_one": "History: {{count}} in the last {{dias}} days",
+    "historial_other": "History: {{count}} in the last {{dias}} days",
+    "levantadaPor": "Lifted by {{nombre}}: {{motivo}}",
+    "cumplida": "Served"
   }
 }

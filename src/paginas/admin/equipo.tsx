@@ -12,6 +12,7 @@ import { rutasAtleta } from '@/rutas/rutas'
 import { useMembresia } from '@/sesion/contexto-membresia'
 
 import { MembresiaMiembro } from './membresia-miembro'
+import { Penalizaciones } from './penalizaciones'
 import { useMembresiasDelGym, type DatosMembresias } from './membresias-del-gym'
 
 type Rol = 'admin' | 'coach' | 'atleta'
@@ -77,6 +78,7 @@ export function Equipo() {
       <h1 className="titulo text-[34px]">{t('pantallas.equipo')}</h1>
       <Invitar alCrear={recargar} />
       <Invitaciones recargas={recargas} alCambiar={recargar} />
+      <Penalizaciones />
       <Miembros recargas={recargas} alCambiar={recargar} />
     </div>
   )
