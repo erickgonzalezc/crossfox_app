@@ -31,13 +31,13 @@ select ('00000000-0000-0000-0000-00000000a0e' || x.n)::uuid, '00000000-0000-0000
        now() + x.empieza, now() + x.empieza + interval '1 hour', 10
 from (values ('1', interval '-30 minutes'), ('2', interval '2 hours'), ('3', interval '-3 days')) as x(n, empieza);
 
--- Reservas: rNM = sesión N, miembro M.
+-- Reservas: rNM = sesión N, miembro M (una activa por miembro y día).
 insert into public.reservas (id, gym_id, sesion_id, miembro_id, fecha_local, estado, cancelada_en)
 select ('00000000-0000-0000-0000-0000000f00' || x.s || x.m)::uuid, s.gym_id, s.id,
        ('00000000-0000-0000-0000-0000000a000' || x.m)::uuid, s.fecha_local, x.estado,
        case when x.estado = 'cancelada' then now() end
 from (values ('1', '1', 'reservada'), ('1', '2', 'reservada'), ('1', '3', 'cancelada'),
-             ('2', '1', 'reservada'), ('3', '1', 'reservada')) as x(s, m, estado)
+             ('2', '3', 'reservada'), ('3', '1', 'reservada')) as x(s, m, estado)
 join public.sesiones s on s.id = ('00000000-0000-0000-0000-00000000a0e' || x.s)::uuid;
 
 set local role authenticated;
@@ -68,7 +68,7 @@ select throws_ok(
   'P0001', 'Esta reserva no está en la clase', 'una reserva cancelada no se marca'
 );
 select throws_ok(
-  $$ select public.marcar_asistencia('00000000-0000-0000-0000-0000000f0021', true) $$,
+  $$ select public.marcar_asistencia('00000000-0000-0000-0000-0000000f0023', true) $$,
   'P0001', 'La lista se pasa desde 15 minutos antes de la clase', 'una clase que no ha empezado todavía no'
 );
 select throws_ok(
