@@ -90,7 +90,7 @@ select is(
   ),
   'auditoria:select, consentimientos:select, contactos_emergencia:delete, '
   'contactos_emergencia:insert, contactos_emergencia:select, fichas_salud:insert, '
-  'fichas_salud:select, miembros:select, planes:select, planes_tipos_clase:delete, '
+  'fichas_salud:select, membresias:select, miembros:select, planes:select, planes_tipos_clase:delete, '
   'planes_tipos_clase:insert, planes_tipos_clase:select, solicitudes_datos:select, '
   'tipos_clase:select',
   'authenticated solo tiene los permisos de tabla de la matriz'
@@ -170,6 +170,10 @@ insert into public.planes (id, gym_id, nombre, precio, tipo_limite, vigencia_dia
 insert into public.planes_tipos_clase (gym_id, plan_id, tipo_clase_id) values
   ('00000000-0000-0000-0000-0000000000a0', '00000000-0000-0000-0000-00000000a0d1', '00000000-0000-0000-0000-00000000a0c1');
 
+-- La membresía del atleta (crear_membresia en auditoría).
+insert into public.membresias (gym_id, miembro_id, plan_id, inicio) values
+  ('00000000-0000-0000-0000-0000000000a0', '00000000-0000-0000-0000-0000000a0001', '00000000-0000-0000-0000-00000000a0d1', current_date);
+
 insert into storage.objects (bucket_id, name) values
   ('fotos-perfil', '00000000-0000-0000-0000-0000000000a0/00000000-0000-0000-0000-0000000a0001/foto.jpg');
 
@@ -245,7 +249,7 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000a001","role":"authenticated"}', true);
 select is(
   pruebas.filas_visibles('00000000-0000-0000-0000-0000000000a0'),
-  'consentimientos=2, contactos_emergencia=1, fichas_salud=1, fotos=1, gyms=1, miembros=1, '
+  'consentimientos=2, contactos_emergencia=1, fichas_salud=1, fotos=1, gyms=1, membresias=1, miembros=1, '
   'planes=1, planes_tipos_clase=1, solicitudes_datos=1, tipos_clase=1',
   'el atleta solo ve lo suyo, y los planes activos'
 );
@@ -270,8 +274,8 @@ select throws_ok(
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000a003","role":"authenticated"}', true);
 select is(
   pruebas.filas_visibles('00000000-0000-0000-0000-0000000000a0'),
-  'auditoria=3, consentimientos=3, contactos_emergencia=2, fotos=1, gyms=1, invitaciones=1, '
-  'miembros=4, planes=2, planes_tipos_clase=1, solicitudes_datos=1, tipos_clase=1',
+  'auditoria=4, consentimientos=3, contactos_emergencia=2, fotos=1, gyms=1, invitaciones=1, '
+  'membresias=1, miembros=4, planes=2, planes_tipos_clase=1, solicitudes_datos=1, tipos_clase=1',
   'el admin ve todo su gym salvo las fichas de salud'
 );
 
