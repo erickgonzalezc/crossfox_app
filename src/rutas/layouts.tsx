@@ -11,6 +11,7 @@ import {
   User,
   UserCog,
   Users,
+  Weight,
   type LucideIcon,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -64,6 +65,7 @@ export function LayoutAdmin() {
     { a: rutasAdmin.panel(slug), texto: 'panel', icono: LayoutDashboard, exacto: true },
     { a: rutasAdmin.clases(slug), texto: 'clases', icono: CalendarDays },
     { a: rutasAdmin.wod(slug), texto: 'wod', icono: Dumbbell },
+    { a: rutasAdmin.equipamiento(slug), texto: 'equipamiento', icono: Weight },
     { a: rutasAdmin.atletas(slug), texto: 'atletas', icono: Users },
     // Pagos y Equipo solo para el admin: el coach no los lee (RLS).
     ...(admin ? [{ a: rutasAdmin.pagos(slug), texto: 'pagos' as const, icono: CreditCard }] : []),

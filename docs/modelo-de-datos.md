@@ -26,7 +26,7 @@ Aplican a todas las tablas.
 | Gym y personas | `gyms`, `miembros`, `invitaciones`, `fichas_salud`, `contactos_emergencia`, `consentimientos`, `solicitudes_datos` | 1 |
 | Planes y pagos | `planes`, `planes_tipos_clase`, `membresias`, `congelamientos`, `pagos` | 2 |
 | Clases y reservas | `tipos_clase`, `plantillas_clase`, `sesiones`, `feriados`, `reservas`, `reservas_recurrentes`, `penalizaciones` | 3 y 5 |
-| WOD | `movimientos`, `ciclos_programacion`, `wods`, `wod_movimientos` | 4 |
+| WOD | `movimientos`, `ciclos_programacion`, `wods`, `wod_movimientos`, `equipos` | 4 |
 | Comunicación | `anuncios`, `notificaciones`, `preferencias_notificacion`, `suscripciones_push`, `prospectos` | 6 |
 | Resultados y muro | `resultados`, `records_personales`, `metas`, `publicaciones`, `reacciones`, `notas_coach` | 7 |
 | Transversal | `auditoria` | 1 |
@@ -341,6 +341,7 @@ erDiagram
     wods ||--o{ wod_movimientos : "contiene"
     movimientos ||--o{ wod_movimientos : ""
     tipos_clase ||--o{ wods : "para"
+    gyms ||--o{ equipos : "tiene"
 
     movimientos {
         uuid id PK
@@ -375,6 +376,17 @@ erDiagram
         text notas
         uuid publicado_por FK
     }
+    equipos {
+        uuid id PK
+        uuid gym_id FK
+        text categoria "barra | mancuerna | disco | kettlebell | balon | otro"
+        text nombre
+        numeric peso "opcional"
+        text unidad "kg | lb"
+        int cantidad
+        text notas
+        bool activo
+    }
     wod_movimientos {
         uuid id PK
         uuid gym_id FK
@@ -390,6 +402,7 @@ erDiagram
 - **Un WOD por día y tipo de clase:** índice único `(gym_id, fecha, tipo_clase_id) nulls not distinct`, así "sin tipo" (para todas las clases) también es uno solo por día (F4-01).
 - **Firmado por el servidor:** un trigger pone `creado_por`, `actualizado_por` y las fechas con `privado.mi_miembro()`; lo que mande la app en esas columnas se ignora. El catálogo de movimientos (F4-06) y los ciclos (F4-07) todavía no existen.
 - **Unidad de los pesos (F4-05):** cada WOD dice si sus pesos van en `kg` o `lb` (`unidad_peso`, `kg` por defecto). El editor propone la unidad del box, `gyms.configuracion.unidad_peso` (`kg` o `lb`), que depende del equipo que tenga.
+- **Equipamiento del box (F4-09):** `equipos` lista lo que tiene el box (barras de 45 o 35 lb, mancuernas, discos, kettlebells...) con su peso, unidad y cantidad. Cada equipo guarda su propia unidad, porque un box puede tener barras en libras y discos en kilos. Lo que ya no se usa se desactiva.
 - **Duplicar o reutilizar (F4-05):** no hay tabla aparte: la app copia los campos de un WOD anterior a uno nuevo, que se guarda como cualquier otro.
 - **El catálogo de movimientos es de cada gym.** Al crear un gym se carga un catálogo inicial, que el gym puede ampliar.
 

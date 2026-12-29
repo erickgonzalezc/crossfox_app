@@ -22,7 +22,8 @@
     "irAdmin": "Ir a administración",
     "irAtleta": "Ir a la vista de atleta",
     "equipo": "Equipo",
-    "miPerfil": "Mi perfil"
+    "miPerfil": "Mi perfil",
+    "equipamiento": "Equipamiento"
   },
   "pantallas": {
     "entrar": "Entrar",
@@ -40,7 +41,8 @@
     "pagosAdmin": "Pagos",
     "planes": "Planes",
     "muroAdmin": "Muro",
-    "equipo": "Equipo"
+    "equipo": "Equipo",
+    "equipamiento": "Equipamiento"
   },
   "pendiente": {
     "detalle": "Gym: {{gym}} · Pantalla pendiente ({{ticket}})."
@@ -779,6 +781,53 @@
     "unidades": {
       "kg": "Kilos (kg)",
       "lb": "Libras (lb)"
+    }
+  },
+  "equipamiento": {
+    "detalle": "Lo que tiene el box para entrenar: barras, mancuernas, discos y más, con su peso y cuántos hay. Los coaches lo consultan al programar.",
+    "detalleCoach": "Lo que tiene el box para entrenar. Solo el admin lo cambia.",
+    "errorCarga": "No pudimos cargar el equipamiento. Recarga la página.",
+    "error": "No se pudo guardar. Revisa los datos e intenta de nuevo.",
+    "unidadTitulo": "Unidad de los pesos del box",
+    "unidadDetalle": "Según el equipo que tengan. El editor de WOD la propone para cada WOD nuevo.",
+    "agregar": "Agregar equipo",
+    "vacio": "Todavía no hay equipamiento. Agrega las barras, mancuernas y discos del box.",
+    "vacioCoach": "El admin todavía no ha cargado el equipamiento.",
+    "editar": "Editar",
+    "editarTitulo": "Editar equipo",
+    "nuevoTitulo": "Agregar equipo",
+    "categoria": "Tipo",
+    "nombre": "Nombre",
+    "peso": "Peso",
+    "pesoAyuda": "Opcional, por ejemplo para cuerdas o cajones.",
+    "cantidad": "Cantidad",
+    "unidad": "Unidad",
+    "notas": "Notas (opcional)",
+    "notasEjemplo": "Ejemplo: 2 están en reparación",
+    "guardar": "Guardar",
+    "cancelar": "Cancelar",
+    "desactivar": "Desactivar",
+    "reactivar": "Reactivar",
+    "desactivado": "desactivado",
+    "borrar": "Borrar",
+    "confirmarBorrar": "¿Borrar \"{{nombre}}\"? No se puede deshacer.",
+    "cantidadDe_one": "{{count}} unidad",
+    "cantidadDe_other": "{{count}} unidades",
+    "categorias": {
+      "barra": "Barras",
+      "mancuerna": "Mancuernas",
+      "disco": "Discos",
+      "kettlebell": "Kettlebells",
+      "balon": "Balones",
+      "otro": "Otros"
+    },
+    "ejemplos": {
+      "barra": "Barra de hombre",
+      "mancuerna": "Mancuerna",
+      "disco": "Disco bumper",
+      "kettlebell": "Kettlebell",
+      "balon": "Wall ball",
+      "otro": "Cajón, cuerda, remo..."
     }
   }
 }
