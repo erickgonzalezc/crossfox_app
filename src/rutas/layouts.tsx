@@ -14,6 +14,7 @@ import {
   Weight,
   type LucideIcon,
 } from 'lucide-react'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet } from 'react-router'
 
@@ -23,6 +24,9 @@ import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import { useMembresia } from '@/sesion/contexto-membresia'
 import { esStaff } from '@/sesion/membresia'
+import { fechaHoy } from '@/i18n/formato'
+import { guardarWod } from '@/wod/sin-senal'
+import { cargarWodDelDia } from '@/wod/wod-del-dia'
 import { useGym } from './contexto-gym'
 import { rutasAdmin, rutasAtleta } from './rutas'
 
@@ -31,7 +35,19 @@ type Enlace = { a: string; texto: keyof typeof es.nav; icono: LucideIcon; exacto
 /** Sección del atleta: contenido arriba y navegación fija abajo, pensada para el celular. */
 export function LayoutAtleta() {
   const { slug } = useGym()
-  const staff = esStaff(useMembresia())
+  const membresia = useMembresia()
+  const staff = esStaff(membresia)
+  const { gymId, id: miembroId } = membresia
+
+  // F4-08: al entrar con señal se guarda el WOD de hoy, para abrirlo después
+  // sin señal aunque el atleta no haya pasado por la pantalla del WOD.
+  useEffect(() => {
+    if (!navigator.onLine) return
+    cargarWodDelDia(gymId, miembroId, fechaHoy())
+      .then((d) => guardarWod(slug, d))
+      .catch(() => {})
+  }, [gymId, miembroId, slug])
+
   const enlaces: Enlace[] = [
     { a: rutasAtleta.inicio(slug), texto: 'inicio', icono: House, exacto: true },
     { a: rutasAtleta.reservas(slug), texto: 'reservas', icono: CalendarDays },

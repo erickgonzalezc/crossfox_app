@@ -1,70 +1,70 @@
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
+import { CalendarDays, ChevronLeft, ChevronRight, WifiOff } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Aviso } from '@/components/formulario'
 import { Button } from '@/components/ui/button'
 import { fechaHoy, formatearDiaSemana, sumarDias } from '@/i18n/formato'
-import { supabase } from '@/lib/supabase'
+import { useGym } from '@/rutas/contexto-gym'
 import { useMembresia } from '@/sesion/contexto-membresia'
-import { VistaWod } from '@/wod/vista-wod'
-import { COLUMNAS_WOD, type Wod } from '@/wod/wod'
+import { ListaWods } from '@/wod/lista-wods'
+import { esFallaDeRed, guardarWod, leerWod, type WodGuardado } from '@/wod/sin-senal'
+import { AvisoCopia } from '@/wod/wod-sin-senal'
+import { cargarWodDelDia } from '@/wod/wod-del-dia'
 
 /** Hasta dónde se puede ir hacia atrás. */
 const DIAS_ATRAS = 60
 
-type Datos = { wods: Wod[]; tipos: Map<string, string>; misTipos: Set<string> }
+/** Lo que se muestra: lo que llegó de la base o, sin señal, la copia guardada (F4-08). */
+type Datos = WodGuardado & { guardado: boolean }
 
 /**
  * /{gym}/wod (F4-04): el WOD del día para el atleta, pensado para el celular.
  * Muestra el de todas las clases y los de cada tipo; si el atleta reservó una
  * clase ese día, el de su tipo va primero. Se puede ir a días anteriores, nunca
  * a los futuros: la base no los entrega (F4-03), y aquí ni se ofrecen.
+ *
+ * F4-08: el WOD de hoy se guarda en el celular cada vez que carga; sin señal
+ * se muestra esa copia.
  */
 export function WodDelDia() {
   const { t } = useTranslation()
   const { gymId, id: miembroId } = useMembresia()
+  const { slug } = useGym()
   const [hoy] = useState(fechaHoy)
   const [dia, setDia] = useState(hoy)
   const [datos, setDatos] = useState<Datos | null>(null)
-  const [error, setError] = useState(false)
+  const [error, setError] = useState<'red' | 'otro' | null>(null)
   const selector = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     let vigente = true
-    Promise.all([
-      supabase.from('wods').select(COLUMNAS_WOD).eq('gym_id', gymId).eq('fecha', dia),
-      supabase.from('tipos_clase').select('id, nombre').eq('gym_id', gymId),
-      supabase.from('reservas').select('sesion_id').eq('miembro_id', miembroId).eq('fecha_local', dia).neq('estado', 'cancelada'),
-      supabase.from('sesiones').select('id, tipo_clase_id').eq('gym_id', gymId).eq('fecha_local', dia),
-    ]).then(([w, tc, r, s]) => {
-      if (!vigente) return
-      if (w.error || tc.error) return setError(true)
-      const mias = new Set((r.data ?? []).map((x) => x.sesion_id))
-      setDatos({
-        wods: w.data,
-        tipos: new Map(tc.data.map((x) => [x.id, x.nombre])),
-        misTipos: new Set((s.data ?? []).filter((x) => mias.has(x.id)).map((x) => x.tipo_clase_id)),
+    cargarWodDelDia(gymId, miembroId, dia)
+      .then((d) => {
+        if (!vigente) return
+        setError(null)
+        setDatos({ ...d, guardado: false })
+        if (dia === hoy) guardarWod(slug, d)
       })
-    })
+      .catch((e: { message?: string }) => {
+        if (!vigente) return
+        const copia = leerWod(slug)
+        if (esFallaDeRed(e) && copia?.fecha === dia) return setDatos({ ...copia, guardado: true })
+        setError(esFallaDeRed(e) ? 'red' : 'otro')
+      })
     return () => {
       vigente = false
     }
-  }, [gymId, miembroId, dia])
+  }, [gymId, miembroId, slug, dia, hoy])
 
-  if (error) return <Aviso tipo="error">{t('wod.errorCarga')}</Aviso>
-
-  // Primero el de la clase que reservé, luego el de todas, luego los demás tipos.
-  const orden = (w: Wod) => (w.tipo_clase_id && datos?.misTipos.has(w.tipo_clase_id) ? 0 : w.tipo_clase_id ? 2 : 1)
-  const wods = [...(datos?.wods ?? [])].sort((a, b) => orden(a) - orden(b))
-  const paraQuien = (w: Wod) =>
-    w.tipo_clase_id ? (datos?.tipos.get(w.tipo_clase_id) ?? '—') : t('editorWod.todasLasClases')
+  const copia = error === 'red' ? leerWod(slug) : null
   const minimo = sumarDias(hoy, -DIAS_ATRAS)
   const irA = (fecha: string) => {
     // Solo días permitidos: de hace 60 días a hoy.
     if (!fecha || fecha < minimo || fecha > hoy || fecha === dia) return
     setDia(fecha)
     setDatos(null)
+    setError(null)
   }
   const abrirCalendario = () => {
     const entrada = selector.current
@@ -131,16 +131,31 @@ export function WodDelDia() {
         </button>
       )}
 
+      {error === 'otro' && <Aviso tipo="error">{t('wod.errorCarga')}</Aviso>}
+      {error === 'red' && (
+        <div className="flex flex-col items-start gap-2 rounded-2xl border p-4 text-sm">
+          <p className="flex items-center gap-2 font-semibold">
+            <WifiOff aria-hidden className="size-4" />
+            {t('wod.sinSenalTitulo')}
+          </p>
+          <p className="text-muted-foreground">{t(copia ? 'wod.sinSenalOtroDia' : 'wod.sinSenalNada')}</p>
+          {copia && copia.fecha >= minimo && (
+            <Button variant="outline" className="h-10 rounded-xl" onClick={() => irA(copia.fecha)}>
+              {t('wod.verGuardado', { fecha: formatearDiaSemana(copia.fecha) })}
+            </Button>
+          )}
+        </div>
+      )}
+
+      {datos?.guardado && <AvisoCopia guardadoEn={datos.guardadoEn} />}
       {!datos ? (
-        <div className="h-96" aria-busy="true" />
-      ) : wods.length === 0 ? (
+        !error && <div className="h-96" aria-busy="true" />
+      ) : datos.wods.length === 0 ? (
         <p className="rounded-2xl border bg-card p-5 text-sm text-muted-foreground">
           {t(dia === hoy ? 'wod.sinWodHoy' : 'wod.sinWod')}
         </p>
       ) : (
-        wods.map((w) => (
-          <VistaWod key={w.id} wod={w} paraQuien={paraQuien(w)} className="rounded-2xl border bg-card p-4" />
-        ))
+        <ListaWods datos={datos} />
       )}
     </section>
   )

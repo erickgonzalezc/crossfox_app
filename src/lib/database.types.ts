@@ -1541,7 +1541,7 @@ export type Database = {
         Returns: string
       }
       copiar_wod: {
-        Args: { p_ciclo_id?: string; p_fecha: string | null; p_wod_id: string }
+        Args: { p_ciclo_id?: string; p_fecha: string; p_wod_id: string }
         Returns: string
       }
       crear_invitacion: {

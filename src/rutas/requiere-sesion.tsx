@@ -8,6 +8,9 @@ import { supabase } from '@/lib/supabase'
 import { useSesion } from '@/sesion/contexto-sesion'
 import { MembresiaContext, useMembresia } from '@/sesion/contexto-membresia'
 import { cargarMiMembresia, esStaff, type MiMembresia } from '@/sesion/membresia'
+import { fechaHoy } from '@/i18n/formato'
+import { esFallaDeRed, leerWod } from '@/wod/sin-senal'
+import { WodSinSenal } from '@/wod/wod-sin-senal'
 import { useGym } from './contexto-gym'
 import { rutasAtleta } from './rutas'
 
@@ -18,12 +21,16 @@ import { rutasAtleta } from './rutas'
  */
 export function RequiereSesion() {
   const sesion = useSesion()
-  const { slug } = useGym()
+  const { slug, nombre } = useGym()
 
   if (sesion.estado === 'cargando') {
     return <Cargando />
   }
   if (sesion.estado === 'sin-sesion') {
+    // F4-08: sin señal, la sesión guardada no se puede renovar; si hay un WOD
+    // guardado en el celular (se borra al cerrar sesión), se muestra ese.
+    const copia = !navigator.onLine ? leerWod(slug) : null
+    if (copia) return <WodSinSenal gym={nombre} copia={copia} hoy={fechaHoy()} />
     return <Navigate to={rutasAtleta.entrar(slug)} replace />
   }
   // key: otra cuenta u otro gym vuelven a cargar la membresía desde cero.
@@ -31,7 +38,10 @@ export function RequiereSesion() {
   return <ConMembresia key={`${slug}:${usuarioId}`} slug={slug} usuarioId={usuarioId} />
 }
 
-type Carga = { estado: 'cargando' } | { estado: 'lista'; membresia: MiMembresia | null } | { estado: 'error' }
+type Carga =
+  | { estado: 'cargando' }
+  | { estado: 'lista'; membresia: MiMembresia | null }
+  | { estado: 'error'; deRed: boolean }
 
 function ConMembresia({ slug, usuarioId }: { slug: string; usuarioId: string }) {
   const [carga, setCarga] = useState<Carga>({ estado: 'cargando' })
@@ -40,7 +50,7 @@ function ConMembresia({ slug, usuarioId }: { slug: string; usuarioId: string }) 
     let vigente = true
     cargarMiMembresia(slug, usuarioId)
       .then((membresia) => vigente && setCarga({ estado: 'lista', membresia }))
-      .catch(() => vigente && setCarga({ estado: 'error' }))
+      .catch((e: { message?: string }) => vigente && setCarga({ estado: 'error', deRed: esFallaDeRed(e) }))
     return () => {
       vigente = false
     }
@@ -50,6 +60,7 @@ function ConMembresia({ slug, usuarioId }: { slug: string; usuarioId: string }) 
     return <Cargando />
   }
   if (carga.estado === 'error') {
+    if (carga.deRed && leerWod(slug)) return <SinSenal slug={slug} />
     return <ErrorMembresia />
   }
   if (!carga.membresia || carga.membresia.estado === 'inactivo') {
@@ -100,6 +111,13 @@ function ErrorMembresia() {
       </Button>
     </PantallaAcceso>
   )
+}
+
+/** F4-08: sin señal, el WOD guardado en vez del error. */
+function SinSenal({ slug }: { slug: string }) {
+  const { nombre } = useGym()
+  const copia = leerWod(slug)
+  return copia ? <WodSinSenal gym={nombre} copia={copia} hoy={fechaHoy()} /> : <ErrorMembresia />
 }
 
 const Cargando = () => <div className="min-h-svh" aria-busy="true" />
