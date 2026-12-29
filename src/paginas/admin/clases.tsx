@@ -1,4 +1,4 @@
-import { Pencil, Plus, Power, RotateCcw } from 'lucide-react'
+import { Ban, Pencil, Plus, Power, RotateCcw } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -189,7 +189,7 @@ export function Clases() {
       )}
 
       {datos && vigentes.length > 0 && (
-        <ProximasSesiones tipos={datos.tipos} staff={datos.staff} recargas={recargas} />
+        <ProximasSesiones tipos={datos.tipos} staff={datos.staff} recargas={recargas} admin={admin} />
       )}
 
       {/* Con tipos ya creados, se manejan al final; sin ninguno, arriba. */}
@@ -211,44 +211,123 @@ type Sesion = {
   coach_id: string | null
   cupo: number
   estado: string
+  motivo_cancelacion: string | null
+  modificada: boolean
+  plantilla_id: string | null
 }
 
+const COLUMNAS_SESION =
+  'id, fecha_local, inicia_en, termina_en, tipo_clase_id, coach_id, cupo, estado, motivo_cancelacion, modificada, plantilla_id'
+
+/** "AAAA-MM-DD" n días después de `fecha`. */
+const sumarDias = (fecha: string, n: number) => {
+  const [a, m, d] = fecha.split('-').map(Number)
+  return new Date(Date.UTC(a, m - 1, d + n)).toISOString().slice(0, 10)
+}
+
+/** "HH:MM" en la hora del gym, para un instante. */
+const horaLocal = (instante: string) =>
+  new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'America/Costa_Rica' })
+    .format(new Date(instante))
+
 /**
- * Las sesiones de los próximos 7 días (F3-02): se crean solas cada día desde
- * el horario, 14 días adelante. Aquí se ve que ya están.
+ * Las sesiones de esta semana o la siguiente (F3-02): se crean solas cada día
+ * desde el horario, 14 días adelante. Una sesión se abre para cambiarla,
+ * cancelarla o reactivarla (F3-03); el coach solo cambia quién la da.
  */
-function ProximasSesiones({ tipos, staff, recargas }: { tipos: TipoClase[]; staff: Persona[]; recargas: number }) {
+function ProximasSesiones({
+  tipos,
+  staff,
+  recargas,
+  admin,
+}: {
+  tipos: TipoClase[]
+  staff: Persona[]
+  recargas: number
+  admin: boolean
+}) {
   const { t } = useTranslation()
   const { gymId } = useMembresia()
+  const [hoy] = useState(fechaHoy)
+  const [semana, setSemana] = useState<0 | 1>(0)
   const [sesiones, setSesiones] = useState<Sesion[] | null>(null)
+  const [abierta, setAbierta] = useState<string | 'nueva' | null>(null)
+  const [propias, setPropias] = useState(0)
 
   useEffect(() => {
     let vigente = true
-    const hoy = fechaHoy()
-    const [a, m, d] = hoy.split('-').map(Number)
-    const hasta = new Date(Date.UTC(a, m - 1, d + 6)).toISOString().slice(0, 10)
     supabase
       .from('sesiones')
-      .select('id, fecha_local, inicia_en, termina_en, tipo_clase_id, coach_id, cupo, estado')
+      .select(COLUMNAS_SESION)
       .eq('gym_id', gymId)
-      .gte('fecha_local', hoy)
-      .lte('fecha_local', hasta)
+      .gte('fecha_local', sumarDias(hoy, semana * 7))
+      .lte('fecha_local', sumarDias(hoy, semana * 7 + 6))
       .order('inicia_en')
       .then(({ data }) => vigente && setSesiones(data ?? []))
     return () => {
       vigente = false
     }
-  }, [gymId, recargas])
+  }, [gymId, hoy, semana, recargas, propias])
+
+  const alTerminar = (cambio: boolean) => {
+    setAbierta(null)
+    if (cambio) setPropias((n) => n + 1)
+  }
 
   if (!sesiones) return null
   const fechas = [...new Set(sesiones.map((s) => s.fecha_local))]
+  const seleccionada = sesiones.find((s) => s.id === abierta)
 
   return (
     <section className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
         <h2 className="titulo text-2xl">{t('clases.proximasTitulo')}</h2>
-        <p className="text-sm text-muted-foreground">{t('clases.proximasDetalle')}</p>
+        <p className="text-sm text-muted-foreground">
+          {t('clases.proximasDetalle')} {t(admin ? 'clases.proximasAyudaAdmin' : 'clases.proximasAyudaCoach')}
+        </p>
       </div>
+
+      <div className="flex flex-wrap gap-2">
+        {([0, 1] as const).map((n) => (
+          <button
+            key={n}
+            type="button"
+            aria-pressed={semana === n}
+            onClick={() => {
+              setSemana(n)
+              setAbierta(null)
+            }}
+            className={cn(
+              'h-9 rounded-full border px-3 text-sm',
+              semana === n ? 'border-primary bg-primary text-primary-foreground' : 'text-muted-foreground',
+            )}
+          >
+            {t(n === 0 ? 'clases.estaSemana' : 'clases.semanaSiguiente')}
+          </button>
+        ))}
+        {admin && abierta !== 'nueva' && (
+          <Button variant="outline" className="h-9 rounded-full" onClick={() => setAbierta('nueva')}>
+            <Plus aria-hidden />
+            {t('clases.especial')}
+          </Button>
+        )}
+      </div>
+
+      {abierta === 'nueva' && (
+        <EditorSesion tipos={tipos} staff={staff} admin hoy={hoy} alTerminar={alTerminar} />
+      )}
+      {seleccionada && (
+        <EditorSesion
+          key={seleccionada.id}
+          sesion={seleccionada}
+          tipos={tipos}
+          staff={staff}
+          admin={admin}
+          hoy={hoy}
+          alTerminar={alTerminar}
+        />
+      )}
+
       {fechas.length === 0 && <p className="text-sm text-muted-foreground">{t('clases.sinProximas')}</p>}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {fechas.map((fecha) => {
@@ -260,16 +339,44 @@ function ProximasSesiones({ tipos, staff, recargas }: { tipos: TipoClase[]; staf
                 {delDia.map((s) => {
                   const tipo = tipos.find((tc) => tc.id === s.tipo_clase_id)
                   const coach = staff.find((p) => p.id === s.coach_id)
+                  const cancelada = s.estado === 'cancelada'
+                  const empezo = new Date(s.inicia_en) <= new Date()
                   return (
-                    <li key={s.id} className={cn('flex items-center gap-2', s.estado === 'cancelada' && 'line-through opacity-60')}>
-                      <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ backgroundColor: tipo?.color }} />
-                      <span>
-                        {formatearHora(new Date(s.inicia_en))} · {tipo?.nombre ?? '—'}
-                        <span className="text-muted-foreground">
-                          {' · '}
-                          {coach?.nombre ?? t('clases.sinCoach')} · {t('clases.cupoDe', { count: s.cupo })}
+                    <li key={s.id}>
+                      <button
+                        type="button"
+                        disabled={empezo}
+                        aria-pressed={abierta === s.id}
+                        onClick={() => setAbierta(abierta === s.id ? null : s.id)}
+                        className={cn(
+                          'flex w-full items-start gap-2 rounded-lg px-1.5 py-1 text-left enabled:hover:bg-background/60',
+                          abierta === s.id && 'bg-background/60',
+                          empezo && 'opacity-60',
+                        )}
+                      >
+                        <span
+                          aria-hidden
+                          className="mt-1.5 size-2 shrink-0 rounded-full"
+                          style={{ backgroundColor: tipo?.color }}
+                        />
+                        <span className={cn(cancelada && 'line-through opacity-70')}>
+                          {formatearHora(new Date(s.inicia_en))} · {tipo?.nombre ?? '—'}
+                          <span className="text-muted-foreground">
+                            {' · '}
+                            {coach?.nombre ?? t('clases.sinCoach')} · {t('clases.cupoDe', { count: s.cupo })}
+                          </span>
                         </span>
-                      </span>
+                      </button>
+                      {cancelada && (
+                        <p className="px-1.5 text-xs text-destructive">
+                          {t('clases.canceladaPor', { motivo: s.motivo_cancelacion })}
+                        </p>
+                      )}
+                      {!cancelada && (s.modificada || !s.plantilla_id) && (
+                        <p className="px-1.5 text-xs text-info">
+                          {t(s.plantilla_id ? 'clases.cambiada' : 'clases.especialMarca')}
+                        </p>
+                      )}
                     </li>
                   )
                 })}
@@ -278,6 +385,276 @@ function ProximasSesiones({ tipos, staff, recargas }: { tipos: TipoClase[]; staf
           )
         })}
       </div>
+    </section>
+  )
+}
+
+/**
+ * Cambiar una sesión (o crear una especial, sin `sesion`). El admin cambia
+ * todo, la cancela o la reactiva; el coach solo cambia quién la da.
+ */
+function EditorSesion({
+  sesion,
+  tipos,
+  staff,
+  admin,
+  hoy,
+  alTerminar,
+}: {
+  sesion?: Sesion
+  tipos: TipoClase[]
+  staff: Persona[]
+  admin: boolean
+  hoy: string
+  alTerminar: (cambio: boolean) => void
+}) {
+  const { t } = useTranslation()
+  const { gymId } = useMembresia()
+  const duracionActual = sesion
+    ? Math.round((Date.parse(sesion.termina_en) - Date.parse(sesion.inicia_en)) / 60_000)
+    : 60
+  const [fecha, setFecha] = useState(sesion?.fecha_local ?? sumarDias(hoy, 1))
+  const [hora, setHora] = useState(sesion ? horaLocal(sesion.inicia_en) : '06:00')
+  const [duracion, setDuracion] = useState(String(duracionActual))
+  const [tipoId, setTipoId] = useState(sesion?.tipo_clase_id ?? tipos.find((tc) => tc.activo)?.id ?? '')
+  const [coachId, setCoachId] = useState(sesion?.coach_id ?? '')
+  const [cupo, setCupo] = useState(String(sesion?.cupo ?? 15))
+  const [motivo, setMotivo] = useState('')
+  const [cancelando, setCancelando] = useState(false)
+  const [ocupado, setOcupado] = useState(false)
+  const [aviso, setAviso] = useState<'invalida' | 'error' | null>(null)
+  const cancelada = sesion?.estado === 'cancelada'
+  const opcionesTipo = tipos.filter((tc) => tc.activo || tc.id === sesion?.tipo_clase_id)
+
+  async function correr(llamada: PromiseLike<{ error: { code: string } | null }>) {
+    setOcupado(true)
+    setAviso(null)
+    const { error } = await llamada
+    setOcupado(false)
+    if (error) {
+      setAviso(error.code === '22023' ? 'invalida' : 'error')
+      return
+    }
+    alTerminar(true)
+  }
+
+  function guardar(evento: FormEvent) {
+    evento.preventDefault()
+    const coach = coachId || undefined
+    if (!sesion) {
+      void correr(
+        supabase.rpc('crear_sesion', {
+          p_gym_id: gymId,
+          p_fecha: fecha,
+          p_hora: hora,
+          p_duracion_min: Number(duracion),
+          p_tipo_clase_id: tipoId,
+          p_cupo: Number(cupo),
+          p_coach_id: coach,
+        }),
+      )
+    } else if (admin) {
+      void correr(
+        supabase.rpc('modificar_sesion', {
+          p_sesion_id: sesion.id,
+          p_hora: hora,
+          p_duracion_min: Number(duracion),
+          p_tipo_clase_id: tipoId,
+          p_cupo: Number(cupo),
+          p_coach_id: coach,
+        }),
+      )
+    } else {
+      // Sin coach: la función recibe null.
+      void correr(supabase.rpc('cambiar_coach_sesion', { p_sesion_id: sesion.id, p_coach_id: coachId || null! }))
+    }
+  }
+
+  const selectorCoach = (
+    <label className="flex flex-1 flex-col gap-1.5 text-sm font-semibold">
+      {t('clases.coach')}
+      <select
+        value={coachId}
+        onChange={(e) => setCoachId(e.target.value)}
+        className="h-11 rounded-[10px] border bg-background px-3 text-[15px] font-normal"
+      >
+        <option value="">{t('clases.sinCoach')}</option>
+        {staff.map((s) => (
+          <option key={s.id} value={s.id}>
+            {s.nombre}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+
+  return (
+    <section className="flex max-w-2xl flex-col gap-4 rounded-2xl border bg-card p-5">
+      <div className="flex flex-col gap-1">
+        <h3 className="titulo text-xl">
+          {sesion
+            ? `${formatearFecha(new Date(sesion.inicia_en))} · ${formatearHora(new Date(sesion.inicia_en))}`
+            : t('clases.especialTitulo')}
+        </h3>
+        <p className="text-sm text-muted-foreground">
+          {t(!sesion ? 'clases.especialAyuda' : admin ? 'clases.sesionAyuda' : 'clases.sesionAyudaCoach')}
+        </p>
+      </div>
+
+      {cancelada ? (
+        <div className="flex flex-col gap-3">
+          <p className="text-sm text-destructive">{t('clases.canceladaPor', { motivo: sesion?.motivo_cancelacion })}</p>
+          <div className="flex flex-wrap gap-2">
+            {admin && sesion && (
+              <Button
+                className="h-10 rounded-xl font-bold"
+                disabled={ocupado}
+                onClick={() => void correr(supabase.rpc('reactivar_sesion', { p_sesion_id: sesion.id }))}
+              >
+                <RotateCcw aria-hidden />
+                {t('clases.reactivarSesion')}
+              </Button>
+            )}
+            <Button variant="ghost" className="h-10 rounded-xl" onClick={() => alTerminar(false)}>
+              {t('clases.cerrar')}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <form onSubmit={guardar} className="flex flex-col gap-4">
+          {admin ? (
+            <>
+              <div className="flex gap-3">
+                {!sesion && (
+                  <div className="flex-1">
+                    <Campo
+                      etiqueta={t('clases.fecha')}
+                      type="date"
+                      required
+                      min={hoy}
+                      max={sumarDias(hoy, 90)}
+                      value={fecha}
+                      onChange={(e) => setFecha(e.target.value)}
+                    />
+                  </div>
+                )}
+                <div className="flex-1">
+                  <Campo
+                    etiqueta={t('clases.hora')}
+                    type="time"
+                    step={300}
+                    required
+                    value={hora}
+                    onChange={(e) => setHora(e.target.value)}
+                  />
+                </div>
+                <div className="flex-1">
+                  <Campo
+                    etiqueta={t('clases.duracion')}
+                    type="number"
+                    inputMode="numeric"
+                    min={DURACION.min}
+                    max={DURACION.max}
+                    step={5}
+                    required
+                    value={duracion}
+                    onChange={(e) => setDuracion(e.target.value)}
+                  />
+                </div>
+              </div>
+              {/^\d{2}:\d{2}/.test(hora) && Number(duracion) > 0 && (
+                <p role="status" className="-mt-2 text-sm font-semibold">
+                  {t('clases.vistaHora', {
+                    inicio: formatearHoraDelDia(hora),
+                    fin: formatearHoraDelDia(sumarMinutos(hora, Number(duracion))),
+                  })}
+                </p>
+              )}
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <label className="flex flex-1 flex-col gap-1.5 text-sm font-semibold">
+                  {t('clases.tipo')}
+                  <select
+                    value={tipoId}
+                    onChange={(e) => setTipoId(e.target.value)}
+                    className="h-11 rounded-[10px] border bg-background px-3 text-[15px] font-normal"
+                  >
+                    {opcionesTipo.map((tc) => (
+                      <option key={tc.id} value={tc.id}>
+                        {tc.nombre}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {selectorCoach}
+              </div>
+              <Campo
+                etiqueta={t('clases.cupo')}
+                type="number"
+                inputMode="numeric"
+                min={CUPO.min}
+                max={CUPO.max}
+                required
+                value={cupo}
+                onChange={(e) => setCupo(e.target.value)}
+              />
+            </>
+          ) : (
+            selectorCoach
+          )}
+
+          {aviso === 'invalida' && <Aviso tipo="error">{t('clases.sesionInvalida')}</Aviso>}
+          {aviso === 'error' && <Aviso tipo="error">{t('clases.error')}</Aviso>}
+
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" className="h-10 rounded-xl font-bold" disabled={ocupado || !tipoId}>
+              {t(ocupado ? 'auth.enviando' : sesion ? 'clases.guardar' : 'clases.crearEspecial')}
+            </Button>
+            {admin && sesion && !cancelando && (
+              <Button type="button" variant="outline" className="h-10 rounded-xl" onClick={() => setCancelando(true)}>
+                <Ban aria-hidden />
+                {t('clases.cancelarSesion')}
+              </Button>
+            )}
+            <Button type="button" variant="ghost" className="h-10 rounded-xl" onClick={() => alTerminar(false)}>
+              {t('clases.cerrar')}
+            </Button>
+          </div>
+        </form>
+      )}
+
+      {cancelando && sesion && !cancelada && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            void correr(supabase.rpc('cancelar_sesion', { p_sesion_id: sesion.id, p_motivo: motivo.trim() }))
+          }}
+          className="flex flex-col gap-3 rounded-xl border border-destructive p-4"
+        >
+          <Campo
+            etiqueta={t('clases.motivo')}
+            ayuda={t('clases.motivoAyuda')}
+            required
+            minLength={3}
+            maxLength={300}
+            placeholder={t('clases.motivoEjemplo')}
+            value={motivo}
+            onChange={(e) => setMotivo(e.target.value)}
+          />
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="submit"
+              variant="destructive"
+              className="h-10 rounded-xl font-bold"
+              disabled={ocupado || motivo.trim().length < 3}
+            >
+              {t('clases.confirmarCancelar')}
+            </Button>
+            <Button type="button" variant="ghost" className="h-10 rounded-xl" onClick={() => setCancelando(false)}>
+              {t('clases.noCancelar')}
+            </Button>
+          </div>
+        </form>
+      )}
     </section>
   )
 }

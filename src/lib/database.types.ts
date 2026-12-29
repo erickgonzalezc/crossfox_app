@@ -787,6 +787,8 @@ export type Database = {
       }
       sesiones: {
         Row: {
+          cancelada_en: string | null
+          cancelada_por: string | null
           coach_id: string | null
           creado_en: string
           cupo: number
@@ -795,12 +797,16 @@ export type Database = {
           gym_id: string
           id: string
           inicia_en: string
+          modificada: boolean
           motivo_cancelacion: string | null
           plantilla_id: string | null
           termina_en: string
           tipo_clase_id: string
         }
+        ComputedFields: never
         Insert: {
+          cancelada_en?: string | null
+          cancelada_por?: string | null
           coach_id?: string | null
           creado_en?: string
           cupo: number
@@ -809,12 +815,15 @@ export type Database = {
           gym_id: string
           id?: string
           inicia_en: string
+          modificada?: boolean
           motivo_cancelacion?: string | null
           plantilla_id?: string | null
           termina_en: string
           tipo_clase_id: string
         }
         Update: {
+          cancelada_en?: string | null
+          cancelada_por?: string | null
           coach_id?: string | null
           creado_en?: string
           cupo?: number
@@ -823,12 +832,42 @@ export type Database = {
           gym_id?: string
           id?: string
           inicia_en?: string
+          modificada?: boolean
           motivo_cancelacion?: string | null
           plantilla_id?: string | null
           termina_en?: string
           tipo_clase_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "sesiones_gym_id_coach_id_fkey"
+            columns: ["gym_id", "coach_id"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
+          },
+          {
+            foreignKeyName: "sesiones_gym_id_fkey"
+            columns: ["gym_id"]
+            isOneToOne: false
+            referencedRelation: "gyms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sesiones_gym_id_plantilla_id_fkey"
+            columns: ["gym_id", "plantilla_id"]
+            isOneToOne: false
+            referencedRelation: "plantillas_clase"
+            referencedColumns: ["gym_id", "id"]
+          },
+          {
+            foreignKeyName: "sesiones_gym_id_tipo_clase_id_fkey"
+            columns: ["gym_id", "tipo_clase_id"]
+            isOneToOne: false
+            referencedRelation: "tipos_clase"
+            referencedColumns: ["gym_id", "id"]
+          },
+        ]
       }
       solicitudes_datos: {
         Row: {
@@ -954,8 +993,16 @@ export type Database = {
         Args: { p_estado?: string; p_miembro_id: string; p_roles: string[] }
         Returns: undefined
       }
+      cambiar_coach_sesion: {
+        Args: { p_coach_id: string; p_sesion_id: string }
+        Returns: undefined
+      }
       cancelar_membresia: {
         Args: { p_membresia_id: string }
+        Returns: undefined
+      }
+      cancelar_sesion: {
+        Args: { p_motivo: string; p_sesion_id: string }
         Returns: undefined
       }
       codigo_registro_valido: {
@@ -975,6 +1022,18 @@ export type Database = {
       }
       crear_invitacion: {
         Args: { p_correo: string; p_gym_id: string; p_roles: string[] }
+        Returns: string
+      }
+      crear_sesion: {
+        Args: {
+          p_coach_id?: string
+          p_cupo: number
+          p_duracion_min: number
+          p_fecha: string
+          p_gym_id: string
+          p_hora: string
+          p_tipo_clase_id: string
+        }
         Returns: string
       }
       dias_congelables: {
@@ -1047,6 +1106,17 @@ export type Database = {
           roles: string[]
         }[]
       }
+      modificar_sesion: {
+        Args: {
+          p_coach_id?: string
+          p_cupo: number
+          p_duracion_min: number
+          p_hora: string
+          p_sesion_id: string
+          p_tipo_clase_id: string
+        }
+        Returns: undefined
+      }
       pedir_eliminacion: { Args: { p_gym_id: string }; Returns: string }
       periodo_de_pago: {
         Args: { p_fecha: string; p_miembro_id: string; p_plan_id: string }
@@ -1055,6 +1125,7 @@ export type Database = {
           inicio: string
         }[]
       }
+      reactivar_sesion: { Args: { p_sesion_id: string }; Returns: undefined }
       rechazar_pago: {
         Args: { p_motivo: string; p_pago_id: string }
         Returns: undefined
