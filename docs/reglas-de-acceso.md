@@ -96,7 +96,8 @@ El `(select ...)` alrededor de cada función no es decorativo: hace que Postgres
 
 | Tabla | Atleta | Coach | Admin |
 |---|---|---|---|
-| `tipos_clase`, `plantillas_clase`, `feriados` | L | L | L, C, E |
+| `tipos_clase`, `plantillas_clase` | L | L | L, C, E |
+| `feriados` | L | L | L; registrar y quitar por F |
 | `sesiones` | L | L; cambiar coach por F | L; cancelar o modificar por F |
 | `reservas` | L propio; reservar y cancelar por F | L de sus clases; reservar, cancelar y pasar lista por F | L; todo por F |
 | `reservas_recurrentes` | L, C, E, B propio | — | L |

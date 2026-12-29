@@ -614,5 +614,22 @@
     "noCancelar": "No cancelar",
     "cerrar": "Cerrar",
     "sesionInvalida": "Revisa los datos: la hora no puede haber pasado, y el coach y el tipo de clase tienen que estar activos."
+  },
+  "feriados": {
+    "titulo": "Feriados",
+    "detalleAdmin": "Un feriado cancela todas las clases de ese día en un paso, con su nombre como motivo, y el horario ya no crea clases esa fecha.",
+    "detalleCoach": "Días sin clases. Solo el admin los cambia.",
+    "fecha": "Fecha",
+    "nombre": "Nombre",
+    "nombreEjemplo": "Año Nuevo",
+    "registrar": "Cerrar el día",
+    "cerrarDia": "Cerrar este día",
+    "ayuda": "Se puede registrar con meses de anticipación. Si ese día quieres dar una clase igual, créala con \"Clase especial\". Quitar el feriado devuelve las clases que canceló.",
+    "listo_one": "Listo: se canceló {{count}} clase.",
+    "listo_other": "Listo: se cancelaron {{count}} clases.",
+    "repetido": "Ese día ya es feriado.",
+    "invalido": "La fecha va de hoy a un año adelante, y el nombre debe tener al menos 2 letras.",
+    "quitar": "Quitar",
+    "confirmarQuitar": "¿Quitar el feriado \"{{nombre}}\"? Las clases que canceló vuelven a quedar programadas."
   }
 }
