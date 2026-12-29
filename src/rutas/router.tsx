@@ -13,6 +13,7 @@ import { MisDatos } from '@/paginas/mis-datos'
 import { InicioApp } from '@/paginas/inicio-app'
 import { ErrorDeRuta, NoEncontrado } from '@/paginas/no-encontrado'
 import { NuevaClave } from '@/paginas/nueva-clave'
+import { Pagos } from '@/paginas/pagos'
 import { Pendiente } from '@/paginas/pendiente'
 import { Perfil } from '@/paginas/perfil'
 import { Recuperar } from '@/paginas/recuperar'
@@ -53,7 +54,7 @@ export const router = createBrowserRouter([
                   { path: 'perfil/contactos', Component: ContactosEmergencia },
                   { path: 'perfil/datos', Component: MisDatos },
                   { path: 'perfil/consentimientos', Component: Consentimientos },
-                  { path: 'pagos', element: <Pendiente pantalla="pagos" ticket="F2-09" /> },
+                  { path: 'pagos', Component: Pagos },
                 ],
               },
               {

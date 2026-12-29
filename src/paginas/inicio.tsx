@@ -8,6 +8,8 @@ import { buttonVariants } from '@/components/ui/button'
 import type es from '@/i18n/textos/es.json'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
+import { useMiPlan } from '@/pagos/mi-plan'
+import { TarjetaMiPlan } from '@/pagos/tarjeta-mi-plan'
 import { useGym } from '@/rutas/contexto-gym'
 import { rutasAtleta } from '@/rutas/rutas'
 import { useMembresia } from '@/sesion/contexto-membresia'
@@ -27,14 +29,16 @@ type Carga = { estado: 'cargando' } | { estado: 'listo'; nombre: string; faltan:
 
 /**
  * /{gym}: inicio del atleta. Mientras el perfil no esté completo es la
- * bienvenida (F1-14): muestra lo que falta y no deja reservar. El resto del
- * inicio (próxima clase, WOD del día) llega con las fases 3 y 4.
+ * bienvenida (F1-14): muestra lo que falta y no deja reservar. También muestra
+ * el plan y lleva a reportar el pago (F2-05). El resto del inicio (próxima
+ * clase, WOD del día) llega con las fases 3 y 4.
  */
 export function Inicio() {
   const { t } = useTranslation()
   const gym = useGym()
   const membresia = useMembresia()
   const [carga, setCarga] = useState<Carga>({ estado: 'cargando' })
+  const miPlan = useMiPlan()
 
   useEffect(() => {
     let vigente = true
@@ -59,6 +63,13 @@ export function Inicio() {
   const completo = carga.faltan.length === 0
   const hechos = REQUISITOS.length - REQUISITOS.filter((r) => carga.faltan.includes(r.requisito)).length
   const pendiente = membresia.estado === 'pendiente'
+  const conPlan = miPlan.plan?.actual != null
+  const puedeReservar = completo && !pendiente && conPlan
+  const porQueNo = !completo
+    ? 'bienvenida.reservarIncompleto'
+    : pendiente
+      ? 'bienvenida.reservarPendiente'
+      : 'bienvenida.reservarSinPlan'
 
   return (
     <section className="mx-auto flex w-full max-w-md flex-col gap-5">
@@ -86,6 +97,8 @@ export function Inicio() {
           {t(completo ? 'bienvenida.cuentaPendienteCompleto' : 'bienvenida.cuentaPendiente', { gym: gym.nombre })}
         </p>
       )}
+
+      {miPlan.plan && <TarjetaMiPlan plan={miPlan.plan} />}
 
       {!completo && (
         <div className="flex flex-col gap-3 rounded-2xl border bg-card p-5">
@@ -126,8 +139,9 @@ export function Inicio() {
         </div>
       )}
 
-      {/* Reservar exige el perfil completo (y en la fase 3, la cuenta activa con plan). */}
-      {completo && !pendiente ? (
+      {/* Reservar exige el perfil completo, la cuenta activa y una membresía vigente.
+          En la fase 3, reservar_clase() lo vuelve a revisar en la base. */}
+      {puedeReservar ? (
         <Link
           to={rutasAtleta.reservas(gym.slug)}
           className={buttonVariants({ className: 'h-13 w-full rounded-[14px] text-[15px] font-bold' })}
@@ -147,7 +161,7 @@ export function Inicio() {
             {t('bienvenida.reservar')}
           </button>
           <p id="por-que-no-reservar" className="text-center text-sm text-muted-foreground">
-            {t(completo ? 'bienvenida.reservarPendiente' : 'bienvenida.reservarIncompleto')}
+            {t(porQueNo)}
           </p>
         </div>
       )}

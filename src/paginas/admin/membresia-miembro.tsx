@@ -1,4 +1,4 @@
-import { CalendarPlus } from 'lucide-react'
+import { Banknote, CalendarPlus } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -29,7 +29,7 @@ export function MembresiaMiembro({
   alCambiar: () => void
 }) {
   const { t } = useTranslation()
-  const [abierto, setAbierto] = useState(false)
+  const [abierto, setAbierto] = useState<'asignar' | 'efectivo' | null>(null)
   const [hoy] = useState(fechaHoy)
 
   const propias = membresias.filter((m) => m.miembro_id === miembroId)
@@ -70,19 +70,35 @@ export function MembresiaMiembro({
           ))}
         </span>
         {!inactivo && !abierto && (
-          <Button variant="outline" className="h-9 rounded-full" onClick={() => setAbierto(true)}>
-            <CalendarPlus aria-hidden />
-            {t(actual ? 'membresia.renovar' : 'membresia.asignar')}
-          </Button>
+          <span className="flex flex-wrap gap-2">
+            <Button variant="outline" className="h-9 rounded-full" onClick={() => setAbierto('efectivo')}>
+              <Banknote aria-hidden />
+              {t('membresia.efectivo')}
+            </Button>
+            <Button variant="outline" className="h-9 rounded-full" onClick={() => setAbierto('asignar')}>
+              <CalendarPlus aria-hidden />
+              {t(actual ? 'membresia.renovar' : 'membresia.asignar')}
+            </Button>
+          </span>
         )}
       </div>
 
-      {abierto && (
+      {abierto === 'asignar' && (
         <FormularioAsignar
           miembroId={miembroId}
           planes={planes}
           alTerminar={(cambio) => {
-            setAbierto(false)
+            setAbierto(null)
+            if (cambio) alCambiar()
+          }}
+        />
+      )}
+      {abierto === 'efectivo' && (
+        <FormularioEfectivo
+          miembroId={miembroId}
+          planes={planes}
+          alTerminar={(cambio) => {
+            setAbierto(null)
             if (cambio) alCambiar()
           }}
         />
@@ -197,6 +213,139 @@ function FormularioAsignar({
       <div className="flex flex-wrap gap-2">
         <Button type="submit" className="h-10 rounded-xl font-bold" disabled={ocupado || !planId || !inicio}>
           {t(ocupado ? 'auth.enviando' : 'membresia.confirmar')}
+        </Button>
+        <Button type="button" variant="ghost" className="h-10 rounded-xl" onClick={() => alTerminar(false)}>
+          {t('membresia.cerrar')}
+        </Button>
+      </div>
+    </form>
+  )
+}
+
+/**
+ * Pago en efectivo (decisión del dueño del gym, 2026-12-28): el admin lo
+ * registra, queda aprobado y renueva la membresía en el mismo paso, con la
+ * fecha de inicio de las reglas de renovación según el día del pago.
+ */
+function FormularioEfectivo({
+  miembroId,
+  planes,
+  alTerminar,
+}: {
+  miembroId: string
+  planes: PlanActivo[]
+  alTerminar: (cambio: boolean) => void
+}) {
+  const { t } = useTranslation()
+  const [hoy] = useState(fechaHoy)
+  const [planId, setPlanId] = useState(planes[0]?.id ?? '')
+  const [monto, setMonto] = useState(planes[0] ? String(planes[0].precio) : '')
+  const [fecha, setFecha] = useState(hoy)
+  const [periodo, setPeriodo] = useState<{ clave: string; inicio: string; fin: string } | null>(null)
+  const [ocupado, setOcupado] = useState(false)
+  const [aviso, setAviso] = useState<'traslape' | 'error' | null>(null)
+  const plan = planes.find((p) => p.id === planId)
+
+  useEffect(() => {
+    if (!planId || !fecha) return
+    let vigente = true
+    supabase
+      .rpc('periodo_de_pago', { p_miembro_id: miembroId, p_plan_id: planId, p_fecha: fecha })
+      .then(({ data }) => {
+        const fila = data?.[0]
+        if (vigente && fila) setPeriodo({ clave: `${planId}:${fecha}`, ...fila })
+      })
+    return () => {
+      vigente = false
+    }
+  }, [miembroId, planId, fecha])
+
+  function elegirPlan(id: string) {
+    setPlanId(id)
+    const elegido = planes.find((p) => p.id === id)
+    if (elegido) setMonto(String(elegido.precio))
+  }
+
+  async function registrar(evento: FormEvent) {
+    evento.preventDefault()
+    setOcupado(true)
+    setAviso(null)
+    const { error } = await supabase.rpc('registrar_pago_efectivo', {
+      p_miembro_id: miembroId,
+      p_plan_id: planId,
+      p_monto: Number(monto),
+      p_fecha_pago: fecha,
+    })
+    setOcupado(false)
+    if (error) {
+      setAviso(error.code === '23P01' ? 'traslape' : 'error')
+      return
+    }
+    alTerminar(true)
+  }
+
+  if (planes.length === 0) {
+    return (
+      <p className="text-muted-foreground">
+        {t('membresia.sinPlanes')}{' '}
+        <button type="button" className="underline" onClick={() => alTerminar(false)}>
+          {t('membresia.cerrar')}
+        </button>
+      </p>
+    )
+  }
+
+  return (
+    <form onSubmit={registrar} className="flex flex-col gap-3">
+      <p className="text-muted-foreground">{t('membresia.efectivoAyuda')}</p>
+      <label className="flex flex-col gap-1.5 text-sm font-semibold">
+        {t('membresia.plan')}
+        <select
+          value={planId}
+          onChange={(e) => elegirPlan(e.target.value)}
+          className="h-11 rounded-[10px] border bg-background px-3 text-[15px] font-normal"
+        >
+          {planes.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.nombre} · {formatearMonto(p.precio, p.moneda)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="flex gap-3">
+        <div className="flex-1">
+          <Campo
+            etiqueta={t('membresia.monto')}
+            type="number"
+            inputMode="decimal"
+            min={1}
+            step={plan?.moneda === 'USD' ? 0.01 : 1}
+            required
+            value={monto}
+            onChange={(e) => setMonto(e.target.value)}
+          />
+        </div>
+        <div className="flex-1">
+          <Campo
+            etiqueta={t('membresia.fechaPago')}
+            type="date"
+            required
+            max={hoy}
+            value={fecha}
+            onChange={(e) => setFecha(e.target.value)}
+          />
+        </div>
+      </div>
+      {periodo?.clave === `${planId}:${fecha}` && (
+        <p className="text-muted-foreground">
+          {t('membresia.periodo', { inicio: formatearDia(periodo.inicio), fin: formatearDia(periodo.fin) })}
+        </p>
+      )}
+      {aviso === 'traslape' && <Aviso tipo="error">{t('membresia.traslape')}</Aviso>}
+      {aviso === 'error' && <Aviso tipo="error">{t('membresia.error')}</Aviso>}
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" className="h-10 rounded-xl font-bold" disabled={ocupado || !planId}>
+          {t(ocupado ? 'auth.enviando' : 'membresia.registrarEfectivo')}
         </Button>
         <Button type="button" variant="ghost" className="h-10 rounded-xl" onClick={() => alTerminar(false)}>
           {t('membresia.cerrar')}
