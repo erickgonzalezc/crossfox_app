@@ -333,7 +333,7 @@ erDiagram
 - **Asistencia y no-show (F5-01, F5-03):** `marcar_asistencia()` pasa la reserva a `asistio` o `no_show` y guarda quién la marcó en `asistencia_marcada_por`. Un no-show crea una penalización por el día de la clase (`fecha` = `fecha_local` de la reserva), una sola por reserva; corregir la marca la borra si nadie la había levantado.
 - **No-show automático (F5-02):** una tarea de `pg_cron` corre cada 15 minutos y pasa a `no_show` las reservas que siguen en `reservada` cuando ya pasaron `gyms.configuracion.no_show_auto_horas` horas (1 a 24, por defecto 2) desde el inicio de una clase no cancelada. Solo mira clases de los últimos 2 días. Deja `asistencia_marcada_por` en null, para distinguirlo del que marca el staff, y la penalización la pone el mismo trigger de F5-03.
 - **El staff entrena sin plan** (decisión del dueño del gym del 2026-12-29): un coach o un admin reserva sin membresía, sin límites de plan y sin descontar clases de un paquete; su reserva queda con `membresia_id` vacío. Sigue necesitando la cuenta activa y el perfil completo, y respeta el cupo, el corte, la ventana, una clase por día y las penalizaciones.
-- **Las clases del paquete** se descuentan de `membresias.clases_restantes` dentro de las funciones de reserva, cancelación y no-show, en la misma transacción.
+- **Las clases del paquete** se descuentan de `membresias.clases_restantes` al reservar, en la misma transacción, y `reservas.desconto_clase` lo recuerda. Solo vuelven si el atleta cancela a tiempo o si se cancela la clase, y en los dos casos solo para reservas sin marca de asistencia. **Un no-show consume la clase (F5-05):** ni el pase de lista, ni el no-show automático, ni corregir la marca, ni levantar la penalización la devuelven.
 
 ## 4. WOD
 

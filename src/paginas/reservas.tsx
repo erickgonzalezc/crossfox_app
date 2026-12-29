@@ -17,6 +17,7 @@ import {
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import { urlsFotos } from '@/perfil/foto'
+import { AvisoFalta } from '@/reservas/aviso-falta'
 import { useAvisosCupos } from '@/reservas/en-vivo'
 import { explicarError } from '@/reservas/errores'
 import { useMembresia } from '@/sesion/contexto-membresia'
@@ -216,6 +217,8 @@ export function Reservas() {
           )
         })}
       </div>
+
+      <AvisoFalta miembroId={miembroId} hoy={hoy} recargas={recargas} />
 
       {cerradaLaSemana && (
         <p className="flex gap-2 rounded-2xl border border-alerta p-4 text-sm">

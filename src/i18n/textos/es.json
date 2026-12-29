@@ -685,7 +685,9 @@
     "verQuienVa_other": "Van {{count}} · ver quiénes",
     "ocultarQuienVa_one": "Ocultar",
     "ocultarQuienVa_other": "Ocultar",
-    "tu": "(tú)"
+    "tu": "(tú)",
+    "falta": "Hoy no puedes reservar: no viniste a una clase sin cancelarla. Si es un error, habla con tu coach.",
+    "faltaPaquete": "Esa clase se descontó de tu paquete."
   },
   "inscritos": {
     "titulo": "Quién va ({{n}} de {{cupo}})",
@@ -715,7 +717,7 @@
     "faltanPorMarcar_other": "Faltan {{count}} por marcar.",
     "listaCompleta": "Lista completa.",
     "todosVinieron": "Los demás asistieron",
-    "noVinoAyuda": "Quien no vino no puede reservar el resto del día de la clase. Si te equivocaste, márcalo como que asistió y se quita.",
+    "noVinoAyuda": "Quien no vino no puede reservar el resto del día de la clase, y si tiene un paquete la clase se le cuenta como usada. Si te equivocaste, márcalo como que asistió y se quita la penalización.",
     "errorLista": "No se pudo guardar la asistencia. Intenta de nuevo.",
     "automatico": "Automático",
     "seMarcaSolo": "Si nadie la marca, la reserva pasa sola a \"No vino\" a las {{hora}}."
