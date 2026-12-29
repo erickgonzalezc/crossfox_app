@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase'
 import { NoEncontrado } from '@/paginas/no-encontrado'
 import { ACENTO_POR_DEFECTO, acentoLegible, aplicarAcento } from '@/tema/acento'
 import { esFallaDeRed, guardarGym, leerGym } from '@/wod/sin-senal'
+import { recordarGym } from './ultimo-gym'
 import { GymContext, type Gym } from './contexto-gym'
 import { esSlugValido } from './slug'
 
@@ -49,6 +50,7 @@ function GymDeLaBase({ slug }: { slug: string }) {
         if (!fila) return setCarga({ estado: 'no-existe' })
         const gym = { slug: fila.slug, nombre: fila.nombre, acento: acentoLegible(fila.acento), logoPath: fila.logo_path }
         guardarGym(gym)
+        recordarGym(gym.slug)
         setCarga({ estado: 'listo', gym })
       })
     return () => {
@@ -63,6 +65,17 @@ function GymDeLaBase({ slug }: { slug: string }) {
     aplicarAcento(acento)
     return () => aplicarAcento(ACENTO_POR_DEFECTO)
   }, [acento])
+
+  // F0-09: el título de la pestaña (y de la app instalada) es el nombre del gym.
+  const nombre = carga.estado === 'listo' ? carga.gym.nombre : null
+  useEffect(() => {
+    if (!nombre) return
+    const anterior = document.title
+    document.title = nombre
+    return () => {
+      document.title = anterior
+    }
+  }, [nombre])
 
   switch (carga.estado) {
     case 'cargando':

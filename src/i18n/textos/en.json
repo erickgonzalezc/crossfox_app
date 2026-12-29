@@ -956,5 +956,12 @@
     "yaTenian_other": "{{count}} days already had a WOD and weren't changed.",
     "usarBiblioteca": "Use a library WOD",
     "elegirWod": "Pick a WOD…"
+  },
+  "instalar": {
+    "titulo": "Install the app",
+    "detalle": "Open it from your phone's home screen, like any app. It also opens the WOD of the day offline.",
+    "boton": "Install",
+    "ios1": "In Safari, tap Share.",
+    "ios2": "Choose \"Add to Home Screen\"."
   }
 }

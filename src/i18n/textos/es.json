@@ -956,5 +956,12 @@
     "yaTenian_other": "{{count}} días ya tenían WOD y no se cambiaron.",
     "usarBiblioteca": "Usar un WOD de la biblioteca",
     "elegirWod": "Elige un WOD…"
+  },
+  "instalar": {
+    "titulo": "Instala la app",
+    "detalle": "Ábrela desde la pantalla de inicio de tu celular, como cualquier app. También abre el WOD del día sin señal.",
+    "boton": "Instalar",
+    "ios1": "En Safari, toca Compartir.",
+    "ios2": "Elige \"Agregar a inicio\"."
   }
 }
