@@ -715,5 +715,51 @@
     "voy": "Vas",
     "reservarParaMi": "Reservar para mí",
     "noVoy": "Cancelar mi lugar"
+  },
+  "wod": {
+    "formato": {
+      "for_time": "For Time",
+      "amrap": "AMRAP",
+      "emom": "EMOM",
+      "otro": "Otro"
+    },
+    "timeCap": "Time cap {{min}} min",
+    "calentamiento": "Calentamiento",
+    "fuerzaSkill": "Fuerza o skill",
+    "elWod": "WOD",
+    "rx": "Rx",
+    "scaled": "Scaled",
+    "notas": "Notas"
+  },
+  "editorWod": {
+    "detalle": "Escribe el WOD de cada día, también de días futuros. Los atletas lo ven desde ese día a las 12:00 a. m.; antes, solo el staff.",
+    "errorCarga": "No pudimos cargar los WOD. Recarga la página.",
+    "semanaAnterior": "Semana anterior",
+    "semanaSiguiente": "Semana siguiente",
+    "yaLoVen": "Los atletas ya lo pueden ver.",
+    "loVeranDesde": "Los atletas lo verán desde el {{fecha}}.",
+    "sinWod": "Todavía no hay WOD para este día.",
+    "todasLasClases": "Todas las clases",
+    "editar": "Editar",
+    "nuevo": "Escribir el WOD",
+    "otroParaTipo": "Otro WOD para un tipo de clase",
+    "nuevoTitulo": "Nuevo WOD",
+    "editarTitulo": "Editar WOD",
+    "fecha": "Fecha",
+    "para": "Para",
+    "titulo": "Título",
+    "tituloEjemplo": "Por ejemplo: Fran",
+    "fuerzaEjemplo": "Por ejemplo: Back squat 5x5 al 75 %",
+    "formato": "Formato",
+    "wodEjemplo": "Por ejemplo:\n21-15-9\nThrusters\nPull-ups",
+    "timeCap": "Time cap (minutos, opcional)",
+    "timeCapAyuda": "De 1 a 180 minutos.",
+    "guardar": "Guardar",
+    "cancelar": "Cancelar",
+    "borrar": "Borrar",
+    "confirmarBorrar": "¿Borrar el WOD \"{{titulo}}\"? No se puede deshacer.",
+    "siBorrar": "Sí, borrar",
+    "repetido": "Ya hay un WOD ese día para esas clases. Elige otro día u otro tipo de clase, o edita el que ya existe.",
+    "error": "No se pudo guardar. Revisa los datos y tu conexión."
   }
 }

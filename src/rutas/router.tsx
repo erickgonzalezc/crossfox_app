@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router'
 
 import { Equipo } from '@/paginas/admin/equipo'
 import { Clases } from '@/paginas/admin/clases'
+import { EditorWod } from '@/paginas/admin/editor-wod'
 import { Planes } from '@/paginas/admin/planes'
 import { PagosAdmin } from '@/paginas/admin/pagos'
 import { PanelAdmin } from '@/paginas/admin/panel'
@@ -70,7 +71,7 @@ export const router = createBrowserRouter([
                     children: [
                       { index: true, Component: PanelAdmin },
                       { path: 'clases', Component: Clases },
-                      { path: 'wod', element: <Pendiente pantalla="editorWod" ticket="F4-02" /> },
+                      { path: 'wod', Component: EditorWod },
                       { path: 'atletas', element: <Pendiente pantalla="atletas" ticket="F6-02" /> },
                       { path: 'pagos', Component: PagosAdmin },
                       { path: 'planes', Component: Planes },

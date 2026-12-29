@@ -1214,6 +1214,7 @@ export type Database = {
           tipo_clase_id: string | null
           titulo: string
         }
+        ComputedFields: never
         Insert: {
           actualizado_en?: string
           actualizado_por?: string | null
@@ -1252,7 +1253,36 @@ export type Database = {
           tipo_clase_id?: string | null
           titulo?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "wods_gym_id_actualizado_por_fkey"
+            columns: ["gym_id", "actualizado_por"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
+          },
+          {
+            foreignKeyName: "wods_gym_id_creado_por_fkey"
+            columns: ["gym_id", "creado_por"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
+          },
+          {
+            foreignKeyName: "wods_gym_id_fkey"
+            columns: ["gym_id"]
+            isOneToOne: false
+            referencedRelation: "gyms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wods_gym_id_tipo_clase_id_fkey"
+            columns: ["gym_id", "tipo_clase_id"]
+            isOneToOne: false
+            referencedRelation: "tipos_clase"
+            referencedColumns: ["gym_id", "id"]
+          },
+        ]
       }
     }
     Views: {
