@@ -30,6 +30,7 @@ Toda la app vive en **un solo dominio**, y el gym va en la primera parte de la U
 | `/{gym}/admin/planes` | Coach (solo ver) y admin | Crear, editar, desactivar y reactivar planes; tipos de clase | F2-02 |
 | `/{gym}/admin/muro` | Admin | Publicar en el muro | F7-07 |
 | `/{gym}/admin/equipo` | Admin (solo rol admin) | Invitar coaches, asignar roles y estado, y asignar o renovar el plan | F1-04, F2-04 |
+| `/{gym}/admin/perfil` (y `/salud`, `/contactos`, `/consentimientos`, `/datos`) | Coach y admin | Mi perfil: las mismas pantallas del perfil del atleta, sin salir de la administración | F1-05 |
 
 Las pantallas que todavía no existen son un marcador que indica el ticket que las construye. Las rutas están en [src/rutas/router.tsx](../src/rutas/router.tsx), y las pantallas arman los enlaces con [src/rutas/rutas.ts](../src/rutas/rutas.ts), nunca escribiendo la URL a mano.
 

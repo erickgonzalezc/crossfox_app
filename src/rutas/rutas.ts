@@ -31,4 +31,10 @@ export const rutasAdmin = {
   planes: (gym: string) => `/${gym}/admin/planes`,
   muro: (gym: string) => `/${gym}/admin/muro`,
   equipo: (gym: string) => `/${gym}/admin/equipo`,
+  /** Mi perfil, para el staff: las mismas pantallas que el atleta (useRutasPerfil). */
+  perfil: (gym: string) => `/${gym}/admin/perfil`,
+  salud: (gym: string) => `/${gym}/admin/perfil/salud`,
+  contactos: (gym: string) => `/${gym}/admin/perfil/contactos`,
+  misDatos: (gym: string) => `/${gym}/admin/perfil/datos`,
+  consentimientos: (gym: string) => `/${gym}/admin/perfil/consentimientos`,
 }

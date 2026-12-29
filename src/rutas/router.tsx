@@ -76,6 +76,12 @@ export const router = createBrowserRouter([
                       { path: 'planes', Component: Planes },
                       { path: 'muro', element: <Pendiente pantalla="muroAdmin" ticket="F7-07" /> },
                       { path: 'equipo', Component: Equipo },
+                      // Mi perfil del staff: las mismas pantallas que el atleta.
+                      { path: 'perfil', Component: Perfil },
+                      { path: 'perfil/salud', Component: FichaSalud },
+                      { path: 'perfil/contactos', Component: ContactosEmergencia },
+                      { path: 'perfil/datos', Component: MisDatos },
+                      { path: 'perfil/consentimientos', Component: Consentimientos },
                     ],
                   },
                 ],

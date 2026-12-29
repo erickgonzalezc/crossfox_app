@@ -7,7 +7,7 @@ import { Aviso, BotonPrincipal, Campo } from '@/components/formulario'
 import { Button } from '@/components/ui/button'
 import { supabase } from '@/lib/supabase'
 import { useGym } from '@/rutas/contexto-gym'
-import { rutasAtleta } from '@/rutas/rutas'
+import { useRutasPerfil } from '@/rutas/rutas-perfil'
 import { useMembresia } from '@/sesion/contexto-membresia'
 
 const MAXIMO = 3
@@ -26,6 +26,7 @@ type Carga = { estado: 'cargando' } | { estado: 'listo'; contactos: Contacto[] }
 export function ContactosEmergencia() {
   const { t } = useTranslation()
   const gym = useGym()
+  const rutasPerfil = useRutasPerfil()
   const membresia = useMembresia()
   const [carga, setCarga] = useState<Carga>({ estado: 'cargando' })
   const [editando, setEditando] = useState<string | 'nuevo' | null>(null)
@@ -55,7 +56,7 @@ export function ContactosEmergencia() {
   return (
     <section className="mx-auto flex w-full max-w-md flex-col gap-5">
       <Link
-        to={rutasAtleta.perfil(gym.slug)}
+        to={rutasPerfil.perfil}
         className="-mb-2 flex items-center gap-1 self-start text-sm font-semibold text-muted-foreground hover:text-foreground"
       >
         <ChevronLeft className="size-4" aria-hidden />

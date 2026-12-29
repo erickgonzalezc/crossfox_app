@@ -9,6 +9,7 @@ import { supabase } from '@/lib/supabase'
 import { borrarFoto, prepararFoto, subirFoto, urlFoto } from '@/perfil/foto'
 import { useGym } from '@/rutas/contexto-gym'
 import { rutasAtleta } from '@/rutas/rutas'
+import { useRutasPerfil } from '@/rutas/rutas-perfil'
 import { useSesion } from '@/sesion/contexto-sesion'
 import { useMembresia } from '@/sesion/contexto-membresia'
 
@@ -23,6 +24,7 @@ type Carga =
 export function Perfil() {
   const { t } = useTranslation()
   const gym = useGym()
+  const rutasPerfil = useRutasPerfil()
   const membresia = useMembresia()
   const [carga, setCarga] = useState<Carga>({ estado: 'cargando' })
 
@@ -70,25 +72,25 @@ export function Perfil() {
             resumen={t('miPlan.resumenPerfil')}
           />
           <EnlaceSeccion
-            a={rutasAtleta.salud(gym.slug)}
+            a={rutasPerfil.salud}
             icono={HeartPulse}
             titulo={t('salud.titulo')}
             resumen={t('salud.resumen')}
           />
           <EnlaceSeccion
-            a={rutasAtleta.contactos(gym.slug)}
+            a={rutasPerfil.contactos}
             icono={Phone}
             titulo={t('contactos.titulo')}
             resumen={t('contactos.resumen')}
           />
           <EnlaceSeccion
-            a={rutasAtleta.consentimientos(gym.slug)}
+            a={rutasPerfil.consentimientos}
             icono={FileCheck}
             titulo={t('consentimientos.titulo')}
             resumen={t('consentimientos.resumen')}
           />
           <EnlaceSeccion
-            a={rutasAtleta.misDatos(gym.slug)}
+            a={rutasPerfil.misDatos}
             icono={Database}
             titulo={t('misDatos.titulo')}
             resumen={t('misDatos.resumen')}
