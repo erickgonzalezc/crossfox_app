@@ -247,7 +247,7 @@
     },
     "anular": "Cancel",
     "miembrosTitulo": "Members",
-    "miembrosDetalle": "Change any member’s roles or status. Activating a pending athlete lets them book.",
+    "miembrosDetalle": "Change each member’s roles and status, and assign or renew their plan. Assigning a plan to a pending account activates it.",
     "estados": {
       "pendiente": "Pending",
       "activo": "Active",
@@ -382,6 +382,34 @@
     "tipoEjemplo": "Weightlifting",
     "color": "Color",
     "agregar": "Add",
-    "tipoRepetido": "A class type with that name already exists."
+    "tipoRepetido": "A class type with that name already exists.",
+    "renovacionTitulo": "Late payments",
+    "renovacionDetalle": "If someone renews before it expires, the new membership starts the next day. This decides what happens when they pay late. When assigning, you can always pick another date.",
+    "renovacion": {
+      "continua": "Continue from the expiry date",
+      "desde_pago": "Start on the payment date"
+    },
+    "renovacionAyuda": {
+      "continua": "Like a fixed monthly fee: if it expired on the 28th and they pay on the 30th, the new one starts on the 29th.",
+      "desde_pago": "If it expired on the 28th and they pay on the 30th, the new one starts on the 30th."
+    }
+  },
+  "membresia": {
+    "hasta": "until {{fecha}}",
+    "vencio": "Expired on {{fecha}}",
+    "sinPlan": "No plan",
+    "programada": "Continues with {{plan}} from {{fecha}}.",
+    "cancelar": "Cancel",
+    "confirmarCancelar": "Cancel this membership? It stays in the history.",
+    "renovar": "Renew",
+    "asignar": "Assign plan",
+    "sinPlanes": "There are no active plans. Create them in Plans.",
+    "cerrar": "Close",
+    "plan": "Plan",
+    "inicio": "Starts on",
+    "periodo": "From {{inicio}} to {{fin}}.",
+    "traslape": "Those dates overlap another active membership. Pick another start date.",
+    "error": "Couldn't assign. Check the details and your connection.",
+    "confirmar": "Assign"
   }
 }

@@ -87,7 +87,7 @@ El `(select ...)` alrededor de cada función no es decorativo: hace que Postgres
 | `congelamientos` | L propio | — | L; crear por F |
 | `pagos` | L propio; reportar por F | — | L; aprobar y rechazar por F |
 
-- **Membresías (F2-03):** nadie escribe la tabla directo; la crean y la cambian funciones del admin (F2-04, F2-07). El coach todavía no la lee: sabrá si un atleta de su clase está al día con una función que solo responde sí o no, en la fase 3.
+- **Membresías (F2-03):** nadie escribe la tabla directo; la crean y la cambian funciones del admin (F2-04, F2-07). `asignar_plan()` crea una y, si la cuenta estaba pendiente, la activa; `cancelar_membresia()` la marca cancelada; `inicio_sugerido()` dice qué fecha de inicio propone la regla de renovación. Las tres son solo para el admin del gym. El coach todavía no la lee: sabrá si un atleta de su clase está al día con una función que solo responde sí o no, en la fase 3.
 - **Planes (F2-01):** el atleta ve los planes activos, también si su cuenta está pendiente, porque necesita elegir un plan para pagar. El coach los ve todos. Solo el admin crea y edita planes y tipos de clase, y nadie los borra: se desactivan.
 
 ### Clases y reservas

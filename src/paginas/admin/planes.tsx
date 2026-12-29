@@ -137,6 +137,7 @@ export function Planes() {
       )}
 
       {admin && planes && <TiposClase tipos={tipos} alCambiar={recargar} />}
+      {admin && planes && <Renovacion />}
     </div>
   )
 }
@@ -533,6 +534,79 @@ function TiposClase({ tipos, alCambiar }: { tipos: TipoClase[]; alCambiar: () =>
         </Button>
       </form>
       {aviso === 'repetido' && <Aviso tipo="error">{t('planes.tipoRepetido')}</Aviso>}
+      {aviso === 'error' && <Aviso tipo="error">{t('planes.error')}</Aviso>}
+    </section>
+  )
+}
+
+type ModoRenovacion = 'continua' | 'desde_pago'
+const MODOS_RENOVACION: ModoRenovacion[] = ['continua', 'desde_pago']
+
+/**
+ * Qué pasa cuando alguien paga tarde (decisión del dueño del gym, 2026-12-28):
+ * por defecto la mensualidad sigue desde el vencimiento. Se guarda en
+ * gyms.configuracion.renovacion y la usa la base al asignar o aprobar.
+ */
+function Renovacion() {
+  const { t } = useTranslation()
+  const { gymId } = useMembresia()
+  const [configuracion, setConfiguracion] = useState<Record<string, unknown> | null>(null)
+  const [aviso, setAviso] = useState<'ok' | 'error' | null>(null)
+
+  useEffect(() => {
+    let vigente = true
+    supabase
+      .from('gyms')
+      .select('configuracion')
+      .eq('id', gymId)
+      .single()
+      .then(({ data }) => vigente && data && setConfiguracion(data.configuracion as Record<string, unknown>))
+    return () => {
+      vigente = false
+    }
+  }, [gymId])
+
+  if (!configuracion) return null
+  const modo: ModoRenovacion = configuracion.renovacion === 'desde_pago' ? 'desde_pago' : 'continua'
+
+  async function cambiar(nuevo: ModoRenovacion) {
+    if (!configuracion) return
+    setAviso(null)
+    const siguiente = { ...configuracion, renovacion: nuevo }
+    const { error } = await supabase.from('gyms').update({ configuracion: siguiente }).eq('id', gymId)
+    if (error) {
+      setAviso('error')
+      return
+    }
+    setConfiguracion(siguiente)
+    setAviso('ok')
+  }
+
+  return (
+    <section className="flex flex-col gap-3 rounded-2xl border bg-card p-5">
+      <div className="flex flex-col gap-1">
+        <h2 className="titulo text-2xl">{t('planes.renovacionTitulo')}</h2>
+        <p className="text-sm text-muted-foreground">{t('planes.renovacionDetalle')}</p>
+      </div>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="sr-only">{t('planes.renovacionTitulo')}</legend>
+        {MODOS_RENOVACION.map((m) => (
+          <label key={m} className="flex items-start gap-3 text-sm">
+            <input
+              type="radio"
+              name="renovacion"
+              checked={modo === m}
+              onChange={() => void cambiar(m)}
+              className="mt-0.5 size-5 shrink-0 accent-primary"
+            />
+            <span>
+              <span className="font-semibold">{t(`planes.renovacion.${m}`)}</span>
+              <span className="block text-muted-foreground">{t(`planes.renovacionAyuda.${m}`)}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      {aviso === 'ok' && <p className="text-sm text-exito">{t('equipo.guardado')}</p>}
       {aviso === 'error' && <Aviso tipo="error">{t('planes.error')}</Aviso>}
     </section>
   )

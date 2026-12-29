@@ -303,6 +303,95 @@ export type Database = {
           },
         ]
       }
+      membresias: {
+        Row: {
+          actualizado_en: string
+          asignada_por: string | null
+          cancelada_en: string | null
+          clases_paquete: number | null
+          clases_por_semana: number | null
+          clases_restantes: number | null
+          creado_en: string
+          estado: string
+          fin: string
+          gym_id: string
+          id: string
+          inicio: string
+          miembro_id: string
+          moneda: string
+          plan_id: string
+          plan_nombre: string
+          precio: number
+          tipo_limite: string
+          tipos_clase_ids: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          actualizado_en?: string
+          asignada_por?: string | null
+          cancelada_en?: string | null
+          clases_paquete?: number | null
+          clases_por_semana?: number | null
+          clases_restantes?: number | null
+          creado_en?: string
+          estado?: string
+          fin: string
+          gym_id: string
+          id?: string
+          inicio: string
+          miembro_id: string
+          moneda: string
+          plan_id: string
+          plan_nombre: string
+          precio: number
+          tipo_limite: string
+          tipos_clase_ids?: string[]
+        }
+        Update: {
+          actualizado_en?: string
+          asignada_por?: string | null
+          cancelada_en?: string | null
+          clases_paquete?: number | null
+          clases_por_semana?: number | null
+          clases_restantes?: number | null
+          creado_en?: string
+          estado?: string
+          fin?: string
+          gym_id?: string
+          id?: string
+          inicio?: string
+          miembro_id?: string
+          moneda?: string
+          plan_id?: string
+          plan_nombre?: string
+          precio?: number
+          tipo_limite?: string
+          tipos_clase_ids?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "membresias_gym_id_asignada_por_fkey"
+            columns: ["gym_id", "asignada_por"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
+          },
+          {
+            foreignKeyName: "membresias_gym_id_miembro_id_fkey"
+            columns: ["gym_id", "miembro_id"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
+          },
+          {
+            foreignKeyName: "membresias_gym_id_plan_id_fkey"
+            columns: ["gym_id", "plan_id"]
+            isOneToOne: false
+            referencedRelation: "planes"
+            referencedColumns: ["gym_id", "id"]
+          },
+        ]
+      }
       miembros: {
         Row: {
           actualizado_en: string
@@ -559,8 +648,16 @@ export type Database = {
         Args: { p_invitacion_id: string }
         Returns: undefined
       }
+      asignar_plan: {
+        Args: { p_inicio?: string; p_miembro_id: string; p_plan_id: string }
+        Returns: string
+      }
       asignar_roles: {
         Args: { p_estado?: string; p_miembro_id: string; p_roles: string[] }
+        Returns: undefined
+      }
+      cancelar_membresia: {
+        Args: { p_membresia_id: string }
         Returns: undefined
       }
       codigo_registro_valido: {
@@ -582,6 +679,7 @@ export type Database = {
           slug: string
         }[]
       }
+      inicio_sugerido: { Args: { p_miembro_id: string }; Returns: string }
       invitacion_publica: {
         Args: { p_slug: string; p_token: string }
         Returns: {
