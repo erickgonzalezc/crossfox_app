@@ -14,7 +14,8 @@ export function InicioApp() {
   return (
     <main className="flex min-h-svh flex-col items-center justify-center gap-2 p-4 text-center">
       <SelectorIdioma className="absolute top-4 right-4" />
-      <h1 className="titulo text-5xl">{t('app.nombre')}</h1>
+      <img src="/marca/logo.png" alt="" className="h-40 w-auto" />
+      <h1 className="titulo text-4xl">{t('app.nombre')}</h1>
       <p className="text-muted-foreground">{t('app.entraConEnlace')}</p>
     </main>
   )

@@ -5,9 +5,12 @@ El atleta instala la app en el celular (F0-09) y abre el WOD del día aunque no 
 ## Instalar la app (F0-09)
 
 - **Manifest:** `public/manifest.webmanifest`, con `start_url` `/`. La app instalada abre en `/`, que lleva al último gym abierto en ese celular (`src/rutas/ultimo-gym.ts`).
-- **Íconos:** `public/iconos`. Es una kettlebell en el acento por defecto, sobre el fondo de la app.
-  - `icono.svg` es la fuente. El dibujo cabe en el 80 % central, así que sirve también como ícono "maskable".
-  - Los PNG de 192 y 512 y el `apple-touch-icon` de 180 se generaron desde ese SVG con un navegador sin ventana.
+- **Íconos:** `public/iconos`. Son la cabeza del zorro del logo de CrossFox Training Sarchí, sobre el negro del logo (`#1D1D1B`).
+  - El dibujo cabe en el 80 % central, así que el de 512 sirve también como "maskable".
+  - Hay PNG de 192 y 512, y un `apple-touch-icon` de 180. El de 192 es también el favicon y el cuadro del encabezado.
+  - Se recortaron del logo original con un navegador sin ventana.
+  - El logo completo (`public/marca/logo.png`, 900 px y fondo transparente) va en la pantalla de entrar y en `/`.
+- **Marca:** por ahora la app lleva la marca del gym del dueño. Cuando haya varios gyms, cada uno tendrá su logo en Storage (`gyms.logo_path`) y la app necesitará una marca propia o un manifest por gym.
 - **Botón de instalar:** la tarjeta "Instala la app" del perfil (`TarjetaInstalar`).
   - En Chrome y Edge abre el diálogo del navegador (`beforeinstallprompt`, `src/lib/instalar.ts`).
   - En iPhone explica los pasos de Safari: Compartir → Agregar a inicio.

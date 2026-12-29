@@ -119,8 +119,8 @@ function EncabezadoGym({ cambiarVista }: { cambiarVista?: Enlace }) {
   return (
     <header className="flex items-center justify-between gap-3 px-5 pt-4 pb-2 md:px-8">
       <div className="flex min-w-0 items-center gap-2.5">
-        {/* F1-05: el logo del gym, cuando existan los archivos en Storage. */}
-        <span aria-hidden className="size-9 shrink-0 rounded-[10px] bg-elevada" />
+        {/* El ícono de la app. El logo de cada gym llega cuando existan los archivos en Storage. */}
+        <img src="/iconos/icono-192.png" alt="" className="size-9 shrink-0 rounded-[10px]" />
         <span className="titulo truncate text-xl tracking-wide">{nombre}</span>
       </div>
       <div className="flex items-center gap-2">

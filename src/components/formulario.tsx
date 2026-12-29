@@ -100,10 +100,8 @@ export function Aviso({ tipo, children }: { tipo: 'error' | 'ok'; children: Reac
 export function PantallaAcceso({ gym, titulo, children }: { gym: string; titulo: string; children: ReactNode }) {
   return (
     <main className="mx-auto flex min-h-svh w-full max-w-md flex-col justify-center gap-6 px-5 py-10">
-      <div className="flex items-center gap-2.5">
-        <span aria-hidden className="size-10 shrink-0 rounded-[10px] bg-elevada" />
-        <span className="titulo truncate text-2xl tracking-wide">{gym}</span>
-      </div>
+      {/* El logo de la app; el de cada gym llega cuando existan los archivos en Storage. */}
+      <img src="/marca/logo.png" alt={gym} className="mx-auto h-36 w-auto" />
       <h1 className="titulo text-[34px]">{titulo}</h1>
       <div className="flex flex-col gap-4 rounded-2xl border bg-card p-5">{children}</div>
     </main>
