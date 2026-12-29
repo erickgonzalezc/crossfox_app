@@ -586,6 +586,7 @@
     "guardar": "Guardar",
     "crear_one": "Crear clase",
     "crear_other": "Crear {{count}} clases",
-    "cancelar": "Cancelar"
+    "cancelar": "Cancelar",
+    "vistaHora": "La clase será de {{inicio}} a {{fin}}."
   }
 }

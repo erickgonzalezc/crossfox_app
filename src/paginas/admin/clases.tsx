@@ -389,6 +389,15 @@ function FormularioPlantilla({
             />
           </div>
         </div>
+        {/* La hora como la verá el atleta, para no confundir a. m. y p. m. */}
+        {/^\d{2}:\d{2}/.test(hora) && Number(duracion) > 0 && (
+          <p role="status" className="-mt-2 text-sm font-semibold">
+            {t('clases.vistaHora', {
+              inicio: formatearHoraDelDia(hora),
+              fin: formatearHoraDelDia(sumarMinutos(hora, Number(duracion))),
+            })}
+          </p>
+        )}
 
         <div className="flex flex-col gap-3 sm:flex-row">
           <label className="flex flex-1 flex-col gap-1.5 text-sm font-semibold">
