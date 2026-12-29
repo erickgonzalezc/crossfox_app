@@ -91,7 +91,7 @@ select is(
   'auditoria:select, congelamientos:select, consentimientos:select, contactos_emergencia:delete, '
   'contactos_emergencia:insert, contactos_emergencia:select, fichas_salud:insert, '
   'fichas_salud:select, membresias:select, miembros:select, pagos:select, planes:select, planes_tipos_clase:delete, '
-  'planes_tipos_clase:insert, planes_tipos_clase:select, plantillas_clase:select, solicitudes_datos:select, '
+  'planes_tipos_clase:insert, planes_tipos_clase:select, plantillas_clase:select, sesiones:select, solicitudes_datos:select, '
   'tipos_clase:select',
   'authenticated solo tiene los permisos de tabla de la matriz'
 );

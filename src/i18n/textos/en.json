@@ -587,6 +587,9 @@
     "crear_one": "Create class",
     "crear_other": "Create {{count}} classes",
     "cancelar": "Cancel",
-    "vistaHora": "The class will run from {{inicio}} to {{fin}}."
+    "vistaHora": "The class will run from {{inicio}} to {{fin}}.",
+    "proximasTitulo": "Next 7 days",
+    "proximasDetalle": "The classes for each date are created automatically every day, two weeks ahead. If you change the schedule, future classes update right away.",
+    "sinProximas": "No classes in the next 7 days."
   }
 }

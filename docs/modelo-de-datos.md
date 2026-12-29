@@ -261,6 +261,7 @@ erDiagram
         uuid plantilla_id FK "null si es puntual"
         uuid tipo_clase_id FK
         uuid coach_id FK
+        date fecha_local "día en hora del gym"
         timestamptz inicia_en
         timestamptz termina_en
         int cupo
@@ -310,7 +311,7 @@ erDiagram
 ```
 
 - **Plantillas (F3-01):** cada una es una clase que se repite cada semana. La misma clase (día, hora y tipo) no puede estar dos veces en fechas que se cruzan; para cambiar el horario desde una fecha, la plantilla vieja recibe `vigente_hasta` y la nueva empieza el día siguiente. El coach tiene que ser coach o admin activo del gym, y el tipo de clase tiene que estar activo; se revisa solo cuando cambian. Cambiar una plantilla afecta las sesiones que se generen después, no las ya creadas (F3-03). Un coach puede tener dos clases a la misma hora, por ejemplo una clase y el Open Gym. No se borran: se desactivan. Crear y editar queda en la auditoría.
-- **Las sesiones se generan desde las plantillas (F3-02)** con una tarea de `pg_cron`. La restricción `unique (plantilla_id, inicia_en)` permite que la tarea corra varias veces sin duplicar sesiones.
+- **Las sesiones se generan desde las plantillas (F3-02)** con una tarea de `pg_cron` que corre todos los días a las 00:05 de Costa Rica y deja creadas las de los próximos 14 días. La restricción `unique (plantilla_id, inicia_en)` permite que la tarea corra varias veces sin duplicar sesiones. Al crear o cambiar una plantilla, un trigger rehace en el momento sus sesiones futuras; las que ya empezaron quedan como historial. Cuando existan reservas (F3-04), una sesión con reservas no se borrará al cambiar la plantilla: se cambiará o se cancelará con aviso (F3-03).
 - **Feriados (F3-11):** la generación se salta las fechas de `feriados`, y al registrar un feriado se cancelan en bloque las sesiones ya creadas para ese día.
 - **Una clase por día (regla del plan):** además de validarse en `reservar_clase`, la garantiza un índice único parcial sobre `(miembro_id, fecha_local)` para los estados `reservada`, `asistio` y `no_show`. Ni un error en el código ni dos solicitudes al mismo tiempo pueden crear dos reservas el mismo día.
 - **La lista de espera vive en `reservas`** con estado `en_espera`, en orden de `en_espera_desde`. Al promover a alguien solo cambia su estado, sin mover filas entre tablas. Tiene `unique (sesion_id, miembro_id)`.

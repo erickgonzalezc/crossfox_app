@@ -4,7 +4,15 @@ import { useTranslation } from 'react-i18next'
 
 import { Aviso, Campo } from '@/components/formulario'
 import { Button } from '@/components/ui/button'
-import { fechaHoy, formatearDia, formatearHoraDelDia, nombreDia, sumarMinutos } from '@/i18n/formato'
+import {
+  fechaHoy,
+  formatearDia,
+  formatearFecha,
+  formatearHora,
+  formatearHoraDelDia,
+  nombreDia,
+  sumarMinutos,
+} from '@/i18n/formato'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import { useMembresia } from '@/sesion/contexto-membresia'
@@ -180,6 +188,10 @@ export function Clases() {
         </section>
       )}
 
+      {datos && vigentes.length > 0 && (
+        <ProximasSesiones tipos={datos.tipos} staff={datos.staff} recargas={recargas} />
+      )}
+
       {/* Con tipos ya creados, se manejan al final; sin ninguno, arriba. */}
       {datos && admin && datos.tipos.some((tc) => tc.activo) && (
         <div className="max-w-2xl">
@@ -187,6 +199,86 @@ export function Clases() {
         </div>
       )}
     </div>
+  )
+}
+
+type Sesion = {
+  id: string
+  fecha_local: string
+  inicia_en: string
+  termina_en: string
+  tipo_clase_id: string
+  coach_id: string | null
+  cupo: number
+  estado: string
+}
+
+/**
+ * Las sesiones de los próximos 7 días (F3-02): se crean solas cada día desde
+ * el horario, 14 días adelante. Aquí se ve que ya están.
+ */
+function ProximasSesiones({ tipos, staff, recargas }: { tipos: TipoClase[]; staff: Persona[]; recargas: number }) {
+  const { t } = useTranslation()
+  const { gymId } = useMembresia()
+  const [sesiones, setSesiones] = useState<Sesion[] | null>(null)
+
+  useEffect(() => {
+    let vigente = true
+    const hoy = fechaHoy()
+    const [a, m, d] = hoy.split('-').map(Number)
+    const hasta = new Date(Date.UTC(a, m - 1, d + 6)).toISOString().slice(0, 10)
+    supabase
+      .from('sesiones')
+      .select('id, fecha_local, inicia_en, termina_en, tipo_clase_id, coach_id, cupo, estado')
+      .eq('gym_id', gymId)
+      .gte('fecha_local', hoy)
+      .lte('fecha_local', hasta)
+      .order('inicia_en')
+      .then(({ data }) => vigente && setSesiones(data ?? []))
+    return () => {
+      vigente = false
+    }
+  }, [gymId, recargas])
+
+  if (!sesiones) return null
+  const fechas = [...new Set(sesiones.map((s) => s.fecha_local))]
+
+  return (
+    <section className="flex flex-col gap-3">
+      <div className="flex flex-col gap-1">
+        <h2 className="titulo text-2xl">{t('clases.proximasTitulo')}</h2>
+        <p className="text-sm text-muted-foreground">{t('clases.proximasDetalle')}</p>
+      </div>
+      {fechas.length === 0 && <p className="text-sm text-muted-foreground">{t('clases.sinProximas')}</p>}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {fechas.map((fecha) => {
+          const delDia = sesiones.filter((s) => s.fecha_local === fecha)
+          return (
+            <section key={fecha} className="flex flex-col gap-1.5 rounded-2xl border bg-card p-4 text-sm">
+              <h3 className="font-semibold capitalize">{formatearFecha(new Date(delDia[0].inicia_en))}</h3>
+              <ul className="flex flex-col gap-1">
+                {delDia.map((s) => {
+                  const tipo = tipos.find((tc) => tc.id === s.tipo_clase_id)
+                  const coach = staff.find((p) => p.id === s.coach_id)
+                  return (
+                    <li key={s.id} className={cn('flex items-center gap-2', s.estado === 'cancelada' && 'line-through opacity-60')}>
+                      <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ backgroundColor: tipo?.color }} />
+                      <span>
+                        {formatearHora(new Date(s.inicia_en))} · {tipo?.nombre ?? '—'}
+                        <span className="text-muted-foreground">
+                          {' · '}
+                          {coach?.nombre ?? t('clases.sinCoach')} · {t('clases.cupoDe', { count: s.cupo })}
+                        </span>
+                      </span>
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          )
+        })}
+      </div>
+    </section>
   )
 }
 
