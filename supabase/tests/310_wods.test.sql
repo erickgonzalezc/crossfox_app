@@ -83,9 +83,10 @@ select lives_ok(
   $$ update public.wods set titulo = 'Mañana (cambiado)' where id = '00000000-0000-0000-0000-00000000a0f3' $$,
   'el coach edita un WOD'
 );
+delete from public.wods where id = '00000000-0000-0000-0000-00000000a0f1';
 select is(
-  (with b as (delete from public.wods where id = '00000000-0000-0000-0000-00000000a0f1' returning 1) select count(*) from b),
-  0::bigint, 'pero no lo borra'
+  (select count(*) from public.wods where id = '00000000-0000-0000-0000-00000000a0f1'),
+  1::bigint, 'pero no lo borra'
 );
 
 -- ---------------------------------------------------------------------------
@@ -115,9 +116,10 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 select is((select count(*) from public.wods), 0::bigint, 'otro gym no ve ninguno');
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000a099","role":"authenticated"}', true);
+delete from public.wods where id = '00000000-0000-0000-0000-00000000a0f1';
 select is(
-  (with b as (delete from public.wods where id = '00000000-0000-0000-0000-00000000a0f1' returning 1) select count(*) from b),
-  1::bigint, 'el admin borra un WOD'
+  (select count(*) from public.wods where id = '00000000-0000-0000-0000-00000000a0f1'),
+  0::bigint, 'el admin borra un WOD'
 );
 
 select * from finish();
