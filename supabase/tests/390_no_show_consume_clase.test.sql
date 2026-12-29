@@ -14,15 +14,14 @@ select plan(12);
 
 insert into auth.users (id, email)
 select ('00000000-0000-0000-0000-00000000a0' || n)::uuid, 'u' || n || '@a.test'
-from unnest(array['01','02','98','99']) as n;
+from unnest(array['01','02','99']) as n;
 
 insert into public.gyms (id, nombre, slug) values ('00000000-0000-0000-0000-0000000000a0', 'Gym A', 'gym-a');
 
 insert into public.miembros (id, gym_id, usuario_id, roles, estado, nombre)
 select ('00000000-0000-0000-0000-0000000a00' || x.n)::uuid, '00000000-0000-0000-0000-0000000000a0',
        ('00000000-0000-0000-0000-00000000a0' || x.n)::uuid, x.roles::text[], 'activo', x.nombre
-from (values ('01', '{atleta}', 'Ana'), ('02', '{atleta}', 'Fito'),
-             ('98', '{coach}', 'Coach'), ('99', '{admin}', 'Admin')) as x(n, roles, nombre);
+from (values ('01', '{atleta}', 'Ana'), ('02', '{atleta}', 'Fito'), ('99', '{admin}', 'Admin')) as x(n, roles, nombre);
 
 insert into public.tipos_clase (id, gym_id, nombre) values
   ('00000000-0000-0000-0000-00000000a0c1', '00000000-0000-0000-0000-0000000000a0', 'CrossFit');
@@ -62,15 +61,16 @@ select is((select clases_restantes from public.membresias where miembro_id = '00
 select is((select desconto_clase from public.reservas where id = '00000000-0000-0000-0000-0000000f0022'), true,
   'la reserva sigue contando como clase usada');
 
--- El pase de lista (F5-01): Ana no vino.
+-- El pase de lista (F5-01): Ana no vino. Lo pasa el admin, que además ve los
+-- saldos (el coach no ve las membresías).
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000a098","role":"authenticated"}', true);
-select is(public.marcar_asistencia('00000000-0000-0000-0000-0000000f0011', false), 'no_show', 'el coach marca que Ana no vino');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000a099","role":"authenticated"}', true);
+select is(public.marcar_asistencia('00000000-0000-0000-0000-0000000f0011', false), 'no_show', 'el admin marca que Ana no vino');
 select is((select clases_restantes from public.membresias where miembro_id = '00000000-0000-0000-0000-0000000a0001'), 9,
   'a Ana tampoco se le devuelve');
 
 -- Corregir la marca no cambia el saldo: venir o no venir, la clase se usó.
-select is(public.marcar_asistencia('00000000-0000-0000-0000-0000000f0011', true), 'asistio', 'el coach corrige: Ana sí vino');
+select is(public.marcar_asistencia('00000000-0000-0000-0000-0000000f0011', true), 'asistio', 'el admin corrige: Ana sí vino');
 select is(public.marcar_asistencia('00000000-0000-0000-0000-0000000f0011', false), 'no_show', 'y vuelve a marcar que no vino');
 select is((select clases_restantes from public.membresias where miembro_id = '00000000-0000-0000-0000-0000000a0001'), 9,
   'corregir la marca no mueve el saldo');
