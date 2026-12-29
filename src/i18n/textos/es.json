@@ -987,7 +987,7 @@
   },
   "penalizaciones": {
     "titulo": "Penalizaciones",
-    "detalle": "Quien no vino a una clase sin avisar no puede reservar ese día. Si fue un error o hubo un buen motivo, levanta la penalización: puede volver a reservar y queda en el historial.",
+    "detalle": "Quien no vino a una clase sin avisar no puede reservar ese día, y si tiene un paquete la clase se le cuenta como usada. Si fue un error o hubo un buen motivo, levanta la penalización: se quita esa reserva, la clase vuelve a su paquete y puede volver a reservar, también ese mismo día. Queda en el historial.",
     "ninguna": "Nadie está penalizado hoy.",
     "sinReservar": "no puede reservar el {{fecha}}",
     "levantar": "Levantar",

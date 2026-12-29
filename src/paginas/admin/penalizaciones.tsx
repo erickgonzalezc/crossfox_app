@@ -26,7 +26,8 @@ const nombreCompleto = (p: Persona | undefined) => (p ? [p.nombre, p.apellidos].
 /**
  * F5-04: las penalizaciones por no-show (F5-03) del gym. El admin levanta una
  * vigente con un motivo; no se borra, queda en el historial con quién la
- * levantó y por qué.
+ * levantó y por qué. La base quita además la reserva de la falta y devuelve
+ * la clase del paquete, así el atleta puede reservar otra ese mismo día.
  */
 export function Penalizaciones() {
   const { t } = useTranslation()
