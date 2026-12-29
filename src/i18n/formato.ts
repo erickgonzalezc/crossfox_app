@@ -74,3 +74,39 @@ export function sumarMinutos(hora: string, minutos: number): string {
   const total = (h * 60 + m + minutos) % (24 * 60)
   return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
 }
+
+/** "AAAA-MM-DD" `n` días después (o antes, con `n` negativo) de `fecha`. */
+export function sumarDias(fecha: string, n: number): string {
+  const [a, m, d] = fecha.split('-').map(Number)
+  return new Date(Date.UTC(a, m - 1, d + n)).toISOString().slice(0, 10)
+}
+
+/** 1 lunes … 7 domingo, para una fecha de calendario "AAAA-MM-DD". */
+export function diaDeLaSemana(fecha: string): number {
+  const [a, m, d] = fecha.split('-').map(Number)
+  return new Date(Date.UTC(a, m - 1, d)).getUTCDay() || 7
+}
+
+/** La hora (0 a 23) de este momento en la hora del gym. */
+export function horaActual(): number {
+  return Number(
+    new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: ZONA_HORARIA }).format(new Date()),
+  )
+}
+
+/** { dia: "lun", numero: "28" } para los botones de un calendario semanal. */
+export function partesDia(fecha: string): { dia: string; numero: string } {
+  const [a, m, d] = fecha.split('-').map(Number)
+  const dia = new Intl.DateTimeFormat(locale(), { weekday: 'short', timeZone: 'UTC' })
+    .format(new Date(Date.UTC(a, m - 1, d)))
+    .replace('.', '')
+  return { dia, numero: String(d) }
+}
+
+/** "lunes, 28 de diciembre" para una fecha de calendario "AAAA-MM-DD". */
+export function formatearDiaSemana(fecha: string): string {
+  const [a, m, d] = fecha.split('-').map(Number)
+  return new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(
+    new Date(Date.UTC(a, m - 1, d)),
+  )
+}
