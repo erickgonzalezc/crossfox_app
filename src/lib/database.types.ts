@@ -730,6 +730,7 @@ export type Database = {
           vigente_desde: string
           vigente_hasta: string | null
         }
+        ComputedFields: never
         Insert: {
           activa?: boolean
           actualizado_en?: string
@@ -760,7 +761,29 @@ export type Database = {
           vigente_desde?: string
           vigente_hasta?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "plantillas_clase_gym_id_coach_id_fkey"
+            columns: ["gym_id", "coach_id"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
+          },
+          {
+            foreignKeyName: "plantillas_clase_gym_id_fkey"
+            columns: ["gym_id"]
+            isOneToOne: false
+            referencedRelation: "gyms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plantillas_clase_gym_id_tipo_clase_id_fkey"
+            columns: ["gym_id", "tipo_clase_id"]
+            isOneToOne: false
+            referencedRelation: "tipos_clase"
+            referencedColumns: ["gym_id", "id"]
+          },
+        ]
       }
       solicitudes_datos: {
         Row: {
