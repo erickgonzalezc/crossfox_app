@@ -9,8 +9,7 @@ import { formatearFecha } from '@/i18n/formato'
 import { cargarMisConsentimientos, revocarConsentimiento, type MisConsentimientos } from '@/legal/consentimientos'
 import { AceptarConsentimiento, TextoLegal } from '@/legal/texto-consentimiento'
 import { idiomaLegal, TEXTOS_LEGALES, type TipoConsentimiento } from '@/legal/textos'
-import { useGym } from '@/rutas/contexto-gym'
-import { rutasAtleta } from '@/rutas/rutas'
+import { useRutasPerfil } from '@/rutas/rutas-perfil'
 import { useMembresia } from '@/sesion/contexto-membresia'
 
 const TIPOS: TipoConsentimiento[] = ['descargo', 'datos_salud']
@@ -20,7 +19,7 @@ type Carga = { estado: 'cargando' } | { estado: 'listo'; mios: MisConsentimiento
 /** /{gym}/perfil/consentimientos: qué aceptó el atleta, cuándo y qué versión. */
 export function Consentimientos() {
   const { t } = useTranslation()
-  const gym = useGym()
+  const rutasPerfil = useRutasPerfil()
   const membresia = useMembresia()
   const [carga, setCarga] = useState<Carga>({ estado: 'cargando' })
   const [version, setVersion] = useState(0) // recargar después de aceptar o revocar
@@ -40,7 +39,7 @@ export function Consentimientos() {
   return (
     <section className="mx-auto flex w-full max-w-md flex-col gap-5">
       <Link
-        to={rutasAtleta.perfil(gym.slug)}
+        to={rutasPerfil.perfil}
         className="-mb-2 flex items-center gap-1 self-start text-sm font-semibold text-muted-foreground hover:text-foreground"
       >
         <ChevronLeft className="size-4" aria-hidden />

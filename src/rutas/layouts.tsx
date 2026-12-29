@@ -70,6 +70,8 @@ export function LayoutAdmin() {
     { a: rutasAdmin.planes(slug), texto: 'planes', icono: Tags },
     { a: rutasAdmin.muro(slug), texto: 'muro', icono: Megaphone },
     ...(admin ? [{ a: rutasAdmin.equipo(slug), texto: 'equipo' as const, icono: UserCog }] : []),
+    // Su propio perfil, sin pasar a la vista de atleta.
+    { a: rutasAdmin.perfil(slug), texto: 'miPerfil', icono: User },
   ]
 
   return (

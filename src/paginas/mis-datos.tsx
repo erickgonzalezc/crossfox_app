@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { formatearFecha } from '@/i18n/formato'
 import { supabase } from '@/lib/supabase'
 import { useGym } from '@/rutas/contexto-gym'
-import { rutasAtleta } from '@/rutas/rutas'
+import { useRutasPerfil } from '@/rutas/rutas-perfil'
 import { useMembresia } from '@/sesion/contexto-membresia'
 
 type Solicitud = { estado: 'pendiente' | 'resuelta' | 'rechazada'; creada_en: string; motivo_rechazo: string | null }
@@ -20,6 +20,7 @@ type Solicitud = { estado: 'pendiente' | 'resuelta' | 'rechazada'; creada_en: st
 export function MisDatos() {
   const { t } = useTranslation()
   const gym = useGym()
+  const rutasPerfil = useRutasPerfil()
   const membresia = useMembresia()
   const [solicitud, setSolicitud] = useState<Solicitud | null | undefined>(undefined)
   const [descargando, setDescargando] = useState(false)
@@ -74,7 +75,7 @@ export function MisDatos() {
   return (
     <section className="mx-auto flex w-full max-w-md flex-col gap-5">
       <Link
-        to={rutasAtleta.perfil(gym.slug)}
+        to={rutasPerfil.perfil}
         className="-mb-2 flex items-center gap-1 self-start text-sm font-semibold text-muted-foreground hover:text-foreground"
       >
         <ChevronLeft className="size-4" aria-hidden />

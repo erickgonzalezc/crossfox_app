@@ -21,7 +21,8 @@
     "planes": "Plans",
     "irAdmin": "Go to admin",
     "irAtleta": "Go to athlete view",
-    "equipo": "Team"
+    "equipo": "Team",
+    "miPerfil": "My profile"
   },
   "pantallas": {
     "entrar": "Sign in",

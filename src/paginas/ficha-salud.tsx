@@ -8,7 +8,7 @@ import { cargarMisConsentimientos } from '@/legal/consentimientos'
 import { AceptarConsentimiento } from '@/legal/texto-consentimiento'
 import { supabase } from '@/lib/supabase'
 import { useGym } from '@/rutas/contexto-gym'
-import { rutasAtleta } from '@/rutas/rutas'
+import { useRutasPerfil } from '@/rutas/rutas-perfil'
 import { useMembresia } from '@/sesion/contexto-membresia'
 
 type Ficha = {
@@ -34,6 +34,7 @@ type Carga =
 export function FichaSalud() {
   const { t } = useTranslation()
   const gym = useGym()
+  const rutasPerfil = useRutasPerfil()
   const membresia = useMembresia()
   const [carga, setCarga] = useState<Carga>({ estado: 'cargando' })
 
@@ -61,7 +62,7 @@ export function FichaSalud() {
   return (
     <section className="mx-auto flex w-full max-w-md flex-col gap-5">
       <Link
-        to={rutasAtleta.perfil(gym.slug)}
+        to={rutasPerfil.perfil}
         className="-mb-2 flex items-center gap-1 self-start text-sm font-semibold text-muted-foreground hover:text-foreground"
       >
         <ChevronLeft className="size-4" aria-hidden />
