@@ -31,7 +31,7 @@
     "wod": "WOD del día",
     "muro": "Muro",
     "perfil": "Perfil",
-    "pagos": "Pagos",
+    "pagos": "Mi plan y pagos",
     "panel": "Panel",
     "clases": "Clases",
     "editorWod": "WOD",
@@ -217,7 +217,8 @@
     "reservarPendiente": "Podrás reservar cuando el gym active tu cuenta.",
     "errorCargar": "No pudimos cargar tu inicio. Recarga la página.",
     "completoTitulo": "Perfil completo al 100%",
-    "completoPendiente": "Ya tienes todo listo. Solo falta que el gym active tu cuenta."
+    "completoPendiente": "Ya tienes todo listo. Solo falta que el gym active tu cuenta.",
+    "reservarSinPlan": "Reporta tu pago para poder reservar."
   },
   "equipo": {
     "soloAdmin": "Esta sección es solo para el admin del gym.",
@@ -417,6 +418,63 @@
     "periodo": "Del {{inicio}} al {{fin}}.",
     "traslape": "Esas fechas se cruzan con otra membresía vigente. Elige otro inicio.",
     "error": "No se pudo asignar. Revisa los datos y tu conexión.",
-    "confirmar": "Asignar"
+    "confirmar": "Asignar",
+    "efectivo": "Pago en efectivo",
+    "efectivoAyuda": "Registra un pago que recibiste en efectivo: queda aprobado y renueva el plan en el mismo paso.",
+    "monto": "Monto",
+    "fechaPago": "Fecha del pago",
+    "registrarEfectivo": "Registrar pago"
+  },
+  "miPlan": {
+    "sinPlanTitulo": "Aún no tienes plan",
+    "sinPlan": "Reporta tu pago para que el gym active tu plan.",
+    "vencidaTitulo": "Tu mensualidad venció",
+    "vencida": "{{plan}} venció el {{fecha}}. Reporta tu pago para volver a reservar.",
+    "activa": "Vigente hasta el {{fecha}}.",
+    "venceHoy": "Vence hoy. Todavía puedes reservar; reporta tu pago para seguir.",
+    "porVencer_one": "Vence mañana, el {{fecha}}.",
+    "porVencer_other": "Vence en {{count}} días, el {{fecha}}.",
+    "desde": "Desde el {{fecha}}",
+    "clasesRestantes_one": "te queda {{count}} clase",
+    "clasesRestantes_other": "te quedan {{count}} clases",
+    "programada": "Ya pagaste lo que sigue: {{plan}} desde el {{fecha}}.",
+    "enRevision": "Tu pago está en revisión. Te avisamos cuando el gym lo apruebe.",
+    "reportar": "Reportar pago",
+    "verPagos": "Ver mi plan y pagos",
+    "errorCargar": "No pudimos cargar tu plan. Recarga la página.",
+    "resumenPerfil": "Tu plan, tus pagos y reportar un pago"
+  },
+  "pagos": {
+    "sinPlanes": "El gym todavía no tiene planes para pagar. Pregúntale al admin.",
+    "reportarTitulo": "Reportar un pago",
+    "reportarDetalle": "Puedes reportarlo antes de que venza: el nuevo periodo empieza al terminar el actual. El gym lo revisa y te activa el plan.",
+    "plan": "Plan",
+    "monto": "Monto ({{moneda}})",
+    "fecha": "Fecha del pago",
+    "metodo": "Método",
+    "metodos": {
+      "sinpe": "SINPE Móvil",
+      "transferencia": "Transferencia",
+      "tarjeta": "Tarjeta",
+      "efectivo": "Efectivo"
+    },
+    "efectivoAyuda": "¿Pagaste en efectivo? El gym lo registra por ti.",
+    "comprobante": "Comprobante",
+    "elegirComprobante": "Subir foto o captura del comprobante",
+    "cambiarComprobante": "Cambiar la foto",
+    "vistaComprobante": "Vista previa del comprobante",
+    "periodo": "Cubre del {{inicio}} al {{fin}}.",
+    "yaPendiente": "Ya tienes un pago en revisión. Espera la respuesta del gym.",
+    "errorImagen": "No pudimos subir la foto. Prueba con otra imagen.",
+    "error": "No se pudo enviar. Revisa los datos y tu conexión.",
+    "enviar": "Enviar pago",
+    "historialTitulo": "Mis pagos",
+    "estados": {
+      "pendiente": "En revisión",
+      "aprobado": "Aprobado",
+      "rechazado": "Rechazado"
+    },
+    "motivo": "Motivo: {{motivo}}",
+    "verComprobante": "Ver comprobante"
   }
 }

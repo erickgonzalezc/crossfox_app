@@ -90,7 +90,7 @@ select is(
   ),
   'auditoria:select, consentimientos:select, contactos_emergencia:delete, '
   'contactos_emergencia:insert, contactos_emergencia:select, fichas_salud:insert, '
-  'fichas_salud:select, membresias:select, miembros:select, planes:select, planes_tipos_clase:delete, '
+  'fichas_salud:select, membresias:select, miembros:select, pagos:select, planes:select, planes_tipos_clase:delete, '
   'planes_tipos_clase:insert, planes_tipos_clase:select, solicitudes_datos:select, '
   'tipos_clase:select',
   'authenticated solo tiene los permisos de tabla de la matriz'
@@ -175,10 +175,17 @@ insert into public.membresias (gym_id, miembro_id, plan_id, inicio) values
   ('00000000-0000-0000-0000-0000000000a0', '00000000-0000-0000-0000-0000000a0001', '00000000-0000-0000-0000-00000000a0d1', current_date);
 
 insert into storage.objects (bucket_id, name) values
-  ('fotos-perfil', '00000000-0000-0000-0000-0000000000a0/00000000-0000-0000-0000-0000000a0001/foto.jpg');
+  ('fotos-perfil', '00000000-0000-0000-0000-0000000000a0/00000000-0000-0000-0000-0000000a0001/foto.jpg'),
+  ('comprobantes', '00000000-0000-0000-0000-0000000000a0/00000000-0000-0000-0000-0000000a0001/pago.jpg');
+
+-- Un pago reportado por el atleta, en revisión (reportar_pago en auditoría).
+insert into public.pagos (gym_id, miembro_id, plan_id, monto, moneda, fecha_pago, metodo, comprobante_path) values
+  ('00000000-0000-0000-0000-0000000000a0', '00000000-0000-0000-0000-0000000a0001', '00000000-0000-0000-0000-00000000a0d1',
+   35000, 'CRC', current_date, 'sinpe', '00000000-0000-0000-0000-0000000000a0/00000000-0000-0000-0000-0000000a0001/pago.jpg');
 
 -- Cuenta, con los permisos de quien llama (security invoker), las filas del
--- gym que ve en cada tabla de public con gym_id, en gyms y en las fotos.
+-- gym que ve en cada tabla de public con gym_id, en gyms, en las fotos y en los
+-- comprobantes de pago.
 -- Devuelve "tabla=filas" solo de las tablas donde ve algo.
 create schema pruebas;
 grant usage on schema pruebas to authenticated;
@@ -229,6 +236,14 @@ begin
     v_partes := v_partes || ('fotos=' || v_filas);
   end if;
 
+  select count(*) into v_filas
+  from storage.objects
+  where bucket_id = 'comprobantes'
+    and (storage.foldername(name))[1] = p_gym::text;
+  if v_filas > 0 then
+    v_partes := v_partes || ('comprobantes=' || v_filas);
+  end if;
+
   return array_to_string(
     array(select p from unnest(v_partes) p order by p collate "C"),
     ', '
@@ -249,8 +264,8 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000a001","role":"authenticated"}', true);
 select is(
   pruebas.filas_visibles('00000000-0000-0000-0000-0000000000a0'),
-  'consentimientos=2, contactos_emergencia=1, fichas_salud=1, fotos=1, gyms=1, membresias=1, miembros=1, '
-  'planes=1, planes_tipos_clase=1, solicitudes_datos=1, tipos_clase=1',
+  'comprobantes=1, consentimientos=2, contactos_emergencia=1, fichas_salud=1, fotos=1, gyms=1, membresias=1, '
+  'miembros=1, pagos=1, planes=1, planes_tipos_clase=1, solicitudes_datos=1, tipos_clase=1',
   'el atleta solo ve lo suyo, y los planes activos'
 );
 
@@ -274,8 +289,8 @@ select throws_ok(
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000a003","role":"authenticated"}', true);
 select is(
   pruebas.filas_visibles('00000000-0000-0000-0000-0000000000a0'),
-  'auditoria=4, consentimientos=3, contactos_emergencia=2, fotos=1, gyms=1, invitaciones=1, '
-  'membresias=1, miembros=4, planes=2, planes_tipos_clase=1, solicitudes_datos=1, tipos_clase=1',
+  'auditoria=5, comprobantes=1, consentimientos=3, contactos_emergencia=2, fotos=1, gyms=1, invitaciones=1, '
+  'membresias=1, miembros=4, pagos=1, planes=2, planes_tipos_clase=1, solicitudes_datos=1, tipos_clase=1',
   'el admin ve todo su gym salvo las fichas de salud'
 );
 

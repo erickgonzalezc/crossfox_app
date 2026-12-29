@@ -1,4 +1,4 @@
-import { Camera, ChevronRight, Database, FileCheck, HeartPulse, Phone, type LucideIcon } from 'lucide-react'
+import { Camera, ChevronRight, CreditCard, Database, FileCheck, HeartPulse, Phone, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -63,6 +63,12 @@ export function Perfil() {
       {carga.estado === 'listo' && (
         <>
           <FotoPerfil fotoInicial={carga.fotoPath} nombre={carga.datos.nombre} />
+          <EnlaceSeccion
+            a={rutasAtleta.pagos(gym.slug)}
+            icono={CreditCard}
+            titulo={t('pantallas.pagos')}
+            resumen={t('miPlan.resumenPerfil')}
+          />
           <EnlaceSeccion
             a={rutasAtleta.salud(gym.slug)}
             icono={HeartPulse}

@@ -31,7 +31,7 @@
     "wod": "Today's WOD",
     "muro": "Feed",
     "perfil": "Profile",
-    "pagos": "Payments",
+    "pagos": "My plan & payments",
     "panel": "Dashboard",
     "clases": "Classes",
     "editorWod": "WOD",
@@ -217,7 +217,8 @@
     "reservarPendiente": "You can book once the gym activates your account.",
     "errorCargar": "We could not load your home screen. Reload the page.",
     "completoTitulo": "Profile 100% complete",
-    "completoPendiente": "You are all set. The gym just needs to activate your account."
+    "completoPendiente": "You are all set. The gym just needs to activate your account.",
+    "reservarSinPlan": "Report your payment to be able to book."
   },
   "equipo": {
     "soloAdmin": "This section is only for the gym admin.",
@@ -417,6 +418,63 @@
     "periodo": "From {{inicio}} to {{fin}}.",
     "traslape": "Those dates overlap another active membership. Pick another start date.",
     "error": "Couldn't assign. Check the details and your connection.",
-    "confirmar": "Assign"
+    "confirmar": "Assign",
+    "efectivo": "Cash payment",
+    "efectivoAyuda": "Record a payment you received in cash: it's approved and renews the plan in one step.",
+    "monto": "Amount",
+    "fechaPago": "Payment date",
+    "registrarEfectivo": "Record payment"
+  },
+  "miPlan": {
+    "sinPlanTitulo": "You don't have a plan yet",
+    "sinPlan": "Report your payment so the gym can activate your plan.",
+    "vencidaTitulo": "Your membership expired",
+    "vencida": "{{plan}} expired on {{fecha}}. Report your payment to book again.",
+    "activa": "Active until {{fecha}}.",
+    "venceHoy": "It expires today. You can still book; report your payment to continue.",
+    "porVencer_one": "It expires tomorrow, {{fecha}}.",
+    "porVencer_other": "It expires in {{count}} days, on {{fecha}}.",
+    "desde": "Since {{fecha}}",
+    "clasesRestantes_one": "{{count}} class left",
+    "clasesRestantes_other": "{{count}} classes left",
+    "programada": "You already paid for what's next: {{plan}} from {{fecha}}.",
+    "enRevision": "Your payment is under review. We'll let you know when the gym approves it.",
+    "reportar": "Report payment",
+    "verPagos": "See my plan and payments",
+    "errorCargar": "We couldn't load your plan. Reload the page.",
+    "resumenPerfil": "Your plan, your payments and reporting a payment"
+  },
+  "pagos": {
+    "sinPlanes": "The gym doesn't have plans to pay for yet. Ask the admin.",
+    "reportarTitulo": "Report a payment",
+    "reportarDetalle": "You can report it before it expires: the new period starts when the current one ends. The gym reviews it and activates your plan.",
+    "plan": "Plan",
+    "monto": "Amount ({{moneda}})",
+    "fecha": "Payment date",
+    "metodo": "Method",
+    "metodos": {
+      "sinpe": "SINPE Móvil",
+      "transferencia": "Bank transfer",
+      "tarjeta": "Card",
+      "efectivo": "Cash"
+    },
+    "efectivoAyuda": "Paid in cash? The gym records it for you.",
+    "comprobante": "Receipt",
+    "elegirComprobante": "Upload a photo or screenshot of the receipt",
+    "cambiarComprobante": "Change the photo",
+    "vistaComprobante": "Receipt preview",
+    "periodo": "Covers {{inicio}} to {{fin}}.",
+    "yaPendiente": "You already have a payment under review. Wait for the gym's answer.",
+    "errorImagen": "We couldn't upload the photo. Try another image.",
+    "error": "Couldn't send. Check the details and your connection.",
+    "enviar": "Send payment",
+    "historialTitulo": "My payments",
+    "estados": {
+      "pendiente": "Under review",
+      "aprobado": "Approved",
+      "rechazado": "Rejected"
+    },
+    "motivo": "Reason: {{motivo}}",
+    "verComprobante": "See receipt"
   }
 }

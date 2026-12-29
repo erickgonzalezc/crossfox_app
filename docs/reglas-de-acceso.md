@@ -87,6 +87,7 @@ El `(select ...)` alrededor de cada función no es decorativo: hace que Postgres
 | `congelamientos` | L propio | — | L; crear por F |
 | `pagos` | L propio; reportar por F | — | L; aprobar y rechazar por F |
 
+- **Pagos (F2-05):** nadie escribe la tabla directo. El atleta reporta con `reportar_pago()`: SINPE, transferencia o tarjeta, con fecha de hasta 60 días atrás, un plan activo y el comprobante ya subido a su carpeta; queda pendiente, y solo puede tener uno en revisión. El admin registra el efectivo con `registrar_pago_efectivo()`: queda aprobado y crea la membresía en el mismo paso. `periodo_de_pago()` dice qué fechas cubriría un pago; lo pide el atleta para sí o el admin para su gym. La exportación de datos incluye membresías y pagos.
 - **Membresías (F2-03):** nadie escribe la tabla directo; la crean y la cambian funciones del admin (F2-04, F2-07). `asignar_plan()` crea una y, si la cuenta estaba pendiente, la activa; `cancelar_membresia()` la marca cancelada; `inicio_sugerido()` dice qué fecha de inicio propone la regla de renovación. Las tres son solo para el admin del gym. El coach todavía no la lee: sabrá si un atleta de su clase está al día con una función que solo responde sí o no, en la fase 3.
 - **Planes (F2-01):** el atleta ve los planes activos, también si su cuenta está pendiente, porque necesita elegir un plan para pagar. El coach los ve todos. Solo el admin crea y edita planes y tipos de clase, y nadie los borra: se desactivan.
 
@@ -146,12 +147,12 @@ Nadie puede editar ni borrar la auditoría, tampoco el admin. Solo escriben en e
 
 ## Archivos (Supabase Storage)
 
-Los tres buckets son privados. `fotos-perfil` existe desde F1-05; los otros dos llegan con sus tickets. Los archivos se muestran con URLs firmadas que vencen en minutos. La ruta de cada archivo empieza con el gym, y las políticas de Storage la usan igual que `gym_id` en las tablas.
+Los tres buckets son privados. `fotos-perfil` existe desde F1-05 y `comprobantes` desde F2-05; `muro` llega con su ticket. Los archivos se muestran con URLs firmadas que vencen en minutos. La ruta de cada archivo empieza con el gym, y las políticas de Storage la usan igual que `gym_id` en las tablas.
 
 | Bucket | Ruta | Quién sube | Quién ve | Límite |
 |---|---|---|---|---|
 | `fotos-perfil` | `{gym_id}/{miembro_id}/...` | El propio atleta (también la cambia y la borra); el admin puede borrarla | Miembros del gym | JPEG, PNG o WebP, 1 MB |
-| `comprobantes` | `{gym_id}/{miembro_id}/...` | El propio atleta | El atleta y el admin | Imagen o PDF, 2 MB (comprimido en el navegador, F2-06) |
+| `comprobantes` | `{gym_id}/{miembro_id}/...` | El propio atleta; nadie lo cambia ni lo borra, queda como prueba del pago | El atleta y el admin | JPEG, PNG o WebP, 2 MB (la app lo reduce a 1600 px en JPEG, F2-06) |
 | `muro` | `{gym_id}/...` | Coach y admin | Miembros del gym | Imagen, 2 MB |
 
 - Las políticas leen el gym y el miembro de la ruta con `privado.uuid_o_nulo()`: una ruta con otro formato no da acceso, en vez de romper la consulta.

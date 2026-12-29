@@ -195,6 +195,7 @@ erDiagram
         text comprobante_path "bucket privado (F2-15)"
         text estado "pendiente | aprobado | rechazado"
         text motivo_rechazo
+        uuid registrado_por FK "el atleta, o el admin si fue en efectivo"
         uuid revisado_por FK
         timestamptz revisado_en
         text clave_idempotencia UK "F2-11"
@@ -211,6 +212,7 @@ erDiagram
 - **Renovación (F2-04, decidido el 2026-12-28):** si se paga o asigna antes de que venza, la nueva membresía empieza el día después del fin. Si se paga tarde, lo decide `gyms.configuracion.renovacion`: `continua` (por defecto, sigue desde el vencimiento) o `desde_pago` (empieza el día del pago). El admin puede elegir otra fecha. El día del fin todavía se reserva; desde el siguiente, no, hasta que haya una membresía nueva. La cuenta sigue activa para que el atleta pueda reportar su pago.
 - **Estado activa / por vencer / vencida (F2-08):** no se guarda. Se calcula con una vista a partir de `fin` y la fecha de hoy, así cambia solo al llegar la fecha, sin tareas programadas.
 - **Personal coach, programas especiales, drop-in y clase suelta (F2-04, F2-13)** son planes como cualquier otro. Por ejemplo, la clase suelta es un `paquete` de 1 clase con vigencia de 1 día, y el personal coach es un plan que solo permite el tipo de clase "Personal". No necesitan tablas propias.
+- **Reportar un pago (F2-05):** el atleta tiene a lo sumo un pago pendiente (índice único parcial). Un reporte siempre trae comprobante en la carpeta del atleta; el efectivo no lleva comprobante, lo registra el admin y queda aprobado con su membresía.
 - **Aprobar un pago** es una función de base de datos: crea o extiende la membresía y registra la acción en la auditoría, todo en una sola transacción. La `clave_idempotencia` evita que un doble clic extienda la membresía dos veces.
 
 ## 3. Clases, sesiones y reservas
