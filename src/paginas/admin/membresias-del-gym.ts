@@ -16,7 +16,6 @@ export type PlanActivo = {
   nombre: string
   precio: number
   moneda: 'CRC' | 'USD'
-  vigencia_dias: number
 }
 
 /**
@@ -41,7 +40,7 @@ export function useMembresiasDelGym(recargas: number) {
         .order('inicio'),
       supabase
         .from('planes')
-        .select('id, nombre, precio, moneda, vigencia_dias')
+        .select('id, nombre, precio, moneda')
         .eq('gym_id', gymId)
         .eq('activo', true)
         .order('nombre'),

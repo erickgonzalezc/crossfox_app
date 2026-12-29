@@ -13,6 +13,10 @@ type TipoLimite = 'ilimitado' | 'por_semana' | 'paquete'
 type Moneda = 'CRC' | 'USD'
 const TIPOS_LIMITE: TipoLimite[] = ['ilimitado', 'por_semana', 'paquete']
 const MONEDAS: Moneda[] = ['CRC', 'USD']
+type Unidad = 'meses' | 'dias'
+const UNIDADES: Unidad[] = ['meses', 'dias']
+/** Topes de la base (migración 20261229001512_vigencia_en_meses). */
+const MAXIMO_VIGENCIA: Record<Unidad, number> = { meses: 24, dias: 400 }
 /** Topes de la base (migración 20261228220506_planes). */
 const MAXIMO_CLASES: Record<Exclude<TipoLimite, 'ilimitado'>, number> = { por_semana: 14, paquete: 200 }
 
@@ -25,7 +29,8 @@ type Plan = {
   tipo_limite: TipoLimite
   clases_por_semana: number | null
   clases_paquete: number | null
-  vigencia_dias: number
+  vigencia: number
+  vigencia_unidad: Unidad
   activo: boolean
   /** Tipos de clase permitidos; vacío = todos. */
   tipos: string[]
@@ -33,7 +38,7 @@ type Plan = {
 type TipoClase = { id: string; nombre: string; color: string; activo: boolean }
 
 const COLUMNAS_PLAN =
-  'id, nombre, descripcion, precio, moneda, tipo_limite, clases_por_semana, clases_paquete, vigencia_dias, activo, planes_tipos_clase(tipo_clase_id)'
+  'id, nombre, descripcion, precio, moneda, tipo_limite, clases_por_semana, clases_paquete, vigencia, vigencia_unidad, activo, planes_tipos_clase(tipo_clase_id)'
 
 /**
  * /{gym}/admin/planes (F2-02): el admin crea, edita, desactiva y reactiva
@@ -67,6 +72,7 @@ export function Planes() {
           ...plan,
           moneda: plan.moneda as Moneda,
           tipo_limite: plan.tipo_limite as TipoLimite,
+          vigencia_unidad: plan.vigencia_unidad as Unidad,
           tipos: planes_tipos_clase.map((x) => x.tipo_clase_id),
         })),
       )
@@ -142,17 +148,17 @@ export function Planes() {
   )
 }
 
-/** "Ilimitado · 30 días", "3 clases por semana · 30 días", "10 clases · 60 días" */
+/** "Clases ilimitadas · 1 mes", "3 clases por semana · 1 mes", "1 clase · 1 día" */
 function useResumen() {
   const { t } = useTranslation()
-  return (p: Pick<Plan, 'tipo_limite' | 'clases_por_semana' | 'clases_paquete' | 'vigencia_dias'>) => {
+  return (p: Pick<Plan, 'tipo_limite' | 'clases_por_semana' | 'clases_paquete' | 'vigencia' | 'vigencia_unidad'>) => {
     const limite =
       p.tipo_limite === 'ilimitado'
         ? t('planes.resumen.ilimitado')
         : p.tipo_limite === 'por_semana'
           ? t('planes.resumen.por_semana', { count: p.clases_por_semana ?? 0 })
           : t('planes.resumen.paquete', { count: p.clases_paquete ?? 0 })
-    return `${limite} · ${t('planes.resumen.vigencia', { count: p.vigencia_dias })}`
+    return `${limite} · ${t(`planes.resumen.${p.vigencia_unidad}`, { count: p.vigencia })}`
   }
 }
 
@@ -244,7 +250,8 @@ function FormularioPlan({
   const [moneda, setMoneda] = useState<Moneda>(plan?.moneda ?? 'CRC')
   const [tipoLimite, setTipoLimite] = useState<TipoLimite>(plan?.tipo_limite ?? 'ilimitado')
   const [clases, setClases] = useState(String(plan?.clases_por_semana ?? plan?.clases_paquete ?? ''))
-  const [vigencia, setVigencia] = useState(String(plan?.vigencia_dias ?? 30))
+  const [vigencia, setVigencia] = useState(String(plan?.vigencia ?? 1))
+  const [unidad, setUnidad] = useState<Unidad>(plan?.vigencia_unidad ?? 'meses')
   const [permitidos, setPermitidos] = useState<string[]>(plan?.tipos ?? [])
   const [ocupado, setOcupado] = useState(false)
   const [aviso, setAviso] = useState<'repetido' | 'error' | null>(null)
@@ -259,7 +266,8 @@ function FormularioPlan({
     tipo_limite: tipoLimite,
     clases_por_semana: tipoLimite === 'por_semana' ? numero : null,
     clases_paquete: tipoLimite === 'paquete' ? numero : null,
-    vigencia_dias: Number(vigencia) || 0,
+    vigencia: Number(vigencia) || 0,
+    vigencia_unidad: unidad,
   })
 
   async function guardar(evento: FormEvent) {
@@ -274,7 +282,8 @@ function FormularioPlan({
       tipo_limite: tipoLimite,
       clases_por_semana: tipoLimite === 'por_semana' ? numero : null,
       clases_paquete: tipoLimite === 'paquete' ? numero : null,
-      vigencia_dias: Number(vigencia),
+      vigencia: Number(vigencia),
+      vigencia_unidad: unidad,
     }
 
     let planId = plan?.id
@@ -402,18 +411,38 @@ function FormularioPlan({
           />
         )}
 
-        <Campo
-          etiqueta={t('planes.vigencia')}
-          ayuda={t('planes.vigenciaAyuda')}
-          type="number"
-          inputMode="numeric"
-          min={1}
-          max={400}
-          step={1}
-          required
-          value={vigencia}
-          onChange={(e) => setVigencia(e.target.value)}
-        />
+        <div className="flex flex-col gap-1.5">
+          <div className="flex gap-3">
+            <div className="flex-1">
+              <Campo
+                etiqueta={t('planes.vigencia')}
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={MAXIMO_VIGENCIA[unidad]}
+                step={1}
+                required
+                value={vigencia}
+                onChange={(e) => setVigencia(e.target.value)}
+              />
+            </div>
+            <label className="flex flex-col gap-1.5 text-sm font-semibold">
+              {t('planes.unidad')}
+              <select
+                value={unidad}
+                onChange={(e) => setUnidad(e.target.value as Unidad)}
+                className="h-11 rounded-[10px] border bg-background px-3 text-[15px] font-normal"
+              >
+                {UNIDADES.map((u) => (
+                  <option key={u} value={u}>
+                    {t(`planes.unidades.${u}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <span className="text-xs text-muted-foreground">{t('planes.vigenciaAyuda')}</span>
+        </div>
 
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1.5 text-sm font-semibold">{t('planes.tiposPermitidos')}</legend>

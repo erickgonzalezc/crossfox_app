@@ -312,6 +312,7 @@ export type Database = {
           clases_por_semana: number | null
           clases_restantes: number | null
           creado_en: string
+          dia_corte: number | null
           estado: string
           fin: string
           gym_id: string
@@ -334,6 +335,7 @@ export type Database = {
           clases_por_semana?: number | null
           clases_restantes?: number | null
           creado_en?: string
+          dia_corte?: number | null
           estado?: string
           fin: string
           gym_id: string
@@ -355,6 +357,7 @@ export type Database = {
           clases_por_semana?: number | null
           clases_restantes?: number | null
           creado_en?: string
+          dia_corte?: number | null
           estado?: string
           fin?: string
           gym_id?: string
@@ -463,7 +466,8 @@ export type Database = {
           nombre: string
           precio: number
           tipo_limite: string
-          vigencia_dias: number
+          vigencia: number
+          vigencia_unidad: string
         }
         ComputedFields: never
         Insert: {
@@ -479,7 +483,8 @@ export type Database = {
           nombre: string
           precio: number
           tipo_limite: string
-          vigencia_dias: number
+          vigencia: number
+          vigencia_unidad?: string
         }
         Update: {
           activo?: boolean
@@ -494,7 +499,8 @@ export type Database = {
           nombre?: string
           precio?: number
           tipo_limite?: string
-          vigencia_dias?: number
+          vigencia?: number
+          vigencia_unidad?: string
         }
         Relationships: [
           {
@@ -670,6 +676,10 @@ export type Database = {
         Returns: string
       }
       exportar_mis_datos: { Args: { p_gym_id: string }; Returns: Json }
+      fin_sugerido: {
+        Args: { p_inicio: string; p_miembro_id: string; p_plan_id: string }
+        Returns: string
+      }
       gym_publico: {
         Args: { p_slug: string }
         Returns: {

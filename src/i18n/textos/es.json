@@ -333,8 +333,10 @@
       "por_semana_other": "{{count}} clases por semana",
       "paquete_one": "{{count}} clase",
       "paquete_other": "{{count}} clases",
-      "vigencia_one": "{{count}} día",
-      "vigencia_other": "{{count}} días"
+      "meses_one": "{{count}} mes",
+      "meses_other": "{{count}} meses",
+      "dias_one": "{{count}} día",
+      "dias_other": "{{count}} días"
     },
     "todasLasClases": "Todas las clases",
     "editar": "Editar",
@@ -365,8 +367,8 @@
     },
     "clasesPorSemana": "Clases por semana",
     "clasesPaquete": "Clases del paquete",
-    "vigencia": "Vigencia en días",
-    "vigenciaAyuda": "30 días es un mes; 1 día, una clase suelta.",
+    "vigencia": "Vigencia",
+    "vigenciaAyuda": "En meses, vence el día anterior al mismo día del mes siguiente (del 29 de diciembre al 28 de enero), y las renovaciones conservan ese día. Los días sirven para la clase suelta.",
     "tiposPermitidos": "Tipos de clase",
     "tiposPermitidosAyuda": "Si no marcas ninguno, el plan sirve para todas las clases.",
     "sinTiposClase": "El plan sirve para todas las clases. Si quieres limitarlo, crea tipos de clase abajo.",
@@ -392,6 +394,11 @@
     "renovacionAyuda": {
       "continua": "Como una mensualidad fija: si venció el 28 y paga el 30, la nueva empieza el 29.",
       "desde_pago": "Si venció el 28 y paga el 30, la nueva empieza el 30."
+    },
+    "unidad": "Unidad",
+    "unidades": {
+      "meses": "Meses",
+      "dias": "Días"
     }
   },
   "membresia": {

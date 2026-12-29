@@ -41,12 +41,6 @@ export function fechaHoy(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: ZONA_HORARIA }).format(new Date())
 }
 
-/** Suma días a una fecha de calendario "AAAA-MM-DD". */
-export function sumarDias(fecha: string, dias: number): string {
-  const [a, m, d] = fecha.split('-').map(Number)
-  return new Date(Date.UTC(a, m - 1, d + dias)).toISOString().slice(0, 10)
-}
-
 /** "28 de enero de 2027" para una fecha de calendario "AAAA-MM-DD". */
 export function formatearDia(fecha: string): string {
   const [a, m, d] = fecha.split('-').map(Number)

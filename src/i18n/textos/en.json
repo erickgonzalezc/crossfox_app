@@ -333,8 +333,10 @@
       "por_semana_other": "{{count}} classes per week",
       "paquete_one": "{{count}} class",
       "paquete_other": "{{count}} classes",
-      "vigencia_one": "{{count}} day",
-      "vigencia_other": "{{count}} days"
+      "meses_one": "{{count}} month",
+      "meses_other": "{{count}} months",
+      "dias_one": "{{count}} day",
+      "dias_other": "{{count}} days"
     },
     "todasLasClases": "All classes",
     "editar": "Edit",
@@ -365,8 +367,8 @@
     },
     "clasesPorSemana": "Classes per week",
     "clasesPaquete": "Classes in the package",
-    "vigencia": "Length in days",
-    "vigenciaAyuda": "30 days is a month; 1 day, a drop-in class.",
+    "vigencia": "Length",
+    "vigenciaAyuda": "In months, it ends the day before the same date next month (December 29 to January 28), and renewals keep that day. Use days for a drop-in class.",
     "tiposPermitidos": "Class types",
     "tiposPermitidosAyuda": "If you don't check any, the plan works for every class.",
     "sinTiposClase": "The plan works for every class. To limit it, create class types below.",
@@ -392,6 +394,11 @@
     "renovacionAyuda": {
       "continua": "Like a fixed monthly fee: if it expired on the 28th and they pay on the 30th, the new one starts on the 29th.",
       "desde_pago": "If it expired on the 28th and they pay on the 30th, the new one starts on the 30th."
+    },
+    "unidad": "Unit",
+    "unidades": {
+      "meses": "Months",
+      "dias": "Days"
     }
   },
   "membresia": {

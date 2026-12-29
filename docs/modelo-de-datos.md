@@ -145,7 +145,8 @@ erDiagram
         text tipo_limite "ilimitado | por_semana | paquete"
         int clases_por_semana "si es por_semana"
         int clases_paquete "si es paquete"
-        int vigencia_dias
+        int vigencia
+        text vigencia_unidad "meses | dias"
         bool activo
     }
     planes_tipos_clase {
@@ -165,6 +166,7 @@ erDiagram
         int clases_paquete "copia congelada"
         uuid_array tipos_clase_ids "copia congelada"
         date inicio
+        smallint dia_corte "solo en meses"
         date fin "se extiende con congelamientos"
         int clases_restantes "solo paquetes"
         text estado "vigente | cancelada"
@@ -205,9 +207,10 @@ erDiagram
 - **Versionado de planes (F2-10):** la membresía copia las condiciones del plan al momento de asignarlo. Si después el admin cambia el precio o el límite del plan, las membresías activas no se afectan. Por eso no hace falta guardar versiones de `planes`.
 - **Una sola membresía vigente por atleta (F2-03):** lo garantiza una restricción de exclusión sobre el rango `[inicio, fin]` (extensión `btree_gist`). Dos membresías del mismo atleta no pueden traslaparse en fechas. Una cancelada no cuenta, y una renovación puede empezar el día después de que termina la actual.
 - **La copia del plan la hace la base (F2-03):** un trigger llena `plan_nombre`, `precio`, `moneda`, el límite y `tipos_clase_ids` desde el plan, sin importar lo que traiga la fila, y calcula `fin` con la vigencia si no viene. Rechaza un plan desactivado (F2-02) o de otro gym. Después, esas columnas ya no se pueden cambiar; solo `fin`, `clases_restantes` y el estado.
+- **Vigencia en meses (decidido el 2026-12-29):** los planes se miden en meses; los días quedan para la clase suelta y el pase de visitante. Cada membresía en meses guarda un `dia_corte` y vence ese día del mes que toca: si empieza el 29 de diciembre, el corte es el 28 y vence el 28 de enero. Una renovación sin huecos hereda el corte, así el 28 se mantiene después de febrero. Si empieza el día 1, el corte es el último día del mes. En un mes sin ese día, vence el último día del mes.
 - **Renovación (F2-04, decidido el 2026-12-28):** si se paga o asigna antes de que venza, la nueva membresía empieza el día después del fin. Si se paga tarde, lo decide `gyms.configuracion.renovacion`: `continua` (por defecto, sigue desde el vencimiento) o `desde_pago` (empieza el día del pago). El admin puede elegir otra fecha. El día del fin todavía se reserva; desde el siguiente, no, hasta que haya una membresía nueva. La cuenta sigue activa para que el atleta pueda reportar su pago.
 - **Estado activa / por vencer / vencida (F2-08):** no se guarda. Se calcula con una vista a partir de `fin` y la fecha de hoy, así cambia solo al llegar la fecha, sin tareas programadas.
-- **Personal coach, programas especiales, drop-in y clase suelta (F2-04, F2-13)** son planes como cualquier otro. Por ejemplo, la clase suelta es un `paquete` de 1 clase con `vigencia_dias = 1`, y el personal coach es un plan que solo permite el tipo de clase "Personal". No necesitan tablas propias.
+- **Personal coach, programas especiales, drop-in y clase suelta (F2-04, F2-13)** son planes como cualquier otro. Por ejemplo, la clase suelta es un `paquete` de 1 clase con vigencia de 1 día, y el personal coach es un plan que solo permite el tipo de clase "Personal". No necesitan tablas propias.
 - **Aprobar un pago** es una función de base de datos: crea o extiende la membresía y registra la acción en la auditoría, todo en una sola transacción. La `clave_idempotencia` evita que un doble clic extienda la membresía dos veces.
 
 ## 3. Clases, sesiones y reservas

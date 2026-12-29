@@ -33,48 +33,48 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000a003","role":"authenticated"}', true);
 
 select lives_ok(
-  $$insert into public.planes (id, gym_id, nombre, precio, tipo_limite, vigencia_dias)
-    values ('00000000-0000-0000-0000-00000000a0d1', '00000000-0000-0000-0000-0000000000a0', 'Ilimitado', 35000, 'ilimitado', 30)$$,
+  $$insert into public.planes (id, gym_id, nombre, precio, tipo_limite, vigencia)
+    values ('00000000-0000-0000-0000-00000000a0d1', '00000000-0000-0000-0000-0000000000a0', 'Ilimitado', 35000, 'ilimitado', 1)$$,
   'el admin crea un plan ilimitado'
 );
 select lives_ok(
-  $$insert into public.planes (id, gym_id, nombre, precio, tipo_limite, clases_por_semana, vigencia_dias)
-    values ('00000000-0000-0000-0000-00000000a0d2', '00000000-0000-0000-0000-0000000000a0', '3 por semana', 28000, 'por_semana', 3, 30)$$,
+  $$insert into public.planes (id, gym_id, nombre, precio, tipo_limite, clases_por_semana, vigencia)
+    values ('00000000-0000-0000-0000-00000000a0d2', '00000000-0000-0000-0000-0000000000a0', '3 por semana', 28000, 'por_semana', 3, 1)$$,
   'el admin crea un plan por semana'
 );
 select lives_ok(
-  $$insert into public.planes (id, gym_id, nombre, precio, tipo_limite, clases_paquete, vigencia_dias)
-    values ('00000000-0000-0000-0000-00000000a0d3', '00000000-0000-0000-0000-0000000000a0', 'Paquete de 10', 25000, 'paquete', 10, 60)$$,
+  $$insert into public.planes (id, gym_id, nombre, precio, tipo_limite, clases_paquete, vigencia)
+    values ('00000000-0000-0000-0000-00000000a0d3', '00000000-0000-0000-0000-0000000000a0', 'Paquete de 10', 25000, 'paquete', 10, 2)$$,
   'el admin crea un plan por paquete'
 );
 select lives_ok(
-  $$insert into public.planes (gym_id, nombre, precio, tipo_limite, clases_paquete, vigencia_dias)
-    values ('00000000-0000-0000-0000-0000000000a0', 'Clase suelta', 5000, 'paquete', 1, 1)$$,
+  $$insert into public.planes (gym_id, nombre, precio, tipo_limite, clases_paquete, vigencia, vigencia_unidad)
+    values ('00000000-0000-0000-0000-0000000000a0', 'Clase suelta', 5000, 'paquete', 1, 1, 'dias')$$,
   'la clase suelta es un paquete de una clase'
 );
 
 -- Reglas de cada tipo de límite
 select throws_ok(
-  $$insert into public.planes (gym_id, nombre, precio, tipo_limite, vigencia_dias)
-    values ('00000000-0000-0000-0000-0000000000a0', 'Sin número', 1000, 'por_semana', 30)$$,
+  $$insert into public.planes (gym_id, nombre, precio, tipo_limite, vigencia)
+    values ('00000000-0000-0000-0000-0000000000a0', 'Sin número', 1000, 'por_semana', 1)$$,
   '23514', null,
   'un plan por semana necesita cuántas clases por semana'
 );
 select throws_ok(
-  $$insert into public.planes (gym_id, nombre, precio, tipo_limite, clases_paquete, vigencia_dias)
-    values ('00000000-0000-0000-0000-0000000000a0', 'Mezclado', 1000, 'ilimitado', 5, 30)$$,
+  $$insert into public.planes (gym_id, nombre, precio, tipo_limite, clases_paquete, vigencia)
+    values ('00000000-0000-0000-0000-0000000000a0', 'Mezclado', 1000, 'ilimitado', 5, 1)$$,
   '23514', null,
   'un plan ilimitado no lleva número de clases'
 );
 select throws_ok(
-  $$insert into public.planes (gym_id, nombre, precio, tipo_limite, vigencia_dias)
-    values ('00000000-0000-0000-0000-0000000000a0', 'Negativo', -1, 'ilimitado', 30)$$,
+  $$insert into public.planes (gym_id, nombre, precio, tipo_limite, vigencia)
+    values ('00000000-0000-0000-0000-0000000000a0', 'Negativo', -1, 'ilimitado', 1)$$,
   '23514', null,
   'el precio no puede ser negativo'
 );
 select throws_ok(
-  $$insert into public.planes (gym_id, nombre, precio, tipo_limite, vigencia_dias)
-    values ('00000000-0000-0000-0000-0000000000a0', ' ilimitado ', 1000, 'ilimitado', 30)$$,
+  $$insert into public.planes (gym_id, nombre, precio, tipo_limite, vigencia)
+    values ('00000000-0000-0000-0000-0000000000a0', ' ilimitado ', 1000, 'ilimitado', 1)$$,
   '23505', null,
   'dos planes activos no se llaman igual'
 );
@@ -124,8 +124,8 @@ select is(
   'el coach ve todos los planes, también los desactivados'
 );
 select throws_ok(
-  $$insert into public.planes (gym_id, nombre, precio, tipo_limite, vigencia_dias)
-    values ('00000000-0000-0000-0000-0000000000a0', 'Del coach', 1000, 'ilimitado', 30)$$,
+  $$insert into public.planes (gym_id, nombre, precio, tipo_limite, vigencia)
+    values ('00000000-0000-0000-0000-0000000000a0', 'Del coach', 1000, 'ilimitado', 1)$$,
   '42501', null,
   'el coach no crea planes'
 );
@@ -144,8 +144,8 @@ select is(
   'y los tipos de clase que permiten'
 );
 select throws_ok(
-  $$insert into public.planes (gym_id, nombre, precio, tipo_limite, vigencia_dias)
-    values ('00000000-0000-0000-0000-0000000000a0', 'Del atleta', 1, 'ilimitado', 30)$$,
+  $$insert into public.planes (gym_id, nombre, precio, tipo_limite, vigencia)
+    values ('00000000-0000-0000-0000-0000000000a0', 'Del atleta', 1, 'ilimitado', 1)$$,
   '42501', null,
   'el atleta no crea planes'
 );
@@ -162,8 +162,8 @@ update public.planes set precio = 1 where id = '00000000-0000-0000-0000-00000000
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000b003","role":"authenticated"}', true);
 select throws_ok(
-  $$insert into public.planes (gym_id, nombre, precio, tipo_limite, vigencia_dias)
-    values ('00000000-0000-0000-0000-0000000000a0', 'Intruso', 1, 'ilimitado', 30)$$,
+  $$insert into public.planes (gym_id, nombre, precio, tipo_limite, vigencia)
+    values ('00000000-0000-0000-0000-0000000000a0', 'Intruso', 1, 'ilimitado', 1)$$,
   '42501', null,
   'el admin de otro gym no crea planes en el gym A'
 );

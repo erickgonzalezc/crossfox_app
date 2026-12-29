@@ -164,9 +164,9 @@ insert into public.solicitudes_datos (gym_id, miembro_id, tipo, estado, resuelta
 -- planes dejan su fila en auditoría (crear_plan).
 insert into public.tipos_clase (id, gym_id, nombre) values
   ('00000000-0000-0000-0000-00000000a0c1', '00000000-0000-0000-0000-0000000000a0', 'CrossFit');
-insert into public.planes (id, gym_id, nombre, precio, tipo_limite, vigencia_dias, activo) values
-  ('00000000-0000-0000-0000-00000000a0d1', '00000000-0000-0000-0000-0000000000a0', 'Ilimitado', 35000, 'ilimitado', 30, true),
-  ('00000000-0000-0000-0000-00000000a0d2', '00000000-0000-0000-0000-0000000000a0', 'Plan viejo', 30000, 'ilimitado', 30, false);
+insert into public.planes (id, gym_id, nombre, precio, tipo_limite, vigencia, activo) values
+  ('00000000-0000-0000-0000-00000000a0d1', '00000000-0000-0000-0000-0000000000a0', 'Ilimitado', 35000, 'ilimitado', 1, true),
+  ('00000000-0000-0000-0000-00000000a0d2', '00000000-0000-0000-0000-0000000000a0', 'Plan viejo', 30000, 'ilimitado', 1, false);
 insert into public.planes_tipos_clase (gym_id, plan_id, tipo_clase_id) values
   ('00000000-0000-0000-0000-0000000000a0', '00000000-0000-0000-0000-00000000a0d1', '00000000-0000-0000-0000-00000000a0c1');
 
