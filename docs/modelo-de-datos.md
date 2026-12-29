@@ -246,7 +246,7 @@ erDiagram
         uuid id PK
         uuid gym_id FK
         uuid tipo_clase_id FK
-        uuid coach_id FK "miembros"
+        uuid coach_id FK "miembros; null = sin coach"
         int dia_semana "1 lunes a 7 domingo"
         time hora_inicio
         int duracion_min
@@ -309,6 +309,7 @@ erDiagram
     }
 ```
 
+- **Plantillas (F3-01):** cada una es una clase que se repite cada semana. La misma clase (día, hora y tipo) no puede estar dos veces en fechas que se cruzan; para cambiar el horario desde una fecha, la plantilla vieja recibe `vigente_hasta` y la nueva empieza el día siguiente. El coach tiene que ser coach o admin activo del gym, y el tipo de clase tiene que estar activo; se revisa solo cuando cambian. Cambiar una plantilla afecta las sesiones que se generen después, no las ya creadas (F3-03). Un coach puede tener dos clases a la misma hora, por ejemplo una clase y el Open Gym. No se borran: se desactivan. Crear y editar queda en la auditoría.
 - **Las sesiones se generan desde las plantillas (F3-02)** con una tarea de `pg_cron`. La restricción `unique (plantilla_id, inicia_en)` permite que la tarea corra varias veces sin duplicar sesiones.
 - **Feriados (F3-11):** la generación se salta las fechas de `feriados`, y al registrar un feriado se cancelan en bloque las sesiones ya creadas para ese día.
 - **Una clase por día (regla del plan):** además de validarse en `reservar_clase`, la garantiza un índice único parcial sobre `(miembro_id, fecha_local)` para los estados `reservada`, `asistio` y `no_show`. Ni un error en el código ni dos solicitudes al mismo tiempo pueden crear dos reservas el mismo día.
