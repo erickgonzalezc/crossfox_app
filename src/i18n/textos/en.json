@@ -685,7 +685,9 @@
     "verQuienVa_other": "{{count}} going · see who",
     "ocultarQuienVa_one": "Hide",
     "ocultarQuienVa_other": "Hide",
-    "tu": "(you)"
+    "tu": "(you)",
+    "falta": "You can't book today: you missed a class without cancelling it. If this is a mistake, talk to your coach.",
+    "faltaPaquete": "That class was taken from your class pack."
   },
   "inscritos": {
     "titulo": "Who's coming ({{n}} of {{cupo}})",
@@ -715,7 +717,7 @@
     "faltanPorMarcar_other": "{{count}} left to mark.",
     "listaCompleta": "Roll call complete.",
     "todosVinieron": "The rest attended",
-    "noVinoAyuda": "A no-show can't book for the rest of the class day. If it was a mistake, mark them as attended and it's removed.",
+    "noVinoAyuda": "Anyone who didn't show up can't book for the rest of that day, and if they have a class pack the class counts as used. If you made a mistake, mark them as attended and the penalty is removed.",
     "errorLista": "The attendance couldn't be saved. Try again.",
     "automatico": "Automatic",
     "seMarcaSolo": "If nobody marks it, the booking becomes \"No-show\" on its own at {{hora}}."
