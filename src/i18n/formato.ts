@@ -51,3 +51,26 @@ export function formatearDia(fecha: string): string {
     timeZone: 'UTC', // la fecha ya es del gym: no se convierte
   }).format(new Date(Date.UTC(a, m - 1, d)))
 }
+
+/** "lunes" para 1, "domingo" para 7 (dia_semana de las plantillas, F3-01). */
+export function nombreDia(dia: number): string {
+  // El 1 de enero de 2024 fue lunes.
+  return new Intl.DateTimeFormat(locale(), { weekday: 'long', timeZone: 'UTC' }).format(
+    new Date(Date.UTC(2024, 0, dia)),
+  )
+}
+
+/** "6:00 a. m." para una hora del día "HH:MM" o "HH:MM:SS", ya en hora del gym. */
+export function formatearHoraDelDia(hora: string): string {
+  const [h, m] = hora.split(':').map(Number)
+  return new Intl.DateTimeFormat(locale(), { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }).format(
+    new Date(Date.UTC(2024, 0, 1, h, m)),
+  )
+}
+
+/** La hora "HH:MM" en que termina una clase que empieza a `hora` y dura `minutos`. */
+export function sumarMinutos(hora: string, minutos: number): string {
+  const [h, m] = hora.split(':').map(Number)
+  const total = (h * 60 + m + minutos) % (24 * 60)
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
+}

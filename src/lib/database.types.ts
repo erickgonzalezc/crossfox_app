@@ -714,6 +714,54 @@ export type Database = {
           },
         ]
       }
+      plantillas_clase: {
+        Row: {
+          activa: boolean
+          actualizado_en: string
+          coach_id: string | null
+          creado_en: string
+          cupo: number
+          dia_semana: number
+          duracion_min: number
+          gym_id: string
+          hora_inicio: string
+          id: string
+          tipo_clase_id: string
+          vigente_desde: string
+          vigente_hasta: string | null
+        }
+        Insert: {
+          activa?: boolean
+          actualizado_en?: string
+          coach_id?: string | null
+          creado_en?: string
+          cupo: number
+          dia_semana: number
+          duracion_min?: number
+          gym_id: string
+          hora_inicio: string
+          id?: string
+          tipo_clase_id: string
+          vigente_desde?: string
+          vigente_hasta?: string | null
+        }
+        Update: {
+          activa?: boolean
+          actualizado_en?: string
+          coach_id?: string | null
+          creado_en?: string
+          cupo?: number
+          dia_semana?: number
+          duracion_min?: number
+          gym_id?: string
+          hora_inicio?: string
+          id?: string
+          tipo_clase_id?: string
+          vigente_desde?: string
+          vigente_hasta?: string | null
+        }
+        Relationships: []
+      }
       solicitudes_datos: {
         Row: {
           creada_en: string

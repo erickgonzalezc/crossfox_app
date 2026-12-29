@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router'
 
 import { Equipo } from '@/paginas/admin/equipo'
+import { Clases } from '@/paginas/admin/clases'
 import { Planes } from '@/paginas/admin/planes'
 import { PagosAdmin } from '@/paginas/admin/pagos'
 import { PanelAdmin } from '@/paginas/admin/panel'
@@ -67,7 +68,7 @@ export const router = createBrowserRouter([
                     Component: LayoutAdmin,
                     children: [
                       { index: true, Component: PanelAdmin },
-                      { path: 'clases', element: <Pendiente pantalla="clases" ticket="F3-01" /> },
+                      { path: 'clases', Component: Clases },
                       { path: 'wod', element: <Pendiente pantalla="editorWod" ticket="F4-02" /> },
                       { path: 'atletas', element: <Pendiente pantalla="atletas" ticket="F6-02" /> },
                       { path: 'pagos', Component: PagosAdmin },
