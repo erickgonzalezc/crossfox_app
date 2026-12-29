@@ -907,7 +907,7 @@ export type Database = {
           fecha_local: string
           gym_id: string
           id: string
-          membresia_id: string
+          membresia_id: string | null
           miembro_id: string
           origen: string
           reservada_por: string | null
@@ -926,7 +926,7 @@ export type Database = {
           fecha_local: string
           gym_id: string
           id?: string
-          membresia_id: string
+          membresia_id?: string | null
           miembro_id: string
           origen?: string
           reservada_por?: string | null
@@ -944,7 +944,7 @@ export type Database = {
           fecha_local?: string
           gym_id?: string
           id?: string
-          membresia_id?: string
+          membresia_id?: string | null
           miembro_id?: string
           origen?: string
           reservada_por?: string | null
