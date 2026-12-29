@@ -86,6 +86,42 @@ export function Reservas() {
   const desde = sumarDias(lunes, semana * 7)
   const hasta = sumarDias(desde, 6)
 
+  // F3-08: cupos en vivo. La base avisa por el canal privado del gym cuando
+  // cambian los lugares de una sesión (solo el id, nunca quién reservó); aquí
+  // se vuelve a pedir la semana. Se recarga también al reconectarse y al volver
+  // a la pestaña, por si un aviso se perdió mientras el celular dormía.
+  useEffect(() => {
+    let vivo = true
+    let espera: ReturnType<typeof setTimeout> | undefined
+    let conectado = false
+    const recargar = () => {
+      clearTimeout(espera)
+      espera = setTimeout(() => setRecargas((n) => n + 1), 400)
+    }
+    const canal = supabase
+      .channel(`cupos:${gymId}`, { config: { private: true } })
+      .on('broadcast', { event: 'cupos' }, recargar)
+    supabase.realtime.setAuth().then(() => {
+      if (!vivo) return
+      canal.subscribe((estado) => {
+        if (estado !== 'SUBSCRIBED') return
+        // La primera vez ya se cargó; después, es una reconexión.
+        if (conectado) recargar()
+        conectado = true
+      })
+    })
+    const alVolver = () => {
+      if (document.visibilityState === 'visible') recargar()
+    }
+    document.addEventListener('visibilitychange', alVolver)
+    return () => {
+      vivo = false
+      clearTimeout(espera)
+      document.removeEventListener('visibilitychange', alVolver)
+      supabase.removeChannel(canal)
+    }
+  }, [gymId])
+
   useEffect(() => {
     let vigente = true
     Promise.all([
