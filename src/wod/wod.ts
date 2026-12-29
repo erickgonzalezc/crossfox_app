@@ -21,6 +21,34 @@ export type Wod = {
   time_cap_min: number | null
   notas: string
   unidad_peso: string
+  wod_movimientos: MovimientoWod[]
 }
+// Un solo literal: así supabase-js deduce el tipo de la consulta.
 export const COLUMNAS_WOD =
-  'id, fecha, tipo_clase_id, titulo, calentamiento, fuerza_skill, formato, descripcion, rx, scaled, time_cap_min, notas, unidad_peso'
+  'id, fecha, tipo_clase_id, titulo, calentamiento, fuerza_skill, formato, descripcion, rx, scaled, time_cap_min, notas, unidad_peso, wod_movimientos(movimiento_id, parte, orden, prescripcion, movimientos(nombre))'
+
+/** F4-06: las partes del WOD que llevan movimientos del catálogo. */
+export const PARTES = ['calentamiento', 'fuerza', 'wod'] as const
+export type Parte = (typeof PARTES)[number]
+
+export const CATEGORIAS_MOVIMIENTO = ['halterofilia', 'fuerza', 'gimnasticos', 'cardio', 'pesas', 'otro'] as const
+export type CategoriaMovimiento = (typeof CATEGORIAS_MOVIMIENTO)[number]
+export const MEDIDAS = ['peso', 'reps', 'tiempo', 'distancia', 'calorias'] as const
+export type Medida = (typeof MEDIDAS)[number]
+
+export type Movimiento = { id: string; nombre: string; categoria: string; medida: string; activo: boolean }
+export const COLUMNAS_MOVIMIENTO = 'id, nombre, categoria, medida, activo'
+
+/** Un movimiento dentro de una parte del WOD, con su prescripción. */
+export type MovimientoWod = {
+  movimiento_id: string
+  parte: string
+  orden: number
+  prescripcion: string
+  movimientos: { nombre: string } | null
+}
+
+/** Los movimientos de una parte, en su orden. */
+export function movimientosDe(wod: Wod, parte: Parte) {
+  return wod.wod_movimientos.filter((m) => m.parte === parte).sort((a, b) => a.orden - b.orden)
+}

@@ -614,6 +614,45 @@ export type Database = {
           },
         ]
       }
+      movimientos: {
+        Row: {
+          activo: boolean
+          categoria: string
+          creado_en: string
+          gym_id: string
+          id: string
+          medida: string
+          nombre: string
+        }
+        ComputedFields: never
+        Insert: {
+          activo?: boolean
+          categoria?: string
+          creado_en?: string
+          gym_id: string
+          id?: string
+          medida?: string
+          nombre: string
+        }
+        Update: {
+          activo?: boolean
+          categoria?: string
+          creado_en?: string
+          gym_id?: string
+          id?: string
+          medida?: string
+          nombre?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "movimientos_gym_id_fkey"
+            columns: ["gym_id"]
+            isOneToOne: false
+            referencedRelation: "gyms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pagos: {
         Row: {
           actualizado_en: string
@@ -1245,6 +1284,59 @@ export type Database = {
           },
         ]
       }
+      wod_movimientos: {
+        Row: {
+          gym_id: string
+          id: string
+          movimiento_id: string
+          orden: number
+          parte: string
+          prescripcion: string
+          wod_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          gym_id: string
+          id?: string
+          movimiento_id: string
+          orden: number
+          parte: string
+          prescripcion?: string
+          wod_id: string
+        }
+        Update: {
+          gym_id?: string
+          id?: string
+          movimiento_id?: string
+          orden?: number
+          parte?: string
+          prescripcion?: string
+          wod_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wod_movimientos_gym_id_fkey"
+            columns: ["gym_id"]
+            isOneToOne: false
+            referencedRelation: "gyms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wod_movimientos_gym_id_movimiento_id_fkey"
+            columns: ["gym_id", "movimiento_id"]
+            isOneToOne: false
+            referencedRelation: "movimientos"
+            referencedColumns: ["gym_id", "id"]
+          },
+          {
+            foreignKeyName: "wod_movimientos_gym_id_wod_id_fkey"
+            columns: ["gym_id", "wod_id"]
+            isOneToOne: false
+            referencedRelation: "wods"
+            referencedColumns: ["gym_id", "id"]
+          },
+        ]
+      }
       wods: {
         Row: {
           actualizado_en: string
@@ -1447,6 +1539,10 @@ export type Database = {
       fin_sugerido: {
         Args: { p_inicio: string; p_miembro_id: string; p_plan_id: string }
         Returns: string
+      }
+      guardar_movimientos_wod: {
+        Args: { p_movimientos: Json; p_wod_id: string }
+        Returns: undefined
       }
       gym_publico: {
         Args: { p_slug: string }
