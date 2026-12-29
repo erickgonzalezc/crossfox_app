@@ -729,7 +729,12 @@
     "elWod": "WOD",
     "rx": "Rx",
     "scaled": "Scaled",
-    "notas": "Notes"
+    "notas": "Notes",
+    "deHoy": "Today's WOD",
+    "deOtroDia": "WOD of the day",
+    "sinWodHoy": "The coach hasn't posted today's WOD yet. Check back later.",
+    "sinWod": "There was no WOD this day.",
+    "errorCarga": "We couldn't load the WOD. Reload the page."
   },
   "editorWod": {
     "detalle": "Write each day's WOD, future days too. Athletes see it from that day at 12:00 a.m.; before that, only staff.",

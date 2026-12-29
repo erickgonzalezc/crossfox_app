@@ -21,6 +21,7 @@ import { Pendiente } from '@/paginas/pendiente'
 import { Perfil } from '@/paginas/perfil'
 import { Recuperar } from '@/paginas/recuperar'
 import { Registro } from '@/paginas/registro'
+import { WodDelDia } from '@/paginas/wod'
 import { Reservas } from '@/paginas/reservas'
 import { GymRaiz } from './gym'
 import { LayoutAdmin, LayoutAtleta } from './layouts'
@@ -51,7 +52,7 @@ export const router = createBrowserRouter([
                 children: [
                   { index: true, Component: Inicio },
                   { path: 'reservas', element: <Reservas /> },
-                  { path: 'wod', element: <Pendiente pantalla="wod" ticket="F4-04" /> },
+                  { path: 'wod', Component: WodDelDia },
                   { path: 'muro', element: <Pendiente pantalla="muro" ticket="F7-07" /> },
                   { path: 'perfil', Component: Perfil },
                   { path: 'perfil/salud', Component: FichaSalud },
