@@ -735,7 +735,9 @@
     "sinWodHoy": "El coach todavía no publicó el WOD de hoy. Vuelve más tarde.",
     "sinWod": "No hubo WOD este día.",
     "errorCarga": "No pudimos cargar el WOD. Recarga la página.",
-    "elegirFecha": "Buscar una fecha"
+    "elegirFecha": "Buscar una fecha",
+    "pesosEnKg": "Pesos en kg",
+    "pesosEnLb": "Pesos en lb"
   },
   "editorWod": {
     "detalle": "Escribe el WOD de cada día, también de días futuros. Los atletas lo ven desde ese día a las 12:00 a. m.; antes, solo el staff.",
@@ -766,6 +768,17 @@
     "confirmarBorrar": "¿Borrar el WOD \"{{titulo}}\"? No se puede deshacer.",
     "siBorrar": "Sí, borrar",
     "repetido": "Ya hay un WOD ese día para esas clases. Elige otro día u otro tipo de clase, o edita el que ya existe.",
-    "error": "No se pudo guardar. Revisa los datos y tu conexión."
+    "error": "No se pudo guardar. Revisa los datos y tu conexión.",
+    "duplicar": "Duplicar",
+    "copiaTitulo": "Duplicar WOD",
+    "copiaAyuda": "Es una copia de \"{{titulo}}\". Elige la fecha y cambia lo que haga falta.",
+    "copiarDe": "Copiar de un WOD anterior (opcional)",
+    "elegirAnterior": "Elige un WOD…",
+    "copiarDeAyuda": "Llena el formulario con ese WOD; después cambias lo que quieras.",
+    "unidad": "Pesos en",
+    "unidades": {
+      "kg": "Kilos (kg)",
+      "lb": "Libras (lb)"
+    }
   }
 }
