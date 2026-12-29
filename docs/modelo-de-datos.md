@@ -177,10 +177,14 @@ erDiagram
         uuid id PK
         uuid gym_id FK
         uuid membresia_id FK
+        uuid miembro_id FK
         date inicio
-        date fin
+        int dias "1 a 180"
+        date fin "calculada: inicio + dias - 1"
         text motivo "vacaciones | lesion"
+        text nota
         uuid creado_por FK
+        timestamptz anulado_en
     }
     pagos {
         uuid id PK
@@ -209,7 +213,8 @@ erDiagram
 - **La copia del plan la hace la base (F2-03):** un trigger llena `plan_nombre`, `precio`, `moneda`, el límite y `tipos_clase_ids` desde el plan, sin importar lo que traiga la fila, y calcula `fin` con la vigencia si no viene. Rechaza un plan desactivado (F2-02) o de otro gym. Después, esas columnas ya no se pueden cambiar; solo `fin`, `clases_restantes` y el estado.
 - **Vigencia en meses (decidido el 2026-12-29):** los planes se miden en meses; los días quedan para la clase suelta y el pase de visitante. Cada membresía en meses guarda un `dia_corte` y vence ese día del mes que toca: si empieza el 29 de diciembre, el corte es el 28 y vence el 28 de enero. Una renovación sin huecos hereda el corte, así el 28 se mantiene después de febrero. Si empieza el día 1, el corte es el último día del mes. En un mes sin ese día, vence el último día del mes.
 - **Renovación (F2-04, decidido el 2026-12-28):** si se paga o asigna antes de que venza, la nueva membresía empieza el día después del fin. Si se paga tarde, lo decide `gyms.configuracion.renovacion`: `continua` (por defecto, sigue desde el vencimiento) o `desde_pago` (empieza el día del pago). El admin puede elegir otra fecha. El día del fin todavía se reserva; desde el siguiente, no, hasta que haya una membresía nueva. La cuenta sigue activa para que el atleta pueda reportar su pago.
-- **Estado activa / por vencer / vencida (F2-08):** no se guarda. Se calcula con una vista a partir de `fin` y la fecha de hoy, así cambia solo al llegar la fecha, sin tareas programadas.
+- **Estado activa / por vencer / congelada / vencida / sin plan (F2-08):** no se guarda. Lo calcula `estado_membresias()` con `fin`, la fecha de hoy del gym y los congelamientos, así cambia solo al llegar la fecha, sin tareas programadas. "Por vencer" es cuando quedan `gyms.configuracion.aviso_vencimiento_dias` días o menos (1 a 14, por defecto 3, contando el día que vence) y no hay una renovación ya pagada.
+- **Congelamiento (F2-12):** el admin congela una membresía vigente por vacaciones o lesión con `congelar_membresia()`. Los días congelados se suman al `fin`, y las renovaciones ya pagadas se corren los mismos días, así no se traslapan. Cada atleta tiene un tope de días al año calendario (por la fecha de inicio del congelamiento) en `gyms.configuracion.congelamiento_max_dias` (0 a 180, por defecto 30). Dos congelamientos del mismo atleta no se cruzan. Un congelamiento que todavía no empieza se anula con `anular_congelamiento()`, que devuelve las fechas; uno en curso o pasado ya no. Mientras está congelada, el atleta no puede reservar.
 - **Personal coach, programas especiales, drop-in y clase suelta (F2-04, F2-13)** son planes como cualquier otro. Por ejemplo, la clase suelta es un `paquete` de 1 clase con vigencia de 1 día, y el personal coach es un plan que solo permite el tipo de clase "Personal". No necesitan tablas propias.
 - **Reportar un pago (F2-05):** el atleta tiene a lo sumo un pago pendiente (índice único parcial). Un reporte siempre trae comprobante en la carpeta del atleta; el efectivo no lleva comprobante, lo registra el admin y queda aprobado con su membresía.
 - **Aprobar un pago (F2-07)** es una función de base de datos: crea o extiende la membresía y registra la acción en la auditoría, todo en una sola transacción. **La clave de idempotencia es el propio pago (F2-11):** `aprobar_pago()` bloquea su fila y, si ya estaba aprobado, devuelve la misma membresía. Dos clics, o dos pestañas a la vez, no la extienden dos veces, así que no hace falta una columna aparte.

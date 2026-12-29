@@ -1,4 +1,4 @@
-import { Banknote, CalendarPlus } from 'lucide-react'
+import { Banknote, CalendarPlus, Snowflake } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -8,34 +8,35 @@ import { fechaHoy, formatearDia, formatearMonto } from '@/i18n/formato'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 
-import type { MembresiaFila, PlanActivo } from './membresias-del-gym'
+import type { DatosMembresias, EstadoMembresia, MembresiaFila, PlanActivo } from './membresias-del-gym'
 
 /**
- * La membresía de un miembro en su fila de Equipo, y el formulario para
- * asignarle un plan: elegir el plan y la fecha de inicio (la que propone la
- * base según las reglas de renovación), y listo.
+ * La membresía de un miembro en su fila de Equipo: su estado (F2-08), el
+ * formulario para asignarle un plan, el pago en efectivo y el congelamiento
+ * por vacaciones o lesión (F2-12).
  */
 export function MembresiaMiembro({
   miembroId,
   inactivo,
-  membresias,
-  planes,
+  datos,
   alCambiar,
 }: {
   miembroId: string
   inactivo: boolean
-  membresias: MembresiaFila[]
-  planes: PlanActivo[]
+  datos: DatosMembresias
   alCambiar: () => void
 }) {
   const { t } = useTranslation()
-  const [abierto, setAbierto] = useState<'asignar' | 'efectivo' | null>(null)
+  const [abierto, setAbierto] = useState<'asignar' | 'efectivo' | 'congelar' | null>(null)
   const [hoy] = useState(fechaHoy)
+  const { planes } = datos
 
-  const propias = membresias.filter((m) => m.miembro_id === miembroId)
+  const propias = datos.membresias.filter((m) => m.miembro_id === miembroId)
   const actual = propias.find((m) => m.inicio <= hoy && hoy <= m.fin)
   const programadas = propias.filter((m) => m.inicio > hoy)
   const ultima = propias.filter((m) => m.fin < hoy).at(-1)
+  const estado = datos.estados[miembroId]
+  const congelamientos = datos.congelamientos.filter((c) => c.miembro_id === miembroId)
 
   async function cancelar(id: string) {
     if (!window.confirm(t('membresia.confirmarCancelar'))) return
@@ -43,10 +44,22 @@ export function MembresiaMiembro({
     if (!error) alCambiar()
   }
 
+  async function anular(id: string) {
+    if (!window.confirm(t('congelar.confirmarAnular'))) return
+    const { error } = await supabase.rpc('anular_congelamiento', { p_congelamiento_id: id })
+    if (!error) alCambiar()
+  }
+
+  const terminar = (cambio: boolean) => {
+    setAbierto(null)
+    if (cambio) alCambiar()
+  }
+
   return (
     <div className="flex flex-col gap-2 rounded-xl bg-background/60 px-3 py-2.5 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="flex flex-col">
+        <span className="flex flex-col gap-0.5">
+          {estado && <ChipEstado estado={estado} />}
           {actual ? (
             <span>
               <span className="font-semibold">{actual.plan_nombre}</span>
@@ -68,6 +81,23 @@ export function MembresiaMiembro({
               </button>
             </span>
           ))}
+          {congelamientos.map((c) => (
+            <span key={c.id} className="text-info">
+              {t('congelar.fila', {
+                motivo: t(`congelar.motivos.${c.motivo}`),
+                inicio: formatearDia(c.inicio),
+                fin: formatearDia(c.fin),
+              })}
+              {c.inicio > hoy && (
+                <>
+                  {' '}
+                  <button type="button" className="underline" onClick={() => void anular(c.id)}>
+                    {t('congelar.anular')}
+                  </button>
+                </>
+              )}
+            </span>
+          ))}
         </span>
         {!inactivo && !abierto && (
           <span className="flex flex-wrap gap-2">
@@ -79,31 +109,175 @@ export function MembresiaMiembro({
               <CalendarPlus aria-hidden />
               {t(actual ? 'membresia.renovar' : 'membresia.asignar')}
             </Button>
+            {actual && (
+              <Button variant="outline" className="h-9 rounded-full" onClick={() => setAbierto('congelar')}>
+                <Snowflake aria-hidden />
+                {t('congelar.boton')}
+              </Button>
+            )}
           </span>
         )}
       </div>
 
-      {abierto === 'asignar' && (
-        <FormularioAsignar
-          miembroId={miembroId}
-          planes={planes}
-          alTerminar={(cambio) => {
-            setAbierto(null)
-            if (cambio) alCambiar()
-          }}
-        />
-      )}
-      {abierto === 'efectivo' && (
-        <FormularioEfectivo
-          miembroId={miembroId}
-          planes={planes}
-          alTerminar={(cambio) => {
-            setAbierto(null)
-            if (cambio) alCambiar()
-          }}
-        />
+      {abierto === 'asignar' && <FormularioAsignar miembroId={miembroId} planes={planes} alTerminar={terminar} />}
+      {abierto === 'efectivo' && <FormularioEfectivo miembroId={miembroId} planes={planes} alTerminar={terminar} />}
+      {abierto === 'congelar' && actual && (
+        <FormularioCongelar miembroId={miembroId} membresia={actual} alTerminar={terminar} />
       )}
     </div>
+  )
+}
+
+/** El estado calculado por la base, como una etiqueta de color. */
+function ChipEstado({ estado }: { estado: EstadoMembresia }) {
+  const { t } = useTranslation()
+  const clase = {
+    activa: 'border-exito text-exito',
+    por_vencer: 'border-alerta text-alerta',
+    congelada: 'border-info text-info',
+    vencida: 'border-destructive text-destructive',
+    sin_plan: 'border-border text-muted-foreground',
+  }[estado.estado]
+  const texto =
+    estado.estado === 'por_vencer'
+      ? estado.dias_restantes === 1
+        ? t('estadoMembresia.venceHoy')
+        : t('estadoMembresia.porVencer', { count: estado.dias_restantes - 1 })
+      : estado.estado === 'congelada'
+        ? t('estadoMembresia.congelada', { fecha: formatearDia(estado.congelada_hasta) })
+        : t(`estadoMembresia.${estado.estado as 'activa' | 'vencida' | 'sin_plan'}`)
+  return (
+    <span className={cn('w-fit rounded-full border px-2.5 py-0.5 text-xs font-semibold', clase)}>{texto}</span>
+  )
+}
+
+const MOTIVOS = ['vacaciones', 'lesion'] as const
+
+/**
+ * Congelar la membresía (F2-12): los días congelados se suman al final, y
+ * las renovaciones ya pagadas se corren lo mismo. Hay un tope de días al año
+ * que fija el gym en Planes.
+ */
+function FormularioCongelar({
+  miembroId,
+  membresia,
+  alTerminar,
+}: {
+  miembroId: string
+  membresia: MembresiaFila
+  alTerminar: (cambio: boolean) => void
+}) {
+  const { t } = useTranslation()
+  const [inicio, setInicio] = useState(fechaHoy)
+  const [dias, setDias] = useState('7')
+  const [motivo, setMotivo] = useState<(typeof MOTIVOS)[number]>('vacaciones')
+  const [nota, setNota] = useState('')
+  const [disponibles, setDisponibles] = useState<{ fecha: string; dias: number } | null>(null)
+  const [ocupado, setOcupado] = useState(false)
+  const [aviso, setAviso] = useState<'traslape' | 'tope' | 'error' | null>(null)
+
+  // Cuántos días le quedan para congelar en el año de esa fecha.
+  useEffect(() => {
+    if (!inicio) return
+    let vigente = true
+    supabase
+      .rpc('dias_congelables', { p_miembro_id: miembroId, p_fecha: inicio })
+      .then(({ data }) => vigente && data != null && setDisponibles({ fecha: inicio, dias: data }))
+    return () => {
+      vigente = false
+    }
+  }, [miembroId, inicio])
+
+  const quedan = disponibles?.fecha === inicio ? disponibles.dias : null
+
+  async function congelar(evento: FormEvent) {
+    evento.preventDefault()
+    setOcupado(true)
+    setAviso(null)
+    const { error } = await supabase.rpc('congelar_membresia', {
+      p_membresia_id: membresia.id,
+      p_inicio: inicio,
+      p_dias: Number(dias),
+      p_motivo: motivo,
+      p_nota: nota.trim(),
+    })
+    setOcupado(false)
+    if (error) {
+      setAviso(error.code === '23P01' ? 'traslape' : error.code === '22023' ? 'tope' : 'error')
+      return
+    }
+    alTerminar(true)
+  }
+
+  return (
+    <form onSubmit={congelar} className="flex flex-col gap-3">
+      <p className="text-muted-foreground">{t('congelar.ayuda')}</p>
+      <div className="flex gap-3">
+        <div className="flex-1">
+          <Campo
+            etiqueta={t('congelar.inicio')}
+            type="date"
+            required
+            min={membresia.inicio}
+            max={membresia.fin}
+            value={inicio}
+            onChange={(e) => setInicio(e.target.value)}
+          />
+        </div>
+        <div className="flex-1">
+          <Campo
+            etiqueta={t('congelar.dias')}
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={quedan ?? 180}
+            required
+            value={dias}
+            onChange={(e) => setDias(e.target.value)}
+          />
+        </div>
+      </div>
+      {quedan !== null && (
+        <p className={cn(quedan === 0 ? 'text-destructive' : 'text-muted-foreground')}>
+          {t('congelar.quedan', { count: quedan, anio: inicio.slice(0, 4) })}
+        </p>
+      )}
+      <label className="flex flex-col gap-1.5 text-sm font-semibold">
+        {t('congelar.motivo')}
+        <select
+          value={motivo}
+          onChange={(e) => setMotivo(e.target.value as (typeof MOTIVOS)[number])}
+          className="h-11 rounded-[10px] border bg-background px-3 text-[15px] font-normal"
+        >
+          {MOTIVOS.map((m) => (
+            <option key={m} value={m}>
+              {t(`congelar.motivos.${m}`)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <Campo
+        etiqueta={t('congelar.nota')}
+        maxLength={200}
+        value={nota}
+        onChange={(e) => setNota(e.target.value)}
+      />
+      {aviso === 'traslape' && <Aviso tipo="error">{t('congelar.traslape')}</Aviso>}
+      {aviso === 'tope' && <Aviso tipo="error">{t('congelar.tope')}</Aviso>}
+      {aviso === 'error' && <Aviso tipo="error">{t('congelar.error')}</Aviso>}
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="submit"
+          className="h-10 rounded-xl font-bold"
+          disabled={ocupado || !inicio || Number(dias) < 1 || quedan === 0}
+        >
+          {t(ocupado ? 'auth.enviando' : 'congelar.confirmar')}
+        </Button>
+        <Button type="button" variant="ghost" className="h-10 rounded-xl" onClick={() => alTerminar(false)}>
+          {t('membresia.cerrar')}
+        </Button>
+      </div>
+    </form>
   )
 }
 

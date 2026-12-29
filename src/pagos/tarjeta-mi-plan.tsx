@@ -1,4 +1,4 @@
-import { AlertTriangle, CircleCheck, Clock, CreditCard } from 'lucide-react'
+import { AlertTriangle, CircleCheck, Clock, CreditCard, Snowflake } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
@@ -11,25 +11,27 @@ import { rutasAtleta } from '@/rutas/rutas'
 import type { MiPlan } from './mi-plan'
 
 /**
- * El plan del atleta de un vistazo (F2-05): activo, por vencer, vencido o sin
- * plan, y el pago en revisión. En Inicio lleva el botón a la pantalla de
+ * El plan del atleta de un vistazo (F2-05): activo, por vencer, congelado,
+ * vencido o sin plan, y el pago en revisión. En Inicio lleva el botón a la pantalla de
  * pagos; en esa pantalla, `detalle` agrega las fechas y las clases.
  */
 export function TarjetaMiPlan({ plan, detalle = false }: { plan: MiPlan; detalle?: boolean }) {
   const { t } = useTranslation()
   const { slug } = useGym()
-  const { actual, programada, ultimaVencida, situacion, diasRestantes, pagoPendiente } = plan
+  const { actual, programada, ultimaVencida, situacion, diasRestantes, congelamiento, pagoPendiente } = plan
 
   const tono = {
     activa: 'border-border',
     por_vencer: 'border-alerta',
+    congelada: 'border-info',
     vencida: 'border-destructive',
     sin_plan: 'border-border',
   }[situacion]
-  const Icono = { activa: CircleCheck, por_vencer: Clock, vencida: AlertTriangle, sin_plan: CreditCard }[situacion]
+  const Icono = { activa: CircleCheck, por_vencer: Clock, congelada: Snowflake, vencida: AlertTriangle, sin_plan: CreditCard }[situacion]
   const colorIcono = {
     activa: 'text-exito',
     por_vencer: 'text-alerta',
+    congelada: 'text-info',
     vencida: 'text-destructive',
     sin_plan: 'text-muted-foreground',
   }[situacion]
@@ -47,11 +49,13 @@ export function TarjetaMiPlan({ plan, detalle = false }: { plan: MiPlan; detalle
         ? diasRestantes === 1
           ? t('miPlan.venceHoy')
           : t('miPlan.porVencer', { count: diasRestantes ?? 0, fecha: formatearDia(actual.fin) })
-        : situacion === 'vencida' && ultimaVencida
+        : situacion === 'congelada' && actual && congelamiento
+          ? t('miPlan.congelada', { hasta: formatearDia(congelamiento.fin), fecha: formatearDia(actual.fin) })
+          : situacion === 'vencida' && ultimaVencida
           ? t('miPlan.vencida', { plan: ultimaVencida.plan_nombre, fecha: formatearDia(ultimaVencida.fin) })
           : t('miPlan.sinPlan')
 
-  const pideReportar = !pagoPendiente && situacion !== 'activa'
+  const pideReportar = !pagoPendiente && situacion !== 'activa' && situacion !== 'congelada'
 
   return (
     <section className={cn('flex flex-col gap-3 rounded-2xl border bg-card p-5', tono)}>
@@ -65,6 +69,14 @@ export function TarjetaMiPlan({ plan, detalle = false }: { plan: MiPlan; detalle
               {t('miPlan.desde', { fecha: formatearDia(actual.inicio) })}
               {actual.clases_restantes !== null &&
                 ` · ${t('miPlan.clasesRestantes', { count: actual.clases_restantes })}`}
+            </p>
+          )}
+          {congelamiento && situacion !== 'congelada' && (
+            <p className="text-sm text-info">
+              {t('miPlan.congelamientoProgramado', {
+                inicio: formatearDia(congelamiento.inicio),
+                fin: formatearDia(congelamiento.fin),
+              })}
             </p>
           )}
           {programada && (
