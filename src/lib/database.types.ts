@@ -1639,11 +1639,11 @@ export type Database = {
           medicamentos: string
         }[]
       }
-      mi_codigo_registro: { Args: { p_gym_id: string }; Returns: string }
       marcar_asistencia: {
         Args: { p_asistio: boolean; p_reserva_id: string }
         Returns: string
       }
+      mi_codigo_registro: { Args: { p_gym_id: string }; Returns: string }
       miembros_con_correo: {
         Args: { p_gym_id: string }
         Returns: {

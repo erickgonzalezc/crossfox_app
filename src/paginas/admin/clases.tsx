@@ -20,6 +20,7 @@ import { useAvisosCupos } from '@/reservas/en-vivo'
 import { useMembresia } from '@/sesion/contexto-membresia'
 
 import { InscritosSesion } from './inscritos-sesion'
+import { ReglaNoShow } from './regla-no-show'
 import { TiposClase, type TipoClase } from './tipos-clase'
 
 const DIAS = [1, 2, 3, 4, 5, 6, 7] as const
@@ -215,6 +216,8 @@ export function Clases() {
           alCambiar={recargar}
         />
       )}
+
+      {datos && admin && <ReglaNoShow />}
 
       {/* Con tipos ya creados, se manejan al final; sin ninguno, arriba. */}
       {datos && admin && datos.tipos.some((tc) => tc.activo) && (
