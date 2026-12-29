@@ -1,16 +1,15 @@
 import { Pencil, Plus, Power, RotateCcw } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 
 import { Aviso, Campo } from '@/components/formulario'
 import { Button } from '@/components/ui/button'
 import { fechaHoy, formatearDia, formatearHoraDelDia, nombreDia, sumarMinutos } from '@/i18n/formato'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
-import { useGym } from '@/rutas/contexto-gym'
-import { rutasAdmin } from '@/rutas/rutas'
 import { useMembresia } from '@/sesion/contexto-membresia'
+
+import { TiposClase, type TipoClase } from './tipos-clase'
 
 const DIAS = [1, 2, 3, 4, 5, 6, 7] as const
 /** Topes de la base (migración 20261229131653_plantillas_clase). */
@@ -29,7 +28,6 @@ type Plantilla = {
   vigente_hasta: string | null
   activa: boolean
 }
-type TipoClase = { id: string; nombre: string; color: string; activo: boolean }
 type Persona = { id: string; nombre: string }
 
 const COLUMNAS =
@@ -104,7 +102,10 @@ export function Clases() {
       {datos && admin && (
         <>
           {datos.tipos.filter((tc) => tc.activo).length === 0 ? (
-            <SinTipos />
+            <div className="flex max-w-2xl flex-col gap-3">
+              <Aviso tipo="ok">{t('clases.sinTipos')}</Aviso>
+              <TiposClase tipos={datos.tipos} alCambiar={recargar} />
+            </div>
           ) : editando ? (
             <FormularioPlantilla
               key={editando === 'nueva' ? 'nueva' : editando.id}
@@ -178,20 +179,14 @@ export function Clases() {
           </ul>
         </section>
       )}
-    </div>
-  )
-}
 
-function SinTipos() {
-  const { t } = useTranslation()
-  const { slug } = useGym()
-  return (
-    <p className="rounded-2xl border bg-card p-5 text-sm">
-      {t('clases.sinTipos')}{' '}
-      <Link to={rutasAdmin.planes(slug)} className="font-semibold underline">
-        {t('clases.irAPlanes')}
-      </Link>
-    </p>
+      {/* Con tipos ya creados, se manejan al final; sin ninguno, arriba. */}
+      {datos && admin && datos.tipos.some((tc) => tc.activo) && (
+        <div className="max-w-2xl">
+          <TiposClase tipos={datos.tipos} alCambiar={recargar} />
+        </div>
+      )}
+    </div>
   )
 }
 
