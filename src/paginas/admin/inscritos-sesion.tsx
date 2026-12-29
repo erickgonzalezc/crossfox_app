@@ -36,8 +36,11 @@ export function InscritosSesion({
   sesion,
   avisos,
   alCambiar,
+  compacto = false,
 }: {
   sesion: SesionBasica
+  /** Dentro de otra tarjeta (pantalla Hoy): sin marco ni fecha. */
+  compacto?: boolean
   /** Sube con cada aviso de cupos en vivo (F3-08), para volver a cargar. */
   avisos: number
   alCambiar: () => void
@@ -177,14 +180,16 @@ export function InscritosSesion({
   }
 
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
+    <section className={cn('flex flex-col gap-3', !compacto && 'rounded-2xl border bg-card p-4')}>
       <div className="flex flex-col gap-0.5">
-        <h3 className="titulo text-xl">
+        <h3 className={cn('titulo', compacto ? 'text-lg' : 'text-xl')}>
           {t('inscritos.titulo', { n: ocupan.length, cupo: sesion.cupo })}
         </h3>
-        <p className="text-sm text-muted-foreground capitalize">
-          {formatearFecha(new Date(sesion.inicia_en))} · {formatearHora(new Date(sesion.inicia_en))}
-        </p>
+        {!compacto && (
+          <p className="text-sm text-muted-foreground capitalize">
+            {formatearFecha(new Date(sesion.inicia_en))} · {formatearHora(new Date(sesion.inicia_en))}
+          </p>
+        )}
       </div>
 
       {ocupan.length === 0 ? (

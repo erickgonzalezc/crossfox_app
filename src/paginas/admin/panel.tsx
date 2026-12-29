@@ -6,21 +6,25 @@ import { Aviso } from '@/components/formulario'
 import { Button } from '@/components/ui/button'
 import { formatearFecha } from '@/i18n/formato'
 import { supabase } from '@/lib/supabase'
-import { Pendiente } from '@/paginas/pendiente'
 import { useGym } from '@/rutas/contexto-gym'
 import { rutasAtleta } from '@/rutas/rutas'
 import { useMembresia } from '@/sesion/contexto-membresia'
+import { Hoy } from './hoy'
 import { AvisoPagosPendientes } from './pagos'
 import { SolicitudesDatos } from './solicitudes-datos'
 
-/** /{gym}/admin. Por ahora solo el enlace de registro; el resumen llega en F6-01. */
+/**
+ * /{gym}/admin. Primero las clases del día (Hoy); al admin, además, los pagos
+ * por revisar, las solicitudes de datos y el enlace de registro. El resumen
+ * del gym llega en F6-01.
+ */
 export function PanelAdmin() {
   const membresia = useMembresia()
 
   return (
     <div className="flex flex-col gap-6">
       {membresia.roles.includes('admin') && <AvisoPagosPendientes />}
-      <Pendiente pantalla="panel" ticket="F6-01" />
+      <Hoy />
       {membresia.roles.includes('admin') && <SolicitudesDatos />}
       {membresia.roles.includes('admin') && <EnlaceRegistro />}
     </div>
