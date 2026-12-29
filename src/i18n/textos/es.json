@@ -675,7 +675,12 @@
       "llena": "La clase se llenó. Prueba otro horario.",
       "no_cancelable": "Esta reserva ya no se puede cancelar.",
       "generico": "No se pudo completar. Revisa tu conexión e intenta otra vez."
-    }
+    },
+    "verQuienVa_one": "Va {{count}} · ver quién",
+    "verQuienVa_other": "Van {{count}} · ver quiénes",
+    "ocultarQuienVa_one": "Ocultar",
+    "ocultarQuienVa_other": "Ocultar",
+    "tu": "(tú)"
   },
   "inscritos": {
     "titulo": "Quién va ({{n}} de {{cupo}})",

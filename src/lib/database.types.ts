@@ -1317,6 +1317,16 @@ export type Database = {
         Args: { p_miembro_id: string; p_plan_id?: string }
         Returns: string
       }
+      inscritos_sesiones: {
+        Args: { p_desde: string; p_gym_id: string; p_hasta: string }
+        Returns: {
+          foto_path: string
+          inicial: string
+          nombre: string
+          sesion_id: string
+          soy_yo: boolean
+        }[]
+      }
       invitacion_publica: {
         Args: { p_slug: string; p_token: string }
         Returns: {
