@@ -13,6 +13,7 @@ import { TarjetaMiPlan } from '@/pagos/tarjeta-mi-plan'
 import { useGym } from '@/rutas/contexto-gym'
 import { rutasAtleta } from '@/rutas/rutas'
 import { useMembresia } from '@/sesion/contexto-membresia'
+import { esStaff } from '@/sesion/membresia'
 
 /** Lo que completar_perfil() puede decir que falta, en el orden en que se pide. */
 type Requisito = 'nombre' | 'descargo' | 'ficha_salud' | 'contacto_emergencia'
@@ -65,12 +66,14 @@ export function Inicio() {
   const pendiente = membresia.estado === 'pendiente'
   const conPlan = miPlan.plan?.actual != null
   const congelada = miPlan.plan?.situacion === 'congelada'
-  const puedeReservar = completo && !pendiente && conPlan && !congelada
+  // El staff (coach o admin) entrena sin plan; igual necesita el perfil completo.
+  const staff = esStaff(membresia)
+  const puedeReservar = completo && !pendiente && (staff || (conPlan && !congelada))
   const porQueNo = !completo
     ? 'bienvenida.reservarIncompleto'
     : pendiente
       ? 'bienvenida.reservarPendiente'
-      : congelada
+      : congelada && !staff
         ? 'bienvenida.reservarCongelada'
         : 'bienvenida.reservarSinPlan'
 
@@ -143,7 +146,7 @@ export function Inicio() {
       )}
 
       {/* Reservar exige el perfil completo, la cuenta activa y una membresía vigente.
-          En la fase 3, reservar_clase() lo vuelve a revisar en la base. */}
+          El staff no necesita membresía. reservar_clase() lo vuelve a revisar en la base. */}
       {puedeReservar ? (
         <Link
           to={rutasAtleta.reservas(gym.slug)}
