@@ -386,7 +386,8 @@ erDiagram
 ```
 
 - **El WOD se oculta con RLS (F4-03),** no en la pantalla. La política solo deja leer al atleta los WOD cuya `fecha` no es posterior al día de hoy en Costa Rica, calculado en el servidor (ver la decisión 2). Un WOD de mañana no se puede leer ni con una consulta directa a la API.
-- **Un WOD por día y tipo de clase:** `unique (gym_id, fecha, tipo_clase_id)`.
+- **Un WOD por día y tipo de clase:** índice único `(gym_id, fecha, tipo_clase_id) nulls not distinct`, así "sin tipo" (para todas las clases) también es uno solo por día (F4-01).
+- **Firmado por el servidor:** un trigger pone `creado_por`, `actualizado_por` y las fechas con `privado.mi_miembro()`; lo que mande la app en esas columnas se ignora. El catálogo de movimientos (F4-06) y los ciclos (F4-07) todavía no existen.
 - **El catálogo de movimientos es de cada gym.** Al crear un gym se carga un catálogo inicial, que el gym puede ampliar.
 
 ## 5. Comunicación
