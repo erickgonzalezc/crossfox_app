@@ -117,7 +117,7 @@ El `(select ...)` alrededor de cada función no es decorativo: hace que Postgres
 | `wods`, `wod_movimientos` | L, hoy y días anteriores | L, C, E (incluye fechas futuras) | L, C, E, B |
 | `movimientos`, `ciclos_programacion` | L | L, C, E | L, C, E, B |
 
-- **La regla del WOD es una política de RLS:** `fecha <= privado.hoy(gym_id)` para quien no es staff. Un WOD de mañana no aparece ni con una consulta directa a la API.
+- **La regla del WOD es una política de RLS:** `fecha <= privado.hoy(gym_id)` para quien no es staff. Un WOD de mañana no aparece ni con una consulta directa a la API. También lo ve el atleta con la cuenta pendiente (F4-03). El coach y el admin crean y editan WODs directo en la tabla (RLS); solo el admin los borra.
 
 ### Comunicación
 

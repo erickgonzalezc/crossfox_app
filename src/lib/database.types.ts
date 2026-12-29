@@ -1194,6 +1194,66 @@ export type Database = {
           },
         ]
       }
+      wods: {
+        Row: {
+          actualizado_en: string
+          actualizado_por: string | null
+          calentamiento: string
+          creado_en: string
+          creado_por: string | null
+          descripcion: string
+          fecha: string
+          formato: string
+          fuerza_skill: string
+          gym_id: string
+          id: string
+          notas: string
+          rx: string
+          scaled: string
+          time_cap_min: number | null
+          tipo_clase_id: string | null
+          titulo: string
+        }
+        Insert: {
+          actualizado_en?: string
+          actualizado_por?: string | null
+          calentamiento?: string
+          creado_en?: string
+          creado_por?: string | null
+          descripcion: string
+          fecha: string
+          formato?: string
+          fuerza_skill?: string
+          gym_id: string
+          id?: string
+          notas?: string
+          rx?: string
+          scaled?: string
+          time_cap_min?: number | null
+          tipo_clase_id?: string | null
+          titulo: string
+        }
+        Update: {
+          actualizado_en?: string
+          actualizado_por?: string | null
+          calentamiento?: string
+          creado_en?: string
+          creado_por?: string | null
+          descripcion?: string
+          fecha?: string
+          formato?: string
+          fuerza_skill?: string
+          gym_id?: string
+          id?: string
+          notas?: string
+          rx?: string
+          scaled?: string
+          time_cap_min?: number | null
+          tipo_clase_id?: string | null
+          titulo?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
