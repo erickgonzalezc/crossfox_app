@@ -987,7 +987,7 @@
   },
   "penalizaciones": {
     "titulo": "Penalties",
-    "detalle": "Anyone who missed a class without notice can't book that day. If it was a mistake or there was a good reason, lift the penalty: they can book again and it stays in the history.",
+    "detalle": "Anyone who missed a class without notice can't book that day, and if they have a class pack the class counts as used. If it was a mistake or there was a good reason, lift the penalty: that booking is removed, the class goes back to their pack and they can book again, even the same day. It stays in the history.",
     "ninguna": "Nobody is penalized today.",
     "sinReservar": "can't book on {{fecha}}",
     "levantar": "Lift",
