@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(19);
+select plan(20);
 
 insert into auth.users (id, email)
 select ('00000000-0000-0000-0000-00000000a0' || n)::uuid, 'u' || n || '@a.test'
