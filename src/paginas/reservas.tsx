@@ -1,4 +1,4 @@
-import { Check, Clock, Users } from 'lucide-react'
+import { Check, Clock, Hourglass, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -36,9 +36,12 @@ type Tipo = { id: string; nombre: string; color: string }
 type MiReserva = { id: string; sesion_id: string; estado: string }
 /** Quien ocupa un lugar en una clase: nombre, inicial del apellido y foto (inscritos_sesiones). */
 type Inscrito = { nombre: string; inicial: string | null; foto: string | null; soyYo: boolean }
+/** F5-06: cuántos esperan en una clase y mi lugar en la fila (null si no estoy). */
+type Espera = { enEspera: number; miLugar: number | null }
 type Semana = {
   sesiones: Sesion[]
   ocupados: Map<string, number>
+  espera: Map<string, Espera>
   mias: MiReserva[]
   inscritos: Map<string, Inscrito[]>
 }
@@ -118,9 +121,10 @@ export function Reservas() {
         .gte('fecha_local', desde)
         .lte('fecha_local', hasta),
       supabase.rpc('inscritos_sesiones', { p_gym_id: gymId, p_desde: desde, p_hasta: hasta }),
-    ]).then(async ([sesiones, cupos, mias, inscritos]) => {
+      supabase.rpc('lista_espera_sesiones', { p_gym_id: gymId, p_desde: desde, p_hasta: hasta }),
+    ]).then(async ([sesiones, cupos, mias, inscritos, espera]) => {
       if (!vigente) return
-      if (sesiones.error || cupos.error || mias.error || inscritos.error) return setError(true)
+      if (sesiones.error || cupos.error || mias.error || inscritos.error || espera.error) return setError(true)
       // Las fotos se ven con URLs firmadas, todas en una sola llamada.
       const fotos = await urlsFotos([...new Set(inscritos.data.flatMap((i) => (i.foto_path ? [i.foto_path] : [])))])
       if (!vigente) return
@@ -138,6 +142,7 @@ export function Reservas() {
       setDatos({
         sesiones: sesiones.data,
         ocupados: new Map(cupos.data.map((c) => [c.sesion_id, c.ocupados])),
+        espera: new Map(espera.data.map((e) => [e.sesion_id, { enEspera: e.en_espera, miLugar: e.mi_lugar }])),
         mias: mias.data,
         inscritos: porSesion,
       })
@@ -237,6 +242,7 @@ export function Reservas() {
             sesion={s}
             tipo={tipos.find((tc) => tc.id === s.tipo_clase_id)}
             ocupados={datos.ocupados.get(s.id) ?? 0}
+            espera={datos.espera.get(s.id)}
             mia={datos.mias.find((r) => r.sesion_id === s.id)}
             inscritos={datos.inscritos.get(s.id) ?? []}
             otraEseDia={sesionDeMiDia != null && sesionDeMiDia.sesion_id !== s.id}
@@ -255,6 +261,7 @@ function TarjetaClase({
   sesion,
   tipo,
   ocupados,
+  espera,
   mia,
   inscritos,
   otraEseDia,
@@ -266,6 +273,7 @@ function TarjetaClase({
   sesion: Sesion
   tipo: Tipo | undefined
   ocupados: number
+  espera: Espera | undefined
   mia: MiReserva | undefined
   inscritos: Inscrito[]
   otraEseDia: boolean
@@ -285,6 +293,7 @@ function TarjetaClase({
   const cerrada = ahora > cierre
   const quedan = Math.max(sesion.cupo - ocupados, 0)
   const reservada = mia?.estado === 'reservada'
+  const esperando = mia?.estado === 'en_espera'
 
   const explicar = (hint: string | undefined) => explicarError(t, hint, corte)
 
@@ -301,6 +310,20 @@ function TarjetaClase({
     })
   }
 
+  /** F5-06: con la clase llena, a la lista de espera. */
+  const esperar = () => {
+    setOcupado(true)
+    setMensaje(null)
+    supabase.rpc('unirse_lista_espera', { p_sesion_id: sesion.id }).then(({ error }) => {
+      setOcupado(false)
+      if (error) setMensaje({ tipo: 'error', texto: explicar(error.hint) })
+      else {
+        setMensaje({ tipo: 'ok', texto: t('reservas.enListaOk') })
+        alCambiar()
+      }
+    })
+  }
+
   const cancelar = () => {
     if (!mia) return
     setOcupado(true)
@@ -310,7 +333,7 @@ function TarjetaClase({
       setConfirmando(false)
       if (error) setMensaje({ tipo: 'error', texto: explicar(error.hint) })
       else {
-        setMensaje({ tipo: 'ok', texto: t('reservas.cancelada') })
+        setMensaje({ tipo: 'ok', texto: t(esperando ? 'reservas.salisteDeLista' : 'reservas.cancelada') })
         alCambiar()
       }
     })
@@ -342,6 +365,12 @@ function TarjetaClase({
           <span className="flex items-center gap-1 rounded-full bg-exito px-2.5 py-1 text-xs font-bold text-background">
             <Check className="size-3.5" aria-hidden />
             {t('reservas.tuReserva')}
+          </span>
+        )}
+        {esperando && (
+          <span className="flex items-center gap-1 rounded-full border border-alerta px-2.5 py-1 text-xs font-bold text-alerta">
+            <Hourglass className="size-3.5" aria-hidden />
+            {espera?.miLugar ? t('reservas.tuLugar', { lugar: espera.miLugar }) : t('reservas.enLista')}
           </span>
         )}
       </div>
@@ -382,20 +411,50 @@ function TarjetaClase({
         <p className="text-sm text-muted-foreground">{t('reservas.yaNoSeCancela', { minutos: corte })}</p>
       )}
 
-      {!cancelada && !reservada && (
+      {!cancelada && esperando && (
+        <>
+          <p className="text-sm text-muted-foreground">{t('reservas.esperaAyuda')}</p>
+          {quedan > 0 && !cerrada && (
+            <Button className="h-11 rounded-xl font-bold" disabled={ocupado} aria-busy={ocupado} onClick={reservar}>
+              {t('reservas.reservar')}
+            </Button>
+          )}
+          <Button variant="outline" className="h-11 rounded-xl" disabled={ocupado} aria-busy={ocupado} onClick={cancelar}>
+            {t('reservas.salirDeLista')}
+          </Button>
+        </>
+      )}
+
+      {!cancelada && !reservada && !esperando && (
         <>
           {cerrada ? (
             <p className="text-sm text-muted-foreground">{t('reservas.cerrada')}</p>
           ) : otraEseDia ? (
             <p className="text-sm text-muted-foreground">{t('reservas.otraEseDia')}</p>
+          ) : quedan === 0 ? (
+            <>
+              <Button
+                variant="outline"
+                className="h-11 rounded-xl font-bold"
+                disabled={ocupado || semanaCerrada}
+                aria-busy={ocupado}
+                onClick={esperar}
+              >
+                <Hourglass aria-hidden />
+                {t('reservas.unirmeALista')}
+              </Button>
+              {espera && espera.enEspera > 0 && (
+                <p className="text-xs text-muted-foreground">{t('reservas.yaEsperan', { count: espera.enEspera })}</p>
+              )}
+            </>
           ) : (
             <Button
               className="h-11 rounded-xl font-bold"
-              disabled={ocupado || quedan === 0 || semanaCerrada}
+              disabled={ocupado || semanaCerrada}
               aria-busy={ocupado}
               onClick={reservar}
             >
-              {t(quedan === 0 ? 'reservas.llena' : 'reservas.reservar')}
+              {t('reservas.reservar')}
             </Button>
           )}
         </>

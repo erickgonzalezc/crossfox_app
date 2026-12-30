@@ -679,7 +679,8 @@
       "ya_reservada": "You already booked this class.",
       "llena": "The class just filled up. Try another time.",
       "no_cancelable": "This booking can no longer be cancelled.",
-      "generico": "That didn't work. Check your connection and try again."
+      "generico": "That didn't work. Check your connection and try again.",
+      "hay_cupo": "There is still room in this class: book it."
     },
     "verQuienVa_one": "{{count}} going · see who",
     "verQuienVa_other": "{{count}} going · see who",
@@ -687,7 +688,16 @@
     "ocultarQuienVa_other": "Hide",
     "tu": "(you)",
     "falta": "You can't book today: you missed a class without cancelling it. If this is a mistake, talk to your coach.",
-    "faltaPaquete": "That class was taken from your class pack."
+    "faltaPaquete": "That class was taken from your class pack.",
+    "unirmeALista": "Join the waitlist",
+    "enListaOk": "Done: you're on the waitlist.",
+    "enLista": "On the waitlist",
+    "tuLugar": "Waitlist · spot {{lugar}}",
+    "esperaAyuda": "It's optional: if you book another class this day that has room, you leave this list and nothing else changes.",
+    "salirDeLista": "Leave the waitlist",
+    "salisteDeLista": "You left the waitlist.",
+    "yaEsperan_one": "{{count}} person is already waiting.",
+    "yaEsperan_other": "{{count}} people are already waiting."
   },
   "inscritos": {
     "titulo": "Who's coming ({{n}} of {{cupo}})",

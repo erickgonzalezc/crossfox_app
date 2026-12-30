@@ -679,7 +679,8 @@
       "ya_reservada": "Ya tienes esta clase reservada.",
       "llena": "La clase se llenó. Prueba otro horario.",
       "no_cancelable": "Esta reserva ya no se puede cancelar.",
-      "generico": "No se pudo completar. Revisa tu conexión e intenta otra vez."
+      "generico": "No se pudo completar. Revisa tu conexión e intenta otra vez.",
+      "hay_cupo": "Todavía hay lugar en esta clase: resérvala."
     },
     "verQuienVa_one": "Va {{count}} · ver quién",
     "verQuienVa_other": "Van {{count}} · ver quiénes",
@@ -687,7 +688,16 @@
     "ocultarQuienVa_other": "Ocultar",
     "tu": "(tú)",
     "falta": "Hoy no puedes reservar: no viniste a una clase sin cancelarla. Si es un error, habla con tu coach.",
-    "faltaPaquete": "Esa clase se descontó de tu paquete."
+    "faltaPaquete": "Esa clase se descontó de tu paquete.",
+    "unirmeALista": "Unirme a la lista de espera",
+    "enListaOk": "Listo: estás en la lista de espera.",
+    "enLista": "En lista de espera",
+    "tuLugar": "Lista de espera · lugar {{lugar}}",
+    "esperaAyuda": "Es opcional: si reservas otra clase de este día que tenga lugar, sales de esta lista sin que afecte nada.",
+    "salirDeLista": "Salir de la lista de espera",
+    "salisteDeLista": "Saliste de la lista de espera.",
+    "yaEsperan_one": "{{count}} persona ya está esperando.",
+    "yaEsperan_other": "{{count}} personas ya están esperando."
   },
   "inscritos": {
     "titulo": "Quién va ({{n}} de {{cupo}})",
