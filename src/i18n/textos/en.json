@@ -249,6 +249,14 @@
   "equipo": {
     "soloAdmin": "This section is only for the gym admin.",
     "invitarTitulo": "Invite someone",
+    "invitarBoton": "Invite coach or admin",
+    "invitarCerrar": "Close",
+    "filtroEstado": "Account status",
+    "nadie": {
+      "pendiente": "No pending accounts.",
+      "activo": "No active members.",
+      "inactivo": "No inactive members."
+    },
     "invitarDetalle": "Create a link for a coach or an admin. It only works for that email, once, and expires in 7 days.",
     "rolesTitulo": "Roles",
     "roles": {
@@ -274,7 +282,7 @@
     },
     "anular": "Cancel",
     "miembrosTitulo": "Members",
-    "miembrosDetalle": "Change each member’s roles and status, and assign or renew their plan. Assigning a plan to a pending account activates it.",
+    "miembrosDetalle": "Tap someone to see and change their roles, status and plan. Assigning a plan to a pending account activates it.",
     "estados": {
       "pendiente": "Pending",
       "activo": "Active",
@@ -291,7 +299,6 @@
     "buscarEjemplo": "Name or email",
     "ordenar": "Sort by",
     "ordenes": {
-      "estado": "Status (active first)",
       "nombre": "Name",
       "recientes": "Newest"
     },

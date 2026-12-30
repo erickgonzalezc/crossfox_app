@@ -249,6 +249,14 @@
   "equipo": {
     "soloAdmin": "Esta sección es solo para el admin del gym.",
     "invitarTitulo": "Invitar a alguien",
+    "invitarBoton": "Invitar coach o admin",
+    "invitarCerrar": "Cerrar",
+    "filtroEstado": "Estado de la cuenta",
+    "nadie": {
+      "pendiente": "No hay cuentas pendientes.",
+      "activo": "No hay miembros activos.",
+      "inactivo": "No hay miembros inactivos."
+    },
     "invitarDetalle": "Crea un enlace para un coach o un admin. Solo sirve para ese correo, una vez, y vence en 7 días.",
     "rolesTitulo": "Roles",
     "roles": {
@@ -274,7 +282,7 @@
     },
     "anular": "Anular",
     "miembrosTitulo": "Miembros",
-    "miembrosDetalle": "Cambia los roles y el estado de cada miembro, y asígnale o renuévale el plan. Asignar un plan a una cuenta pendiente la activa.",
+    "miembrosDetalle": "Toca a alguien para ver y cambiar sus roles, su estado y su plan. Asignar un plan a una cuenta pendiente la activa.",
     "estados": {
       "pendiente": "Pendiente",
       "activo": "Activo",
@@ -291,7 +299,6 @@
     "buscarEjemplo": "Nombre o correo",
     "ordenar": "Ordenar por",
     "ordenes": {
-      "estado": "Estado (activos primero)",
       "nombre": "Nombre",
       "recientes": "Más recientes"
     },
