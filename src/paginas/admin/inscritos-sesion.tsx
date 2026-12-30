@@ -310,7 +310,9 @@ export function InscritosSesion({
 
       {enEspera.length > 0 && (
         <div className="flex flex-col gap-1">
-          <h4 className="text-sm font-semibold">{t('inscritos.enEspera', { count: enEspera.length })}</h4>
+          <h4 className="text-sm font-semibold">
+            {t(cerrada ? 'inscritos.enEsperaCerrada' : 'inscritos.enEspera', { count: enEspera.length })}
+          </h4>
           <ol className="flex flex-col">{enEspera.map(fila)}</ol>
         </div>
       )}
