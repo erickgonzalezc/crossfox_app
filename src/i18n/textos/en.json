@@ -774,7 +774,7 @@
     "noVinoAyuda": "Anyone who didn't show up can't book for the rest of that day, and if they have a class pack the class counts as used. If you made a mistake, mark them as attended and the penalty is removed.",
     "errorLista": "The attendance couldn't be saved. Try again.",
     "automatico": "Automatic",
-    "seMarcaSolo": "If nobody marks it, the booking becomes \"No-show\" on its own at {{hora}}.",
+    "seMarcaSolo": "If nobody takes attendance, at {{hora}} everyone is marked \"Attended\". If you mark anyone, those left unmarked become \"No-show\".",
     "deLaLista": "From the waitlist",
     "enEsperaCerrada_one": "Left on the waitlist, now closed ({{count}})",
     "enEsperaCerrada_other": "Left on the waitlist, now closed ({{count}})",
@@ -1040,8 +1040,8 @@
     "ios2": "Choose \"Add to Home Screen\"."
   },
   "noShow": {
-    "titulo": "Automatic no-show",
-    "detalle": "If nobody takes attendance, unmarked bookings become \"No-show\" on their own (and the athlete is penalized that day) a few hours after the class starts. Staff can correct it for 2 days.",
+    "titulo": "Automatic attendance close",
+    "detalle": "A few hours after the class starts, the app closes attendance. If nobody took attendance, everyone is marked \"Attended\" and nobody is penalized. If staff marked anyone, those left unmarked become \"No-show\" and are penalized that day. Staff can correct it for 2 days.",
     "horas": "Hours after the start",
     "horasAyuda": "From 1 to 24. Default: 2.",
     "guardar": "Save",

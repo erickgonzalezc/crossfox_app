@@ -9,9 +9,11 @@ import { useMembresia } from '@/sesion/contexto-membresia'
 import { NO_SHOW_HORAS_POR_DEFECTO } from './no-show'
 
 /**
- * F5-02: cuántas horas después del inicio de la clase una reserva sin marcar
- * pasa sola a no-show. Se guarda en gyms.configuracion.no_show_auto_horas
- * (1 a 24) y la usa la tarea programada de la base.
+ * F5-02: cuántas horas después del inicio de la clase se cierra solo el pase
+ * de lista. Desde F5-12, si nadie pasó lista las reservas quedan como asistió;
+ * si el staff marcó a alguien, las sin marcar pasan a no-show. Se guarda en
+ * gyms.configuracion.no_show_auto_horas (1 a 24) y la usa la tarea programada
+ * de la base.
  */
 export function ReglaNoShow() {
   const { t } = useTranslation()

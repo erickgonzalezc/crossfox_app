@@ -3,8 +3,9 @@
 --
 -- La clase se descuenta al reservar (F3-04) y solo vuelve si el atleta cancela
 -- a tiempo (F3-05) o si se cancela la clase (F3-03). Esta prueba fija que
--- después de un no-show no vuelve: ni con el pase de lista, ni con el no-show
--- automático, ni al corregir la marca, ni al intentar cancelar. Así, al marcar
+-- después de un no-show no vuelve: ni con el pase de lista, ni al corregir la
+-- marca, ni al intentar cancelar. El cierre automático sin pase de lista deja
+-- la reserva como asistió (F5-12), y la clase también queda usada. Así, al marcar
 -- no-show el saldo queda una clase más bajo que antes de reservar.
 --
 -- La excepción es que el admin levante la penalización (decisión del dueño del
@@ -13,7 +14,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(19);
+select plan(20);
 
 insert into auth.users (id, email)
 select ('00000000-0000-0000-0000-00000000a0' || n)::uuid, 'u' || n || '@a.test'
@@ -70,10 +71,13 @@ create temp table saldo_de (nombre text, miembro uuid);
 insert into saldo_de values ('Ana', '00000000-0000-0000-0000-0000000a0001'), ('Fito', '00000000-0000-0000-0000-0000000a0002');
 grant select on saldo_de to authenticated;
 
--- El no-show automático (F5-02): Fito no vino a la de hace 3 horas.
-select is(privado.marcar_no_shows(), 1, 'la tarea marca el no-show de Fito');
+-- El cierre automático (F5-02, F5-12): nadie pasó lista en la de hace 3
+-- horas, así que Fito queda como asistió, y la clase igual queda usada.
+select is(privado.marcar_no_shows(), 1, 'la tarea cierra la reserva de Fito');
+select is((select estado from public.reservas where id = '00000000-0000-0000-0000-0000000f0022'), 'asistio',
+  'sin pase de lista, Fito queda como asistió');
 select is((select clases_restantes from public.membresias where miembro_id = '00000000-0000-0000-0000-0000000a0002'), 9,
-  'a Fito no se le devuelve la clase: el no-show la consume');
+  'a Fito no se le devuelve la clase: la usó');
 select is((select desconto_clase from public.reservas where id = '00000000-0000-0000-0000-0000000f0022'), true,
   'la reserva sigue contando como clase usada');
 
@@ -135,7 +139,7 @@ reset role;
 
 -- Si después se cancela la clase, solo se liberan las reservas sin marca.
 select is(privado.liberar_reservas('00000000-0000-0000-0000-00000000a0e2'), 0,
-  'cancelar la clase no toca un no-show ni devuelve su clase');
+  'cancelar la clase no toca una reserva ya cerrada ni devuelve su clase');
 
 select * from finish();
 rollback;
