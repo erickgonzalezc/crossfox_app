@@ -665,6 +665,7 @@
     "errorCarga": "No pudimos cargar las clases. Recarga la página.",
     "abreSabado": "Las reservas de la próxima semana abren el sábado a las {{hora}}. Ya puedes ver el horario.",
     "sinClases": "No hay clases este día.",
+    "yaNoQuedan": "Ya no quedan clases para reservar este día.",
     "quedan_one": "Queda {{count}} lugar de {{cupo}}",
     "quedan_other": "Quedan {{count}} lugares de {{cupo}}",
     "llena": "Clase llena",

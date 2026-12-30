@@ -665,6 +665,7 @@
     "errorCarga": "We couldn't load the classes. Reload the page.",
     "abreSabado": "Bookings for next week open on Saturday at {{hora}}. You can already see the schedule.",
     "sinClases": "No classes this day.",
+    "yaNoQuedan": "No more classes to book this day.",
     "quedan_one": "{{count}} spot left of {{cupo}}",
     "quedan_other": "{{count}} spots left of {{cupo}}",
     "llena": "Class full",

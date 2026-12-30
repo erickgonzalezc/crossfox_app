@@ -162,7 +162,14 @@ export function Reservas() {
   const siguienteAbierta = isoHoy === 7 || (isoHoy === 6 && horaActual() >= reglas.apertura)
   const cerradaLaSemana = semana === 1 && !siguienteAbierta
   const dias = Array.from({ length: 7 }, (_, i) => sumarDias(desde, i))
-  const delDia = datos.sesiones.filter((s) => s.fecha_local === dia)
+  const todasDelDia = datos.sesiones.filter((s) => s.fecha_local === dia)
+  // F3-14: se esconden las clases que ya cerraron la reserva, salvo donde
+  // el atleta tiene lugar o está en espera (ahí ve el estado de lo suyo).
+  const delDia = todasDelDia.filter(
+    (s) =>
+      Date.parse(s.inicia_en) - reglas.corte * 60_000 >= ahora ||
+      datos.mias.some((r) => r.sesion_id === s.id && (r.estado === 'reservada' || r.estado === 'en_espera')),
+  )
   const sesionDeMiDia = datos.mias.find(
     (r) => r.estado === 'reservada' && datos.sesiones.find((s) => s.id === r.sesion_id)?.fecha_local === dia,
   )
@@ -243,7 +250,11 @@ export function Reservas() {
 
       <h2 className="titulo text-2xl first-letter:uppercase">{formatearDiaSemana(dia)}</h2>
 
-      {delDia.length === 0 && <p className="text-sm text-muted-foreground">{t('reservas.sinClases')}</p>}
+      {delDia.length === 0 && (
+        <p className="text-sm text-muted-foreground">
+          {t(todasDelDia.length === 0 ? 'reservas.sinClases' : 'reservas.yaNoQuedan')}
+        </p>
+      )}
       <ul className="flex flex-col gap-3">
         {delDia.map((s) => (
           <TarjetaClase
