@@ -246,6 +246,31 @@
     "reservarSinPlan": "Report your payment to be able to book.",
     "reservarCongelada": "Your plan is frozen. You can book again when the freeze ends."
   },
+  "atletas": {
+    "detalleAdmin": "Each athlete's plan status. Tap someone to renew their plan or record a payment.",
+    "detalleCoach": "Each athlete's plan status. Only the admin records payments and renews plans.",
+    "errorCarga": "We couldn't load the athletes. Reload the page.",
+    "filtrar": "Filter by plan status",
+    "buscarEjemplo": "Name",
+    "filtros": {
+      "todos": "All",
+      "por_vencer": "Expiring",
+      "vencida": "Expired",
+      "sin_plan": "No plan",
+      "activa": "Active",
+      "congelada": "Frozen"
+    },
+    "nadie": {
+      "todos": "No athletes yet.",
+      "por_vencer": "No plans are about to expire.",
+      "vencida": "No plans have expired.",
+      "sin_plan": "Everyone has a plan.",
+      "activa": "No active plans.",
+      "congelada": "No frozen plans."
+    },
+    "clases_one": "{{count}} class left",
+    "clases_other": "{{count}} classes left"
+  },
   "equipo": {
     "soloAdmin": "This section is only for the gym admin.",
     "invitarTitulo": "Invite someone",
