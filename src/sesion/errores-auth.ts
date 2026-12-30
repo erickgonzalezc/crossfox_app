@@ -22,6 +22,10 @@ export function errorAuth(error: { code?: string; status?: number } | null | und
     // El correo de Supabase sin SMTP propio solo llega al equipo del proyecto.
     case 'email_address_not_authorized':
       return 'correoNoDisponible'
+    // El registro por correo está apagado en Supabase Auth.
+    case 'email_provider_disabled':
+    case 'signup_disabled':
+      return 'registroCerrado'
     case 'over_email_send_rate_limit':
     case 'over_request_rate_limit':
       return 'demasiados'
