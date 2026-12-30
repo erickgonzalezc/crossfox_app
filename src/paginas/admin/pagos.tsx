@@ -306,13 +306,14 @@ function TarjetaPendiente({ pago, alRevisar }: { pago: PagoFila; alRevisar: () =
 }
 
 /**
- * Aviso del panel: cuántos pagos esperan revisión, con el enlace a la bandeja.
+ * Aviso de Gestión: cuántos pagos esperan revisión, con el enlace a la bandeja.
+ * Sin pendientes, una tarjeta tranquila lo dice (F6-13).
  */
 export function AvisoPagosPendientes() {
   const { t } = useTranslation()
   const { slug } = useGym()
   const { gymId } = useMembresia()
-  const [cuantos, setCuantos] = useState(0)
+  const [cuantos, setCuantos] = useState<number | null>(null)
 
   useEffect(() => {
     let vigente = true
@@ -327,7 +328,17 @@ export function AvisoPagosPendientes() {
     }
   }, [gymId])
 
-  if (cuantos === 0) return null
+  if (cuantos === null) return null
+  if (cuantos === 0) {
+    return (
+      <section className="flex max-w-xl flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-5">
+        <span className="text-sm text-muted-foreground">{t('bandeja.sinPendientesPanel')}</span>
+        <Link to={rutasAdmin.pagos(slug)} className={buttonVariants({ variant: 'outline', className: 'h-11 rounded-xl' })}>
+          {t('bandeja.verPagos')}
+        </Link>
+      </section>
+    )
+  }
 
   return (
     <section className="flex max-w-xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-alerta bg-card p-5">

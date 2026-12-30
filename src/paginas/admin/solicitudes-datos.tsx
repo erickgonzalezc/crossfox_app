@@ -16,12 +16,13 @@ type Pendiente = {
 
 /**
  * Solicitudes de eliminación de datos pendientes (F1-17), en el panel del
- * admin. La Ley 8968 pide responder pronto: se muestra desde cuándo esperan.
+ * admin (Gestión). La Ley 8968 pide responder pronto: se muestra desde cuándo
+ * esperan. Sin pendientes, una tarjeta tranquila lo dice (F6-13).
  */
 export function SolicitudesDatos() {
   const { t } = useTranslation()
   const { gymId } = useMembresia()
-  const [pendientes, setPendientes] = useState<Pendiente[]>([])
+  const [pendientes, setPendientes] = useState<Pendiente[] | null>(null)
   const [recargas, setRecargas] = useState(0)
 
   useEffect(() => {
@@ -39,7 +40,15 @@ export function SolicitudesDatos() {
     }
   }, [gymId, recargas])
 
-  if (pendientes.length === 0) return null
+  if (pendientes === null) return null
+  if (pendientes.length === 0) {
+    return (
+      <section className="flex max-w-xl flex-col gap-1 rounded-2xl border bg-card p-5">
+        <h2 className="titulo text-2xl">{t('solicitudesDatos.titulo')}</h2>
+        <p className="text-sm text-muted-foreground">{t('solicitudesDatos.ninguna')}</p>
+      </section>
+    )
+  }
 
   return (
     <section className="flex max-w-xl flex-col gap-4 rounded-2xl border border-alerta bg-card p-5">
