@@ -129,7 +129,7 @@ export function MembresiaMiembro({
 }
 
 /** El estado calculado por la base, como una etiqueta de color. */
-function ChipEstado({ estado }: { estado: EstadoMembresia }) {
+export function ChipEstado({ estado }: { estado: EstadoMembresia }) {
   const { t } = useTranslation()
   const clase = {
     activa: 'border-exito text-exito',
