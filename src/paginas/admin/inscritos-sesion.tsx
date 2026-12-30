@@ -1,4 +1,4 @@
-import { Check, Search, UserPlus, UserX, X } from 'lucide-react'
+import { Check, HeartPulse, Search, UserPlus, UserX, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -12,6 +12,8 @@ import { useMembresia } from '@/sesion/contexto-membresia'
 
 import { NO_SHOW_HORAS_POR_DEFECTO } from './no-show'
 
+/** F5-11: lo que el coach debe saber de un atleta en clase (alertas_sesion). */
+type Alerta = { alerta: string | null; tiene_lesiones: boolean; tiene_condiciones: boolean }
 type SesionBasica = { id: string; inicia_en: string; cupo: number; estado: string }
 type Persona = { id: string; nombre: string; apellidos: string | null; estado: string }
 type Inscrito = {
@@ -67,6 +69,7 @@ export function InscritosSesion({
   const [corte, setCorte] = useState(CORTE_POR_DEFECTO)
   const [horasNoShow, setHorasNoShow] = useState(NO_SHOW_HORAS_POR_DEFECTO)
   const [inscritos, setInscritos] = useState<Inscrito[] | null>(null)
+  const [alertas, setAlertas] = useState<Map<string, Alerta>>(new Map())
   const [recargas, setRecargas] = useState(0)
   const [busqueda, setBusqueda] = useState('')
   const [confirmar, setConfirmar] = useState<string | null>(null)
@@ -100,6 +103,9 @@ export function InscritosSesion({
       .neq('estado', 'cancelada')
       .order('creado_en')
       .then(({ data }) => vigente && setInscritos(data ?? []))
+    supabase.rpc('alertas_sesion', { p_sesion_id: sesion.id }).then(({ data }) => {
+      if (vigente) setAlertas(new Map((data ?? []).map((a) => [a.miembro_id, a])))
+    })
     return () => {
       vigente = false
     }
@@ -180,6 +186,7 @@ export function InscritosSesion({
 
   const fila = (r: Inscrito, i: number) => {
     const persona = porId.get(r.miembro_id)
+    const alerta = alertas.get(r.miembro_id)
     const cancelable = !cancelada && !cerrada && (r.estado === 'reservada' || r.estado === 'en_espera')
     return (
       <li key={r.id} className="flex flex-col gap-2 border-b py-2 last:border-b-0">
@@ -244,6 +251,7 @@ export function InscritosSesion({
             </Button>
           )}
         </div>
+        {alerta && <AlertaSalud alerta={alerta} />}
         {confirmar === r.id && (
           <div className="flex flex-wrap items-center gap-2 pl-8">
             <span className="text-sm">{t('inscritos.confirmar', { nombre: nombreCompleto(persona) })}</span>
@@ -364,5 +372,29 @@ export function InscritosSesion({
 
       {mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>}
     </section>
+  )
+}
+
+/**
+ * F5-11: la alerta que el atleta escribió para el coach y, si su ficha tiene
+ * lesiones o condiciones anotadas, que las tiene (sin mostrarlas: eso es la
+ * ficha completa, que se audita).
+ */
+function AlertaSalud({ alerta }: { alerta: Alerta }) {
+  const { t } = useTranslation()
+  const anotadas = [
+    alerta.tiene_lesiones && t('inscritos.alertaLesiones'),
+    alerta.tiene_condiciones && t('inscritos.alertaCondiciones'),
+  ].filter(Boolean)
+  return (
+    <p className="flex gap-1.5 pl-8 text-xs text-alerta">
+      <HeartPulse aria-hidden className="mt-px size-3.5 shrink-0" />
+      <span>
+        <span className="sr-only">{t('inscritos.alertaSalud')}: </span>
+        {alerta.alerta && <span className="font-semibold">{alerta.alerta}</span>}
+        {alerta.alerta && anotadas.length > 0 && ' · '}
+        {anotadas.length > 0 && t('inscritos.alertaFicha', { que: anotadas.join(t('inscritos.alertaY')) })}
+      </span>
+    </p>
   )
 }

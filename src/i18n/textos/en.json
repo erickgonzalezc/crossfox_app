@@ -740,7 +740,12 @@
     "seMarcaSolo": "If nobody marks it, the booking becomes \"No-show\" on its own at {{hora}}.",
     "deLaLista": "From the waitlist",
     "enEsperaCerrada_one": "Left on the waitlist, now closed ({{count}})",
-    "enEsperaCerrada_other": "Left on the waitlist, now closed ({{count}})"
+    "enEsperaCerrada_other": "Left on the waitlist, now closed ({{count}})",
+    "alertaSalud": "Health alert",
+    "alertaLesiones": "injuries",
+    "alertaCondiciones": "conditions",
+    "alertaY": " and ",
+    "alertaFicha": "Has {{que}} in their health form"
   },
   "hoy": {
     "titulo": "Today",
