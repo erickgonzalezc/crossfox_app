@@ -580,8 +580,18 @@
     "sin_plan": "Sin plan"
   },
   "clases": {
-    "detalleAdmin": "El horario de la semana. Cada clase se repite todas las semanas; las clases de cada fecha se crean a partir de aquí.",
-    "detalleCoach": "El horario de la semana. Solo el admin lo cambia.",
+    "pestanas": {
+      "calendario": "Calendario",
+      "horario": "Horario semanal",
+      "ajustes": "Ajustes"
+    },
+    "horarioAyuda": "Se repite todas las semanas. Los cambios aplican a las fechas que vienen.",
+    "soloAdminCambia": "Solo el admin lo cambia.",
+    "cuantas_one": "{{count}} clase",
+    "cuantas_other": "{{count}} clases",
+    "calendarioAyudaAdmin": "Las clases de cada fecha. Toca una para ver quién va, reservar a nombre de un atleta o cambiarla solo ese día.",
+    "calendarioAyudaCoach": "Las clases de cada fecha. Toca una para ver quién va, reservar a nombre de un atleta o cambiar quién la da.",
+    "semana": "Semana",
     "errorCarga": "No pudimos cargar el horario. Recarga la página.",
     "nueva": "Nueva clase",
     "sinClases": "Todavía no hay clases en el horario.",
@@ -623,11 +633,7 @@
     "crear_other": "Crear {{count}} clases",
     "cancelar": "Cancelar",
     "vistaHora": "La clase será de {{inicio}} a {{fin}}.",
-    "proximasTitulo": "Próximas clases",
-    "proximasDetalle": "Las clases de cada fecha se crean solas todos los días, dos semanas adelante. Si cambias el horario, las clases futuras se actualizan en el momento, menos las que cambiaste o cancelaste solo para una fecha.",
     "sinProximas": "No hay clases en los próximos 7 días.",
-    "proximasAyudaAdmin": "Toca una clase para ver quién va, reservar o cancelar a nombre de un atleta, o cambiarla o cancelarla solo en esa fecha.",
-    "proximasAyudaCoach": "Toca una clase para ver quién va, reservar o cancelar a nombre de un atleta, o cambiar quién la da.",
     "estaSemana": "Estos 7 días",
     "semanaSiguiente": "Los 7 siguientes",
     "especial": "Clase especial",
@@ -652,6 +658,7 @@
     "ocupados": "{{n}}/{{cupo}} reservados"
   },
   "feriados": {
+    "ninguno": "No hay feriados próximos.",
     "titulo": "Feriados",
     "detalleAdmin": "Un feriado cancela todas las clases de ese día en un paso, con su nombre como motivo, y el horario ya no crea clases esa fecha.",
     "detalleCoach": "Días sin clases. Solo el admin los cambia.",
