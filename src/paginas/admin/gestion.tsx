@@ -9,13 +9,14 @@ import { supabase } from '@/lib/supabase'
 import { useGym } from '@/rutas/contexto-gym'
 import { rutasAtleta } from '@/rutas/rutas'
 import { useMembresia } from '@/sesion/contexto-membresia'
+import { AnunciosAdmin } from './anuncios-admin'
 import { AvisoPagosPendientes } from './pagos'
 import { Penalizaciones } from './penalizaciones'
 import { SolicitudesDatos } from './solicitudes-datos'
 
 /**
  * /{gym}/admin/gestion (F6-13). Lo que el admin atiende fuera de las clases:
- * los pagos por revisar, las solicitudes de datos, las penalizaciones por
+ * los pagos por revisar, los anuncios (F6-08), las solicitudes de datos, las penalizaciones por
  * no-show (F6-14) y el enlace de registro.
  * El coach no la ve en el menú; si llega por la dirección, ve el aviso.
  */
@@ -31,6 +32,7 @@ export function Gestion() {
     <div className="flex flex-col gap-6">
       <h1 className="titulo text-[34px]">{t('pantallas.gestion')}</h1>
       <AvisoPagosPendientes />
+      <AnunciosAdmin />
       <SolicitudesDatos />
       <Penalizaciones />
       <EnlaceRegistro />

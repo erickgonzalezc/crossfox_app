@@ -11,6 +11,7 @@ import { useAvisosCupos } from '@/reservas/en-vivo'
 import { explicarError } from '@/reservas/errores'
 import { useMembresia } from '@/sesion/contexto-membresia'
 
+import { AnunciosDelGym } from '@/paginas/anuncios'
 import { InscritosSesion } from './inscritos-sesion'
 
 type Sesion = {
@@ -133,6 +134,8 @@ export function Hoy() {
           <ChevronRight aria-hidden />
         </Button>
       </div>
+
+      {dia === hoy && <AnunciosDelGym />}
       {dia !== hoy && (
         <button type="button" className="self-center text-sm text-primary underline" onClick={() => {
             setDia(hoy)

@@ -10,6 +10,7 @@ import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import { useMiPlan } from '@/pagos/mi-plan'
 import { TarjetaMiPlan } from '@/pagos/tarjeta-mi-plan'
+import { AnunciosDelGym } from '@/paginas/anuncios'
 import { useGym } from '@/rutas/contexto-gym'
 import { rutasAtleta } from '@/rutas/rutas'
 import { useMembresia } from '@/sesion/contexto-membresia'
@@ -82,6 +83,8 @@ export function Inicio() {
       <h1 className="titulo text-[34px]">
         {carga.nombre ? t('bienvenida.hola', { nombre: carga.nombre }) : t('bienvenida.holaSinNombre')}
       </h1>
+
+      <AnunciosDelGym />
 
       {completo && (
         <div role="status" className="flex items-center gap-4 rounded-2xl border border-exito bg-card p-5">

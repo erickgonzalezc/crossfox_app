@@ -1088,5 +1088,26 @@
     "historial_other": "Historial: {{count}} en los últimos {{dias}} días",
     "levantadaPor": "Levantada por {{nombre}}: {{motivo}}",
     "cumplida": "Cumplida"
+  },
+  "anuncios": {
+    "titulo": "Anuncios",
+    "detalle": "Lo que publiques aquí sale arriba de Inicio para los atletas y de Hoy para el equipo.",
+    "ninguno": "No hay anuncios publicados.",
+    "campoTitulo": "Título",
+    "tituloEjemplo": "Ej.: El sábado no hay clase de las 7",
+    "campoMensaje": "Mensaje (opcional)",
+    "campoHasta": "Último día que se ve (opcional)",
+    "hastaAyuda": "Si lo dejas vacío, se ve hasta que lo quites.",
+    "publicar": "Publicar anuncio",
+    "publicado": "Anuncio publicado.",
+    "fechaInvalida": "El último día no puede ser antes de hoy.",
+    "error": "No se pudo guardar el anuncio. Intenta de nuevo.",
+    "hasta": "Se ve hasta el {{fecha}}",
+    "termino": "Terminó el {{fecha}}",
+    "sinFin": "Se ve hasta que lo quites",
+    "quitar": "Quitar",
+    "confirmarQuitar": "¿Quitar el anuncio «{{titulo}}»? Nadie lo verá más.",
+    "ocultar": "Ocultar el anuncio «{{titulo}}» en este celular",
+    "ocultarCorto": "Ocultar"
   }
 }
