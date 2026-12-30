@@ -19,6 +19,9 @@ export function errorAuth(error: { code?: string; status?: number } | null | und
       return 'claveDebil'
     case 'same_password':
       return 'mismaClave'
+    // El correo de Supabase sin SMTP propio solo llega al equipo del proyecto.
+    case 'email_address_not_authorized':
+      return 'correoNoDisponible'
     case 'over_email_send_rate_limit':
     case 'over_request_rate_limit':
       return 'demasiados'

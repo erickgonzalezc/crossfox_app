@@ -1,0 +1,20 @@
+# Cloudflare Pages (F0-03): encabezados de la app publicada.
+
+# El service worker (F4-08) se revisa en cada visita, para que una versión
+# nueva de la app llegue sin esperar.
+/sw.js
+  Cache-Control: no-cache
+
+/manifest.webmanifest
+  Cache-Control: no-cache
+  Content-Type: application/manifest+json
+
+# Los archivos de /assets llevan su huella en el nombre: no cambian nunca.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

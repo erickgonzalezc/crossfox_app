@@ -115,7 +115,8 @@
       "claveDebil": "The password is too weak. Use at least 8 characters.",
       "demasiados": "Too many attempts. Wait a few minutes and try again.",
       "general": "Couldn't finish. Check your connection and try again.",
-      "mismaClave": "The new password must be different from the old one."
+      "mismaClave": "The new password must be different from the old one.",
+      "correoNoDisponible": "We can't send email to that address yet. Ask your gym's admin to help you get back in."
     }
   },
   "perfil": {

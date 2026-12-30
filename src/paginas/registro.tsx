@@ -22,8 +22,9 @@ const normalizar = (codigo: string) => codigo.replace(/\s/g, '').toUpperCase()
 /**
  * /{gym}/registro: crea la cuenta, solo con el código vigente del gym (F1-11).
  * El enlace que comparte el admin trae el código (?codigo=...); sin él, la
- * pantalla lo pide primero. Supabase envía un correo de confirmación; al
- * entrar por primera vez, /entrar une la cuenta al gym como atleta pendiente.
+ * pantalla lo pide primero. Supabase envía un correo de confirmación (o, si
+ * la confirmación está apagada, abre la sesión de una vez); al entrar por
+ * primera vez, /entrar une la cuenta al gym como atleta pendiente.
  */
 export function Registro() {
   const gym = useGym()
@@ -164,7 +165,7 @@ function FormularioRegistro({
     }
     setOcupado(true)
     setError(null)
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email: correo.trim(),
       password: clave,
       options: {
@@ -181,6 +182,10 @@ function FormularioRegistro({
     })
     if (error) {
       setError(errorAuth(error))
+    } else if (data.session) {
+      // Sin confirmación por correo (versión de prueba), Supabase ya abre la
+      // sesión: Registro pasa solo a /entrar, que une la cuenta al gym.
+      return
     } else {
       // Si el correo ya tenía cuenta, Supabase responde igual (para no revelar
       // qué correos existen), así que el mensaje es el mismo en ambos casos.

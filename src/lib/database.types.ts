@@ -1484,6 +1484,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      aceptar_consentimiento: {
+        Args: { p_gym_id: string; p_tipo: string; p_version: string }
+        Returns: string
+      }
+      aceptar_invitacion: {
+        Args: { p_slug: string; p_token: string }
+        Returns: string
+      }
       alertas_sesion: {
         Args: { p_sesion_id: string }
         Returns: {
@@ -1492,14 +1500,6 @@ export type Database = {
           tiene_condiciones: boolean
           tiene_lesiones: boolean
         }[]
-      }
-      aceptar_consentimiento: {
-        Args: { p_gym_id: string; p_tipo: string; p_version: string }
-        Returns: string
-      }
-      aceptar_invitacion: {
-        Args: { p_slug: string; p_token: string }
-        Returns: string
       }
       anular_congelamiento: {
         Args: { p_congelamiento_id: string }
