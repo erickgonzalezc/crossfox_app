@@ -49,11 +49,11 @@ from (values
 ) as x(n, fecha, inicia);
 
 -- Quién está en cada clase.
-create temp function pg_temp.como(p_n text) returns void language sql as $$
+create function pg_temp.como(p_n text) returns void language sql as $$
   select set_config('request.jwt.claims',
     format('{"sub":"00000000-0000-0000-0000-00000000a0%s","role":"authenticated"}', p_n), true);
 $$;
-create temp function pg_temp.estado(p_n text, p_s text) returns text language sql as $$
+create function pg_temp.estado(p_n text, p_s text) returns text language sql as $$
   select estado from public.reservas
   where miembro_id = ('00000000-0000-0000-0000-0000000a00' || p_n)::uuid
     and sesion_id = ('00000000-0000-0000-0000-00000000a0e' || p_s)::uuid;
