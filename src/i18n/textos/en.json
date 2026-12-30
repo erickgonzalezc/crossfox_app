@@ -335,6 +335,7 @@
     "titulo": "Requests to delete data",
     "detalle": "These athletes asked for their personal data to be deleted. The law asks for a prompt answer.",
     "desde": "Pending since {{fecha}}",
+    "ninguna": "No pending requests.",
     "aprobar": "Delete data",
     "rechazar": "Reject",
     "aprobarConfirmar": "The name, phone, photo, health form and contacts of {{nombre}} will be deleted, and their account will become inactive. This cannot be undone.",
@@ -537,6 +538,8 @@
     "rechazar": "Reject",
     "avisoPanel_one": "{{count}} payment to review",
     "avisoPanel_other": "{{count}} payments to review",
+    "sinPendientesPanel": "No payments to review.",
+    "verPagos": "See payments",
     "revisar": "Review payments"
   },
   "congelar": {

@@ -335,6 +335,7 @@
     "titulo": "Solicitudes para borrar datos",
     "detalle": "Estos atletas pidieron que borren sus datos personales. La ley pide responder pronto.",
     "desde": "Pendiente desde el {{fecha}}",
+    "ninguna": "No hay solicitudes pendientes.",
     "aprobar": "Borrar datos",
     "rechazar": "Rechazar",
     "aprobarConfirmar": "Se borrarán el nombre, el teléfono, la foto, la ficha de salud y los contactos de {{nombre}}, y su cuenta quedará inactiva. No se puede deshacer.",
@@ -537,6 +538,8 @@
     "rechazar": "Rechazar",
     "avisoPanel_one": "{{count}} pago por revisar",
     "avisoPanel_other": "{{count}} pagos por revisar",
+    "sinPendientesPanel": "No hay pagos por revisar.",
+    "verPagos": "Ver pagos",
     "revisar": "Revisar pagos"
   },
   "congelar": {
