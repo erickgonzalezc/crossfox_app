@@ -740,7 +740,12 @@
     "seMarcaSolo": "Si nadie la marca, la reserva pasa sola a \"No vino\" a las {{hora}}.",
     "deLaLista": "De la lista de espera",
     "enEsperaCerrada_one": "Se quedó en la lista de espera, ya cerrada ({{count}})",
-    "enEsperaCerrada_other": "Se quedaron en la lista de espera, ya cerrada ({{count}})"
+    "enEsperaCerrada_other": "Se quedaron en la lista de espera, ya cerrada ({{count}})",
+    "alertaSalud": "Alerta de salud",
+    "alertaLesiones": "lesiones",
+    "alertaCondiciones": "condiciones",
+    "alertaY": " y ",
+    "alertaFicha": "Tiene {{que}} en su ficha"
   },
   "hoy": {
     "titulo": "Hoy",

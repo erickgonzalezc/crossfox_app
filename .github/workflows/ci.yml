@@ -64,3 +64,7 @@ jobs:
 
       - name: Pruebas pgTAP
         run: npm run db:test
+
+      # F5-10: dos conexiones a la vez contra la misma base temporal.
+      - name: Pruebas de concurrencia
+        run: bash scripts/prueba-concurrencia.sh
