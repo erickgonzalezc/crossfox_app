@@ -701,7 +701,10 @@
     "desdeLista": "A spot opened up and you moved from the waitlist to booked.",
     "promocionTitulo_one": "You got a spot! You moved off the waitlist:",
     "promocionTitulo_other": "You got a spot! You moved off the waitlist in these classes:",
-    "promocionEntendido": "Got it"
+    "promocionEntendido": "Got it",
+    "listaCerrada": "Waitlist closed",
+    "listaCerradaAyuda": "The waitlist closed {{minutos}} minutes before the class and no spot opened up. Nothing was charged.",
+    "listaCierra": "The waitlist closes at {{hora}}."
   },
   "inscritos": {
     "titulo": "Who's coming ({{n}} of {{cupo}})",
@@ -735,7 +738,9 @@
     "errorLista": "The attendance couldn't be saved. Try again.",
     "automatico": "Automatic",
     "seMarcaSolo": "If nobody marks it, the booking becomes \"No-show\" on its own at {{hora}}.",
-    "deLaLista": "From the waitlist"
+    "deLaLista": "From the waitlist",
+    "enEsperaCerrada_one": "Left on the waitlist, now closed ({{count}})",
+    "enEsperaCerrada_other": "Left on the waitlist, now closed ({{count}})"
   },
   "hoy": {
     "titulo": "Today",

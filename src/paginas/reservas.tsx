@@ -376,10 +376,15 @@ function TarjetaClase({
             {t('reservas.tuReserva')}
           </span>
         )}
-        {esperando && (
+        {esperando && !cerrada && (
           <span className="flex items-center gap-1 rounded-full border border-alerta px-2.5 py-1 text-xs font-bold text-alerta">
             <Hourglass className="size-3.5" aria-hidden />
             {espera?.miLugar ? t('reservas.tuLugar', { lugar: espera.miLugar }) : t('reservas.enLista')}
+          </span>
+        )}
+        {esperando && cerrada && (
+          <span className="rounded-full border px-2.5 py-1 text-xs font-bold text-muted-foreground">
+            {t('reservas.listaCerrada')}
           </span>
         )}
       </div>
@@ -424,9 +429,15 @@ function TarjetaClase({
         <p className="text-sm text-muted-foreground">{t('reservas.yaNoSeCancela', { minutos: corte })}</p>
       )}
 
-      {!cancelada && esperando && (
+      {/* F5-08: la lista cierra con las reservas; después nadie pasa a reservado. */}
+      {!cancelada && esperando && cerrada && (
+        <p className="text-sm text-muted-foreground">{t('reservas.listaCerradaAyuda', { minutos: corte })}</p>
+      )}
+      {!cancelada && esperando && !cerrada && (
         <>
-          <p className="text-sm text-muted-foreground">{t('reservas.esperaAyuda')}</p>
+          <p className="text-sm text-muted-foreground">
+            {t('reservas.esperaAyuda')} {t('reservas.listaCierra', { hora: formatearHora(new Date(cierre)) })}
+          </p>
           {quedan > 0 && !cerrada && (
             <Button className="h-11 rounded-xl font-bold" disabled={ocupado} aria-busy={ocupado} onClick={reservar}>
               {t('reservas.reservar')}
@@ -456,9 +467,10 @@ function TarjetaClase({
                 <Hourglass aria-hidden />
                 {t('reservas.unirmeALista')}
               </Button>
-              {espera && espera.enEspera > 0 && (
-                <p className="text-xs text-muted-foreground">{t('reservas.yaEsperan', { count: espera.enEspera })}</p>
-              )}
+              <p className="text-xs text-muted-foreground">
+                {espera && espera.enEspera > 0 && `${t('reservas.yaEsperan', { count: espera.enEspera })} `}
+                {t('reservas.listaCierra', { hora: formatearHora(new Date(cierre)) })}
+              </p>
             </>
           ) : (
             <Button
