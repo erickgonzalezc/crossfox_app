@@ -246,6 +246,31 @@
     "reservarSinPlan": "Reporta tu pago para poder reservar.",
     "reservarCongelada": "Tu plan está congelado. Podrás reservar cuando termine el congelamiento."
   },
+  "atletas": {
+    "detalleAdmin": "El estado del plan de cada atleta. Toca a alguien para renovarle el plan o registrar un pago.",
+    "detalleCoach": "El estado del plan de cada atleta. Solo el admin registra pagos y renueva planes.",
+    "errorCarga": "No pudimos cargar los atletas. Recarga la página.",
+    "filtrar": "Filtrar por estado del plan",
+    "buscarEjemplo": "Nombre",
+    "filtros": {
+      "todos": "Todos",
+      "por_vencer": "Por vencer",
+      "vencida": "Vencidos",
+      "sin_plan": "Sin plan",
+      "activa": "Activos",
+      "congelada": "Congelados"
+    },
+    "nadie": {
+      "todos": "Todavía no hay atletas.",
+      "por_vencer": "Nadie tiene el plan por vencer.",
+      "vencida": "Nadie tiene el plan vencido.",
+      "sin_plan": "Todos tienen plan.",
+      "activa": "Nadie tiene el plan activo.",
+      "congelada": "Nadie tiene el plan congelado."
+    },
+    "clases_one": "queda {{count}} clase",
+    "clases_other": "quedan {{count}} clases"
+  },
   "equipo": {
     "soloAdmin": "Esta sección es solo para el admin del gym.",
     "invitarTitulo": "Invitar a alguien",

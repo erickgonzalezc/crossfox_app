@@ -9,6 +9,7 @@ import { Biblioteca } from '@/paginas/admin/biblioteca'
 import { Ciclos, DetalleCiclo } from '@/paginas/admin/ciclos'
 import { Planes } from '@/paginas/admin/planes'
 import { PagosAdmin } from '@/paginas/admin/pagos'
+import { Atletas } from '@/paginas/admin/atletas'
 import { Gestion } from '@/paginas/admin/gestion'
 import { PanelAdmin } from '@/paginas/admin/panel'
 import { Consentimientos } from '@/paginas/consentimientos'
@@ -84,7 +85,7 @@ export const router = createBrowserRouter([
                       { path: 'wod/ciclos', Component: Ciclos },
                       { path: 'wod/ciclos/:id', Component: DetalleCiclo },
                       { path: 'equipamiento', Component: Equipamiento },
-                      { path: 'atletas', element: <Pendiente pantalla="atletas" ticket="F6-02" /> },
+                      { path: 'atletas', Component: Atletas },
                       { path: 'pagos', Component: PagosAdmin },
                       { path: 'planes', Component: Planes },
                       { path: 'muro', element: <Pendiente pantalla="muroAdmin" ticket="F7-07" /> },
