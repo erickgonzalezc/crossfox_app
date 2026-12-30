@@ -1109,5 +1109,14 @@
     "confirmarQuitar": "¿Quitar el anuncio «{{titulo}}»? Nadie lo verá más.",
     "ocultar": "Ocultar el anuncio «{{titulo}}» en este celular",
     "ocultarCorto": "Ocultar"
+  },
+  "gestion": {
+    "pestanas": {
+      "pagos": "Pagos",
+      "anuncios": "Anuncios",
+      "penalizaciones": "Penalizaciones",
+      "datos": "Datos",
+      "registro": "Registro"
+    }
   }
 }
