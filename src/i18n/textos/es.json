@@ -774,7 +774,7 @@
     "noVinoAyuda": "Quien no vino no puede reservar el resto del día de la clase, y si tiene un paquete la clase se le cuenta como usada. Si te equivocaste, márcalo como que asistió y se quita la penalización.",
     "errorLista": "No se pudo guardar la asistencia. Intenta de nuevo.",
     "automatico": "Automático",
-    "seMarcaSolo": "Si nadie la marca, la reserva pasa sola a \"No vino\" a las {{hora}}.",
+    "seMarcaSolo": "Si nadie pasa lista, a las {{hora}} todos quedan como \"Asistió\". Si marcas a alguien, los que queden sin marcar pasan a \"No vino\".",
     "deLaLista": "De la lista de espera",
     "enEsperaCerrada_one": "Se quedó en la lista de espera, ya cerrada ({{count}})",
     "enEsperaCerrada_other": "Se quedaron en la lista de espera, ya cerrada ({{count}})",
@@ -1040,8 +1040,8 @@
     "ios2": "Elige \"Agregar a inicio\"."
   },
   "noShow": {
-    "titulo": "No-show automático",
-    "detalle": "Si nadie pasa lista, las reservas sin marcar pasan solas a \"No vino\" (y el atleta queda penalizado ese día) unas horas después del inicio de la clase. El staff lo puede corregir durante 2 días.",
+    "titulo": "Cierre automático del pase de lista",
+    "detalle": "Unas horas después del inicio de la clase, la app cierra el pase de lista. Si nadie pasó lista, todos quedan como \"Asistió\" y nadie queda penalizado. Si el staff marcó a alguien, los que quedaron sin marcar pasan a \"No vino\" y quedan penalizados ese día. El staff lo puede corregir durante 2 días.",
     "horas": "Horas después del inicio",
     "horasAyuda": "De 1 a 24. Por defecto, 2.",
     "guardar": "Guardar",

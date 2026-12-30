@@ -203,7 +203,8 @@ export function InscritosSesion({
               {t('inscritos.deLaLista')}
             </span>
           )}
-          {r.estado === 'no_show' && !r.asistencia_marcada_por && (
+          {/* Lo cerró la tarea automática (F5-02, F5-12), no el staff. */}
+          {(r.estado === 'no_show' || r.estado === 'asistio') && !r.asistencia_marcada_por && (
             <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{t('inscritos.automatico')}</span>
           )}
           {!pasaLista && (r.estado === 'asistio' || r.estado === 'no_show') && (
