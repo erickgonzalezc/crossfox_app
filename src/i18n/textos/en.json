@@ -1109,5 +1109,14 @@
     "confirmarQuitar": "Remove the announcement “{{titulo}}”? No one will see it again.",
     "ocultar": "Hide the announcement “{{titulo}}” on this phone",
     "ocultarCorto": "Hide"
+  },
+  "gestion": {
+    "pestanas": {
+      "pagos": "Payments",
+      "anuncios": "Announcements",
+      "penalizaciones": "Penalties",
+      "datos": "Data",
+      "registro": "Sign-up"
+    }
   }
 }
