@@ -1602,11 +1602,14 @@ export type Database = {
         Args: { p_inicio: string; p_miembro_id: string; p_plan_id: string }
         Returns: string
       }
+      generar_clave_temporal: {
+        Args: { p_miembro_id: string }
+        Returns: string
+      }
       guardar_movimientos_wod: {
         Args: { p_movimientos: Json; p_wod_id: string }
         Returns: undefined
       }
-      generar_clave_temporal: { Args: { p_miembro_id: string }; Returns: string }
       gym_publico: {
         Args: { p_slug: string }
         Returns: {
