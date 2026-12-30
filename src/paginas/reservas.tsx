@@ -18,6 +18,7 @@ import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import { urlsFotos } from '@/perfil/foto'
 import { AvisoFalta } from '@/reservas/aviso-falta'
+import { AvisoPromocion } from '@/reservas/aviso-promocion'
 import { useAvisosCupos } from '@/reservas/en-vivo'
 import { explicarError } from '@/reservas/errores'
 import { useMembresia } from '@/sesion/contexto-membresia'
@@ -33,7 +34,7 @@ type Sesion = {
   motivo_cancelacion: string | null
 }
 type Tipo = { id: string; nombre: string; color: string }
-type MiReserva = { id: string; sesion_id: string; estado: string }
+type MiReserva = { id: string; sesion_id: string; estado: string; origen: string }
 /** Quien ocupa un lugar en una clase: nombre, inicial del apellido y foto (inscritos_sesiones). */
 type Inscrito = { nombre: string; inicial: string | null; foto: string | null; soyYo: boolean }
 /** F5-06: cuántos esperan en una clase y mi lugar en la fila (null si no estoy). */
@@ -115,7 +116,7 @@ export function Reservas() {
       supabase.rpc('cupos_sesiones', { p_gym_id: gymId, p_desde: desde, p_hasta: hasta }),
       supabase
         .from('reservas')
-        .select('id, sesion_id, estado')
+        .select('id, sesion_id, estado, origen')
         .eq('miembro_id', miembroId)
         .in('estado', ['reservada', 'en_espera'])
         .gte('fecha_local', desde)
@@ -224,6 +225,14 @@ export function Reservas() {
       </div>
 
       <AvisoFalta miembroId={miembroId} hoy={hoy} recargas={recargas} />
+      <AvisoPromocion
+        promovidas={datos.mias.flatMap((r) => {
+          const sesion = datos.sesiones.find((s) => s.id === r.sesion_id)
+          return r.estado === 'reservada' && r.origen === 'lista_espera' && sesion && Date.parse(sesion.inicia_en) > ahora
+            ? [{ id: r.id, sesion }]
+            : []
+        })}
+      />
 
       {cerradaLaSemana && (
         <p className="flex gap-2 rounded-2xl border border-alerta p-4 text-sm">
@@ -374,6 +383,10 @@ function TarjetaClase({
           </span>
         )}
       </div>
+
+      {reservada && mia?.origen === 'lista_espera' && (
+        <p className="text-sm text-exito">{t('reservas.desdeLista')}</p>
+      )}
 
       {cancelada && (
         <p className="text-sm text-destructive">{t('reservas.claseCancelada', { motivo: sesion.motivo_cancelacion })}</p>

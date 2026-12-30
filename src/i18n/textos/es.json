@@ -693,11 +693,15 @@
     "enListaOk": "Listo: estás en la lista de espera.",
     "enLista": "En lista de espera",
     "tuLugar": "Lista de espera · lugar {{lugar}}",
-    "esperaAyuda": "Es opcional: si reservas otra clase de este día que tenga lugar, sales de esta lista sin que afecte nada.",
+    "esperaAyuda": "Si se libera un lugar antes del cierre de reservas, pasas solo a reservado, por orden de llegada. Es opcional: si reservas otra clase de este día que tenga lugar, sales de esta lista sin que afecte nada.",
     "salirDeLista": "Salir de la lista de espera",
     "salisteDeLista": "Saliste de la lista de espera.",
     "yaEsperan_one": "{{count}} persona ya está esperando.",
-    "yaEsperan_other": "{{count}} personas ya están esperando."
+    "yaEsperan_other": "{{count}} personas ya están esperando.",
+    "desdeLista": "Se liberó un lugar y pasaste de la lista de espera a reservado.",
+    "promocionTitulo_one": "¡Tienes lugar! Pasaste de la lista de espera:",
+    "promocionTitulo_other": "¡Tienes lugar! Pasaste de la lista de espera en estas clases:",
+    "promocionEntendido": "Entendido"
   },
   "inscritos": {
     "titulo": "Quién va ({{n}} de {{cupo}})",
@@ -730,7 +734,8 @@
     "noVinoAyuda": "Quien no vino no puede reservar el resto del día de la clase, y si tiene un paquete la clase se le cuenta como usada. Si te equivocaste, márcalo como que asistió y se quita la penalización.",
     "errorLista": "No se pudo guardar la asistencia. Intenta de nuevo.",
     "automatico": "Automático",
-    "seMarcaSolo": "Si nadie la marca, la reserva pasa sola a \"No vino\" a las {{hora}}."
+    "seMarcaSolo": "Si nadie la marca, la reserva pasa sola a \"No vino\" a las {{hora}}.",
+    "deLaLista": "De la lista de espera"
   },
   "hoy": {
     "titulo": "Hoy",

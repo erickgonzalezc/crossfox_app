@@ -693,11 +693,15 @@
     "enListaOk": "Done: you're on the waitlist.",
     "enLista": "On the waitlist",
     "tuLugar": "Waitlist · spot {{lugar}}",
-    "esperaAyuda": "It's optional: if you book another class this day that has room, you leave this list and nothing else changes.",
+    "esperaAyuda": "If a spot opens up before bookings close, you're booked automatically, in order of arrival. It's optional: if you book another class this day that has room, you leave this list and nothing else changes.",
     "salirDeLista": "Leave the waitlist",
     "salisteDeLista": "You left the waitlist.",
     "yaEsperan_one": "{{count}} person is already waiting.",
-    "yaEsperan_other": "{{count}} people are already waiting."
+    "yaEsperan_other": "{{count}} people are already waiting.",
+    "desdeLista": "A spot opened up and you moved from the waitlist to booked.",
+    "promocionTitulo_one": "You got a spot! You moved off the waitlist:",
+    "promocionTitulo_other": "You got a spot! You moved off the waitlist in these classes:",
+    "promocionEntendido": "Got it"
   },
   "inscritos": {
     "titulo": "Who's coming ({{n}} of {{cupo}})",
@@ -730,7 +734,8 @@
     "noVinoAyuda": "Anyone who didn't show up can't book for the rest of that day, and if they have a class pack the class counts as used. If you made a mistake, mark them as attended and the penalty is removed.",
     "errorLista": "The attendance couldn't be saved. Try again.",
     "automatico": "Automatic",
-    "seMarcaSolo": "If nobody marks it, the booking becomes \"No-show\" on its own at {{hora}}."
+    "seMarcaSolo": "If nobody marks it, the booking becomes \"No-show\" on its own at {{hora}}.",
+    "deLaLista": "From the waitlist"
   },
   "hoy": {
     "titulo": "Today",
