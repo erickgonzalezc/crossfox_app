@@ -303,9 +303,10 @@ begin
     perform privado.rechazar('hay_cupo', 'Todavía hay lugar: reserva la clase');
   end if;
 
+  -- La hora real de llegada (no la de la transacción) da el orden de la fila.
   if v_previa.id is not null then
     update public.reservas
-    set estado = 'en_espera', en_espera_desde = now(), membresia_id = v_membresia.id, origen = 'atleta',
+    set estado = 'en_espera', en_espera_desde = clock_timestamp(), membresia_id = v_membresia.id, origen = 'atleta',
         reservada_por = v_atleta.id, creado_en = now(), cancelada_en = null, cancelada_por = null,
         desconto_clase = false
     where id = v_previa.id
@@ -315,7 +316,7 @@ begin
       gym_id, sesion_id, miembro_id, membresia_id, fecha_local, estado, en_espera_desde, origen, reservada_por
     )
     values (
-      v_sesion.gym_id, v_sesion.id, v_atleta.id, v_membresia.id, v_sesion.fecha_local, 'en_espera', now(),
+      v_sesion.gym_id, v_sesion.id, v_atleta.id, v_membresia.id, v_sesion.fecha_local, 'en_espera', clock_timestamp(),
       'atleta', v_atleta.id
     )
     returning id into v_id;
