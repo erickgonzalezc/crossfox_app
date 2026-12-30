@@ -14,6 +14,52 @@ export type Database = {
   }
   public: {
     Tables: {
+      anuncios: {
+        Row: {
+          creado_en: string
+          creado_por: string | null
+          gym_id: string
+          hasta: string | null
+          id: string
+          mensaje: string
+          titulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          creado_en?: string
+          creado_por?: string | null
+          gym_id: string
+          hasta?: string | null
+          id?: string
+          mensaje?: string
+          titulo: string
+        }
+        Update: {
+          creado_en?: string
+          creado_por?: string | null
+          gym_id?: string
+          hasta?: string | null
+          id?: string
+          mensaje?: string
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "anuncios_gym_id_creado_por_fkey"
+            columns: ["gym_id", "creado_por"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
+          },
+          {
+            foreignKeyName: "anuncios_gym_id_fkey"
+            columns: ["gym_id"]
+            isOneToOne: false
+            referencedRelation: "gyms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       auditoria: {
         Row: {
           accion: string
@@ -1744,6 +1790,11 @@ export type Database = {
         Args: { p_gym_id: string; p_tipo: string }
         Returns: undefined
       }
+      publicar_anuncio: {
+        Args: { p_gym_id: string; p_hasta?: string; p_mensaje: string; p_titulo: string }
+        Returns: string
+      }
+      quitar_anuncio: { Args: { p_anuncio_id: string }; Returns: undefined }
       rotar_codigo_registro: { Args: { p_gym_id: string }; Returns: string }
       unirme_al_gym: {
         Args: {
