@@ -1,5 +1,6 @@
 import {
   CalendarDays,
+  ClipboardList,
   CreditCard,
   Dumbbell,
   House,
@@ -79,6 +80,8 @@ export function LayoutAdmin() {
   const admin = useMembresia().roles.includes('admin')
   const enlaces: Enlace[] = [
     { a: rutasAdmin.panel(slug), texto: 'panel', icono: LayoutDashboard, exacto: true },
+    // F6-13: pagos por revisar, solicitudes de datos y enlace de registro.
+    ...(admin ? [{ a: rutasAdmin.gestion(slug), texto: 'gestion' as const, icono: ClipboardList }] : []),
     { a: rutasAdmin.clases(slug), texto: 'clases', icono: CalendarDays },
     { a: rutasAdmin.wod(slug), texto: 'wod', icono: Dumbbell },
     { a: rutasAdmin.equipamiento(slug), texto: 'equipamiento', icono: Weight },
