@@ -191,6 +191,11 @@ export function InscritosSesion({
               {t('inscritos.porStaff')}
             </span>
           )}
+          {r.origen === 'lista_espera' && r.estado !== 'en_espera' && (
+            <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
+              {t('inscritos.deLaLista')}
+            </span>
+          )}
           {r.estado === 'no_show' && !r.asistencia_marcada_por && (
             <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{t('inscritos.automatico')}</span>
           )}

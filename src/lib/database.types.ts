@@ -1628,14 +1628,6 @@ export type Database = {
           roles: string[]
         }[]
       }
-      lista_espera_sesiones: {
-        Args: { p_desde: string; p_gym_id: string; p_hasta: string }
-        Returns: {
-          en_espera: number
-          mi_lugar: number
-          sesion_id: string
-        }[]
-      }
       leer_ficha_salud: {
         Args: { p_miembro_id: string }
         Returns: {
@@ -1650,6 +1642,14 @@ export type Database = {
       levantar_penalizacion: {
         Args: { p_motivo: string; p_penalizacion_id: string }
         Returns: undefined
+      }
+      lista_espera_sesiones: {
+        Args: { p_desde: string; p_gym_id: string; p_hasta: string }
+        Returns: {
+          en_espera: number
+          mi_lugar: number
+          sesion_id: string
+        }[]
       }
       marcar_asistencia: {
         Args: { p_asistio: boolean; p_reserva_id: string }
@@ -1731,10 +1731,6 @@ export type Database = {
         Returns: undefined
       }
       rotar_codigo_registro: { Args: { p_gym_id: string }; Returns: string }
-      unirse_lista_espera: {
-        Args: { p_sesion_id: string }
-        Returns: string
-      }
       unirme_al_gym: {
         Args: {
           p_apellidos: string
@@ -1744,6 +1740,7 @@ export type Database = {
         }
         Returns: string
       }
+      unirse_lista_espera: { Args: { p_sesion_id: string }; Returns: string }
     }
     Enums: {
       [_ in never]: never
