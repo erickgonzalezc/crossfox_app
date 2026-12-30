@@ -1,16 +1,19 @@
-import { Ban, CalendarX, Pencil, Plus, Power, RotateCcw, Trash2 } from 'lucide-react'
+import { Ban, CalendarX, ChevronDown, Pencil, Plus, Power, RotateCcw, Trash2 } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Aviso, Campo } from '@/components/formulario'
 import { Button } from '@/components/ui/button'
 import {
+  diaDeLaSemana,
   fechaHoy,
   formatearDia,
+  formatearDiaSemana,
   formatearFecha,
   formatearHora,
   formatearHoraDelDia,
   nombreDia,
+  partesDia,
   sumarDias,
   sumarMinutos,
 } from '@/i18n/formato'
@@ -47,10 +50,17 @@ const COLUMNAS =
 
 const hhmm = (hora: string) => hora.slice(0, 5)
 
+type Pestana = 'calendario' | 'horario' | 'ajustes'
+const PESTANAS: Pestana[] = ['calendario', 'horario', 'ajustes']
+
 /**
  * /{gym}/admin/clases (F3-01): el horario de la semana. Cada clase es una
  * plantilla que se repite cada semana; las sesiones de cada fecha se generan
  * desde aquí (F3-02). El admin crea, edita y desactiva; el coach lo ve.
+ *
+ * F3-15: tres pestañas. Calendario (las clases de cada fecha, abre aquí),
+ * Horario semanal (lo que se repite) y Ajustes (feriados, cierre automático
+ * del pase de lista y tipos de clase).
  */
 export function Clases() {
   const { t } = useTranslation()
@@ -60,6 +70,9 @@ export function Clases() {
   const [datos, setDatos] = useState<{ plantillas: Plantilla[]; tipos: TipoClase[]; staff: Persona[] } | null>(null)
   const [errorCarga, setErrorCarga] = useState(false)
   const [editando, setEditando] = useState<Plantilla | 'nueva' | null>(null)
+  const [pestana, setPestana] = useState<Pestana>('calendario')
+  // El día que se ve en Horario semanal: abre en el de hoy.
+  const [diaHorario, setDiaHorario] = useState(() => diaDeLaSemana(fechaHoy()))
   // El día que se quiere cerrar desde Próximas clases; n rehace el formulario con esa fecha.
   const [cerrarDia, setCerrarDia] = useState<{ fecha: string; n: number } | null>(null)
   const [recargas, setRecargas] = useState(0)
@@ -102,25 +115,65 @@ export function Clases() {
   // Lo que rige hoy o empieza después; lo terminado y lo desactivado, aparte.
   const vigentes = datos?.plantillas.filter((p) => p.activa && (!p.vigente_hasta || p.vigente_hasta >= hoy)) ?? []
   const otras = datos?.plantillas.filter((p) => !vigentes.includes(p)) ?? []
+  const sinTipos = datos !== null && datos.tipos.every((tc) => !tc.activo)
+  const delDia = vigentes.filter((p) => p.dia_semana === diaHorario)
 
   return (
-    <div className="flex max-w-5xl flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="titulo text-[34px]">{t('pantallas.clases')}</h1>
-        <p className="text-sm text-muted-foreground">{t(admin ? 'clases.detalleAdmin' : 'clases.detalleCoach')}</p>
+    <div className="flex max-w-3xl flex-col gap-5">
+      <h1 className="titulo text-[34px]">{t('pantallas.clases')}</h1>
+
+      <div className="grid grid-cols-3 gap-2" role="tablist" aria-label={t('pantallas.clases')}>
+        {PESTANAS.map((p) => (
+          <button
+            key={p}
+            type="button"
+            role="tab"
+            aria-selected={pestana === p}
+            onClick={() => setPestana(p)}
+            className={cn(
+              'h-10 rounded-full border px-2 text-sm font-semibold',
+              pestana === p ? 'border-primary bg-primary text-primary-foreground' : 'text-muted-foreground',
+            )}
+          >
+            {t(`clases.pestanas.${p}`)}
+          </button>
+        ))}
       </div>
 
       {errorCarga && <Aviso tipo="error">{t('clases.errorCarga')}</Aviso>}
       {!datos && !errorCarga && <div className="h-24" aria-busy="true" />}
 
-      {datos && admin && (
+      {datos && pestana === 'calendario' && (
         <>
-          {datos.tipos.filter((tc) => tc.activo).length === 0 ? (
-            <div className="flex max-w-2xl flex-col gap-3">
+          {vigentes.length === 0 && (
+            <p className="rounded-2xl border bg-card p-5 text-sm text-muted-foreground">{t('clases.sinClases')}</p>
+          )}
+          <ProximasSesiones
+            tipos={datos.tipos}
+            staff={datos.staff}
+            recargas={recargas}
+            admin={admin}
+            alCerrarDia={(fecha) => {
+              setCerrarDia((antes) => ({ fecha, n: (antes?.n ?? 0) + 1 }))
+              setPestana('ajustes')
+            }}
+          />
+        </>
+      )}
+
+      {datos && pestana === 'horario' && (
+        <div className="flex flex-col gap-4">
+          <p className="text-sm text-muted-foreground">
+            {t('clases.horarioAyuda')} {!admin && t('clases.soloAdminCambia')}
+          </p>
+
+          {admin && sinTipos && (
+            <div className="flex flex-col gap-3">
               <Aviso tipo="ok">{t('clases.sinTipos')}</Aviso>
               <TiposClase tipos={datos.tipos} alCambiar={recargar} />
             </div>
-          ) : editando ? (
+          )}
+          {admin && !sinTipos && editando && (
             <FormularioPlantilla
               key={editando === 'nueva' ? 'nueva' : editando.id}
               plantilla={editando === 'nueva' ? null : editando}
@@ -129,100 +182,99 @@ export function Clases() {
               alGuardar={alGuardar}
               alCancelar={() => setEditando(null)}
             />
-          ) : (
+          )}
+          {admin && !sinTipos && !editando && (
             <Button className="h-11 self-start rounded-xl font-bold" onClick={() => setEditando('nueva')}>
               <Plus aria-hidden />
               {t('clases.nueva')}
             </Button>
           )}
-        </>
-      )}
 
-      {datos && vigentes.length === 0 && (
-        <p className="rounded-2xl border bg-card p-5 text-sm text-muted-foreground">{t('clases.sinClases')}</p>
-      )}
+          <div className="grid grid-cols-7 gap-1" role="group" aria-label={t('clases.dia')}>
+            {DIAS.map((dia) => {
+              const n = vigentes.filter((p) => p.dia_semana === dia).length
+              return (
+                <button
+                  key={dia}
+                  type="button"
+                  aria-pressed={diaHorario === dia}
+                  aria-label={`${nombreDia(dia)}: ${t('clases.cuantas', { count: n })}`}
+                  onClick={() => setDiaHorario(dia)}
+                  className={cn(
+                    'flex flex-col items-center gap-0.5 rounded-xl border py-2 text-xs',
+                    diaHorario === dia ? 'border-primary bg-primary text-primary-foreground' : 'bg-card',
+                  )}
+                >
+                  <span className="capitalize">{nombreDia(dia).slice(0, 3)}</span>
+                  <span className="text-base font-bold">{n}</span>
+                </button>
+              )
+            })}
+          </div>
 
-      {datos && vigentes.length > 0 && (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {DIAS.map((dia) => {
-            const delDia = vigentes.filter((p) => p.dia_semana === dia)
-            return (
-              <section key={dia} className="flex flex-col gap-2 rounded-2xl border bg-card p-4">
-                <h2 className="titulo text-xl capitalize">{nombreDia(dia)}</h2>
-                {delDia.length === 0 && <p className="text-sm text-muted-foreground">{t('clases.diaLibre')}</p>}
-                <ul className="flex flex-col gap-2">
-                  {delDia.map((p) => (
-                    <TarjetaClase
-                      key={p.id}
-                      plantilla={p}
-                      tipos={datos.tipos}
-                      staff={datos.staff}
-                      hoy={hoy}
-                      admin={admin}
-                      alEditar={setEditando}
-                      alCambiar={recargar}
-                    />
-                  ))}
-                </ul>
-              </section>
-            )
-          })}
+          <section className="flex flex-col gap-2 rounded-2xl border bg-card p-4">
+            <h2 className="titulo text-xl capitalize">{nombreDia(diaHorario)}</h2>
+            {delDia.length === 0 && <p className="text-sm text-muted-foreground">{t('clases.diaLibre')}</p>}
+            <ul className="flex flex-col divide-y">
+              {delDia.map((p) => (
+                <TarjetaClase
+                  key={p.id}
+                  plantilla={p}
+                  tipos={datos.tipos}
+                  staff={datos.staff}
+                  hoy={hoy}
+                  admin={admin}
+                  alEditar={setEditando}
+                  alCambiar={recargar}
+                />
+              ))}
+            </ul>
+          </section>
+
+          {otras.length > 0 && (
+            <details className="rounded-2xl border bg-card p-4">
+              <summary className="cursor-pointer text-sm font-semibold">
+                {t('clases.otrasTitulo')} ({otras.length})
+              </summary>
+              <p className="mt-2 text-sm text-muted-foreground">{t('clases.otrasDetalle')}</p>
+              <ul className="mt-2 flex flex-col divide-y">
+                {otras.map((p) => (
+                  <TarjetaClase
+                    key={p.id}
+                    plantilla={p}
+                    tipos={datos.tipos}
+                    staff={datos.staff}
+                    hoy={hoy}
+                    admin={admin}
+                    conDia
+                    alEditar={(pl) => {
+                      setDiaHorario(pl.dia_semana)
+                      setEditando(pl)
+                    }}
+                    alCambiar={recargar}
+                  />
+                ))}
+              </ul>
+            </details>
+          )}
         </div>
       )}
 
-      {datos && otras.length > 0 && (
-        <section className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1">
-            <h2 className="titulo text-2xl">{t('clases.otrasTitulo')}</h2>
-            <p className="text-sm text-muted-foreground">{t('clases.otrasDetalle')}</p>
-          </div>
-          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {otras.map((p) => (
-              <TarjetaClase
-                key={p.id}
-                plantilla={p}
-                tipos={datos.tipos}
-                staff={datos.staff}
-                hoy={hoy}
-                admin={admin}
-                conDia
-                alEditar={setEditando}
-                alCambiar={recargar}
-              />
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {datos && vigentes.length > 0 && (
-        <ProximasSesiones
-          tipos={datos.tipos}
-          staff={datos.staff}
-          recargas={recargas}
-          admin={admin}
-          alCerrarDia={(fecha) => {
-            setCerrarDia((antes) => ({ fecha, n: (antes?.n ?? 0) + 1 }))
-            document.getElementById('feriados')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-          }}
-        />
-      )}
-
-      {datos && (
-        <Feriados
-          key={cerrarDia ? `${cerrarDia.fecha}:${cerrarDia.n}` : 'feriados'}
-          admin={admin}
-          fechaSugerida={cerrarDia?.fecha ?? null}
-          recargas={recargas}
-          alCambiar={recargar}
-        />
-      )}
-
-      {datos && admin && <ReglaNoShow />}
-
-      {/* Con tipos ya creados, se manejan al final; sin ninguno, arriba. */}
-      {datos && admin && datos.tipos.some((tc) => tc.activo) && (
-        <div className="max-w-2xl">
-          <TiposClase tipos={datos.tipos} alCambiar={recargar} />
+      {datos && pestana === 'ajustes' && (
+        <div className="flex flex-col gap-6">
+          <Feriados
+            key={cerrarDia ? `${cerrarDia.fecha}:${cerrarDia.n}` : 'feriados'}
+            admin={admin}
+            fechaSugerida={cerrarDia?.fecha ?? null}
+            recargas={recargas}
+            alCambiar={recargar}
+          />
+          {admin && <ReglaNoShow />}
+          {admin && (
+            <div className="max-w-2xl">
+              <TiposClase tipos={datos.tipos} alCambiar={recargar} />
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -274,6 +326,7 @@ function ProximasSesiones({
   const { gymId } = useMembresia()
   const [hoy] = useState(fechaHoy)
   const [semana, setSemana] = useState<0 | 1>(0)
+  const [dia, setDia] = useState(hoy)
   const [sesiones, setSesiones] = useState<Sesion[] | null>(null)
   const [ocupados, setOcupados] = useState<Map<string, number>>(new Map())
   const [abierta, setAbierta] = useState<string | 'nueva' | null>(null)
@@ -311,141 +364,157 @@ function ProximasSesiones({
   }
 
   if (!sesiones) return null
-  const fechas = [...new Set(sesiones.map((s) => s.fecha_local))]
+  const dias = Array.from({ length: 7 }, (_, i) => sumarDias(hoy, semana * 7 + i))
+  const delDia = sesiones.filter((s) => s.fecha_local === dia)
   const seleccionada = sesiones.find((s) => s.id === abierta)
 
-  return (
-    <section className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <h2 className="titulo text-2xl">{t('clases.proximasTitulo')}</h2>
-        <p className="text-sm text-muted-foreground">
-          {t('clases.proximasDetalle')} {t(admin ? 'clases.proximasAyudaAdmin' : 'clases.proximasAyudaCoach')}
-        </p>
-      </div>
+  const cambiarSemana = (n: 0 | 1) => {
+    setSemana(n)
+    setDia(sumarDias(hoy, n * 7))
+    setAbierta(null)
+  }
 
-      <div className="flex flex-wrap gap-2">
+  return (
+    <section className="flex flex-col gap-4">
+      <p className="text-sm text-muted-foreground">
+        {t(admin ? 'clases.calendarioAyudaAdmin' : 'clases.calendarioAyudaCoach')}
+      </p>
+
+      <div className="grid grid-cols-2 gap-2" role="group" aria-label={t('clases.semana')}>
         {([0, 1] as const).map((n) => (
           <button
             key={n}
             type="button"
             aria-pressed={semana === n}
-            onClick={() => {
-              setSemana(n)
-              setAbierta(null)
-            }}
+            onClick={() => cambiarSemana(n)}
             className={cn(
-              'h-9 rounded-full border px-3 text-sm',
+              'h-10 rounded-full border text-sm font-semibold',
               semana === n ? 'border-primary bg-primary text-primary-foreground' : 'text-muted-foreground',
             )}
           >
             {t(n === 0 ? 'clases.estaSemana' : 'clases.semanaSiguiente')}
           </button>
         ))}
-        {admin && abierta !== 'nueva' && (
-          <Button variant="outline" className="h-9 rounded-full" onClick={() => setAbierta('nueva')}>
-            <Plus aria-hidden />
-            {t('clases.especial')}
-          </Button>
-        )}
       </div>
 
-      {abierta === 'nueva' && (
-        <EditorSesion tipos={tipos} staff={staff} admin hoy={hoy} alTerminar={alTerminar} />
-      )}
-      {seleccionada && (
-        <InscritosSesion
-          key={`inscritos-${seleccionada.id}`}
-          sesion={seleccionada}
-          avisos={avisos}
-          alCambiar={() => setPropias((n) => n + 1)}
-        />
-      )}
-      {seleccionada && Date.parse(seleccionada.inicia_en) > ahora && (
-        <EditorSesion
-          key={seleccionada.id}
-          sesion={seleccionada}
-          tipos={tipos}
-          staff={staff}
-          admin={admin}
-          hoy={hoy}
-          alTerminar={alTerminar}
-        />
-      )}
-
-      {fechas.length === 0 && <p className="text-sm text-muted-foreground">{t('clases.sinProximas')}</p>}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {fechas.map((fecha) => {
-          const delDia = sesiones.filter((s) => s.fecha_local === fecha)
+      <div className="grid grid-cols-7 gap-1" role="group" aria-label={t('clases.dia')}>
+        {dias.map((fecha) => {
+          const n = sesiones.filter((s) => s.fecha_local === fecha && s.estado !== 'cancelada').length
           return (
-            <section key={fecha} className="flex flex-col gap-1.5 rounded-2xl border bg-card p-4 text-sm">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="font-semibold first-letter:uppercase">{formatearFecha(new Date(delDia[0].inicia_en))}</h3>
-                {admin && delDia.some((s) => s.estado === 'programada' && new Date(s.inicia_en) > new Date()) && (
-                  <Button
-                    variant="ghost"
-                    className="h-7 rounded-lg px-2 text-xs"
-                    title={t('feriados.cerrarDia')}
-                    onClick={() => alCerrarDia(fecha)}
-                  >
-                    <CalendarX aria-hidden />
-                    {t('feriados.cerrarDia')}
-                  </Button>
-                )}
-              </div>
-              <ul className="flex flex-col gap-1">
-                {delDia.map((s) => {
-                  const tipo = tipos.find((tc) => tc.id === s.tipo_clase_id)
-                  const coach = staff.find((p) => p.id === s.coach_id)
-                  const cancelada = s.estado === 'cancelada'
-                  const termino = Date.parse(s.termina_en) <= ahora
-                  const n = ocupados.get(s.id) ?? 0
-                  return (
-                    <li key={s.id}>
-                      <button
-                        type="button"
-                        disabled={termino}
-                        aria-pressed={abierta === s.id}
-                        onClick={() => setAbierta(abierta === s.id ? null : s.id)}
-                        className={cn(
-                          'flex w-full items-start gap-2 rounded-lg px-1.5 py-1 text-left enabled:hover:bg-background/60',
-                          abierta === s.id && 'bg-background/60',
-                          termino && 'opacity-60',
-                        )}
-                      >
-                        <span
-                          aria-hidden
-                          className="mt-1.5 size-2 shrink-0 rounded-full"
-                          style={{ backgroundColor: tipo?.color }}
-                        />
-                        <span className={cn(cancelada && 'line-through opacity-70')}>
-                          {formatearHora(new Date(s.inicia_en))} · {tipo?.nombre ?? '—'}
-                          <span className="text-muted-foreground">
-                            {' · '}
-                            {coach?.nombre ?? t('clases.sinCoach')} ·{' '}
-                            <span className={cn(n >= s.cupo && !cancelada && 'font-semibold text-foreground')}>
-                              {t('clases.ocupados', { n, cupo: s.cupo })}
-                            </span>
-                          </span>
-                        </span>
-                      </button>
-                      {cancelada && (
-                        <p className="px-1.5 text-xs text-destructive">
-                          {t('clases.canceladaPor', { motivo: s.motivo_cancelacion })}
-                        </p>
-                      )}
-                      {!cancelada && (s.modificada || !s.plantilla_id) && (
-                        <p className="px-1.5 text-xs text-info">
-                          {t(s.plantilla_id ? 'clases.cambiada' : 'clases.especialMarca')}
-                        </p>
-                      )}
-                    </li>
-                  )
-                })}
-              </ul>
-            </section>
+            <button
+              key={fecha}
+              type="button"
+              aria-pressed={dia === fecha}
+              aria-label={`${formatearDiaSemana(fecha)}: ${t('clases.cuantas', { count: n })}`}
+              onClick={() => {
+                setDia(fecha)
+                setAbierta(null)
+              }}
+              className={cn(
+                'flex flex-col items-center gap-0.5 rounded-xl border py-2 text-xs',
+                dia === fecha ? 'border-primary bg-primary text-primary-foreground' : 'bg-card',
+                n === 0 && dia !== fecha && 'opacity-60',
+              )}
+            >
+              <span className="capitalize">{partesDia(fecha).dia}</span>
+              <span className="text-base font-bold">{partesDia(fecha).numero}</span>
+            </button>
           )
         })}
       </div>
+
+      <section className="flex flex-col gap-2 rounded-2xl border bg-card p-4 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="titulo text-xl first-letter:uppercase">{formatearDiaSemana(dia)}</h2>
+          <span className="flex flex-wrap gap-1">
+            {admin && abierta !== 'nueva' && (
+              <Button variant="outline" className="h-9 rounded-xl" onClick={() => setAbierta('nueva')}>
+                <Plus aria-hidden />
+                {t('clases.especial')}
+              </Button>
+            )}
+            {admin && delDia.some((s) => s.estado === 'programada' && Date.parse(s.inicia_en) > ahora) && (
+              <Button variant="ghost" className="h-9 rounded-xl" onClick={() => alCerrarDia(dia)}>
+                <CalendarX aria-hidden />
+                {t('feriados.cerrarDia')}
+              </Button>
+            )}
+          </span>
+        </div>
+
+        {abierta === 'nueva' && <EditorSesion tipos={tipos} staff={staff} admin hoy={hoy} alTerminar={alTerminar} />}
+
+        {delDia.length === 0 && <p className="text-muted-foreground">{t('clases.sinProximas')}</p>}
+        <ul className="flex flex-col divide-y">
+          {delDia.map((s) => {
+            const tipo = tipos.find((tc) => tc.id === s.tipo_clase_id)
+            const coach = staff.find((p) => p.id === s.coach_id)
+            const cancelada = s.estado === 'cancelada'
+            const termino = Date.parse(s.termina_en) <= ahora
+            const n = ocupados.get(s.id) ?? 0
+            return (
+              <li key={s.id} className="flex flex-col gap-2 py-1.5">
+                <button
+                  type="button"
+                  disabled={termino}
+                  aria-expanded={abierta === s.id}
+                  onClick={() => setAbierta(abierta === s.id ? null : s.id)}
+                  className={cn(
+                    'flex w-full items-center gap-3 rounded-lg px-1.5 py-1.5 text-left enabled:hover:bg-background/60',
+                    abierta === s.id && 'bg-background/60',
+                    termino && 'opacity-60',
+                  )}
+                >
+                  <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: tipo?.color }} />
+                  <span className="w-14 shrink-0 font-semibold">{horaLocal(s.inicia_en)}</span>
+                  <span className={cn('min-w-0 flex-1', cancelada && 'line-through opacity-70')}>
+                    <span className="block truncate">{tipo?.nombre ?? '—'}</span>
+                    <span className="block truncate text-muted-foreground">{coach?.nombre ?? t('clases.sinCoach')}</span>
+                  </span>
+                  {!cancelada && (
+                    <span className={cn('shrink-0 text-muted-foreground', n >= s.cupo && 'font-semibold text-foreground')}>
+                      {t('clases.ocupados', { n, cupo: s.cupo })}
+                    </span>
+                  )}
+                  {!termino && (
+                    <ChevronDown
+                      aria-hidden
+                      className={cn('size-4 shrink-0 text-muted-foreground transition-transform', abierta === s.id && 'rotate-180')}
+                    />
+                  )}
+                </button>
+                {cancelada && (
+                  <p className="px-1.5 text-xs text-destructive">{t('clases.canceladaPor', { motivo: s.motivo_cancelacion })}</p>
+                )}
+                {!cancelada && (s.modificada || !s.plantilla_id) && (
+                  <p className="px-1.5 text-xs text-info">{t(s.plantilla_id ? 'clases.cambiada' : 'clases.especialMarca')}</p>
+                )}
+                {seleccionada?.id === s.id && (
+                  <>
+                    <InscritosSesion
+                      key={`inscritos-${s.id}`}
+                      sesion={seleccionada}
+                      avisos={avisos}
+                      alCambiar={() => setPropias((x) => x + 1)}
+                    />
+                    {Date.parse(s.inicia_en) > ahora && (
+                      <EditorSesion
+                        key={s.id}
+                        sesion={seleccionada}
+                        tipos={tipos}
+                        staff={staff}
+                        admin={admin}
+                        hoy={hoy}
+                        alTerminar={alTerminar}
+                      />
+                    )}
+                  </>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      </section>
     </section>
   )
 }
@@ -760,8 +829,6 @@ function Feriados({
     }
   }, [gymId, hoy, recargas])
 
-  if (!admin && feriados.length === 0) return null
-
   async function registrar(evento: FormEvent) {
     evento.preventDefault()
     setOcupado(true)
@@ -799,6 +866,7 @@ function Feriados({
         <p className="text-sm text-muted-foreground">{t(admin ? 'feriados.detalleAdmin' : 'feriados.detalleCoach')}</p>
       </div>
 
+      {feriados.length === 0 && <p className="text-sm text-muted-foreground">{t('feriados.ninguno')}</p>}
       {feriados.length > 0 && (
         <ul className="flex flex-col divide-y">
           {feriados.map((f) => (
@@ -898,44 +966,47 @@ function TarjetaClase({
   }
 
   return (
-    <li
-      className={cn('flex flex-col gap-1.5 rounded-xl border bg-background/60 p-3 text-sm', !p.activa && 'opacity-70')}
-      style={{ borderLeftColor: tipo?.color, borderLeftWidth: 4 }}
-    >
-      <span className="font-semibold">
-        {conDia && <span className="capitalize">{nombreDia(p.dia_semana)} · </span>}
-        {formatearHoraDelDia(p.hora_inicio)}–{formatearHoraDelDia(sumarMinutos(p.hora_inicio, p.duracion_min))}
-      </span>
-      <span>{tipo?.nombre ?? '—'}</span>
-      <span className="text-muted-foreground">
-        {coach ? coach.nombre : p.coach_id ? t('clases.coachNoDisponible') : t('clases.sinCoach')} ·{' '}
-        {t('clases.cupoDe', { count: p.cupo })}
-      </span>
+    <li className={cn('flex flex-col gap-1 py-2.5 text-sm', !p.activa && 'opacity-70')}>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: tipo?.color }} />
+        <span className="min-w-0 flex-1">
+          <span className="font-semibold">
+            {conDia && <span className="capitalize">{nombreDia(p.dia_semana)} · </span>}
+            {formatearHoraDelDia(p.hora_inicio)}–{formatearHoraDelDia(sumarMinutos(p.hora_inicio, p.duracion_min))}
+          </span>
+          <span className="text-muted-foreground">
+            {' · '}
+            {tipo?.nombre ?? '—'} ·{' '}
+            {coach ? coach.nombre : p.coach_id ? t('clases.coachNoDisponible') : t('clases.sinCoach')} ·{' '}
+            {t('clases.cupoDe', { count: p.cupo })}
+          </span>
+        </span>
+        {admin && (
+          <span className="flex gap-1">
+            {p.activa && !terminada && (
+              <Button variant="ghost" className="h-9 rounded-lg px-2" onClick={() => alEditar(p)}>
+                <Pencil aria-hidden />
+                {t('clases.editar')}
+              </Button>
+            )}
+            {!terminada && (
+              <Button variant="ghost" className="h-9 rounded-lg px-2" onClick={() => void cambiarActiva()}>
+                {p.activa ? <Power aria-hidden /> : <RotateCcw aria-hidden />}
+                {t(p.activa ? 'clases.desactivar' : 'clases.reactivar')}
+              </Button>
+            )}
+          </span>
+        )}
+      </div>
       {p.vigente_desde > hoy && (
-        <span className="text-info">{t('clases.empieza', { fecha: formatearDia(p.vigente_desde) })}</span>
+        <span className="pl-5 text-info">{t('clases.empieza', { fecha: formatearDia(p.vigente_desde) })}</span>
       )}
       {p.vigente_hasta && (
-        <span className={cn(terminada ? 'text-muted-foreground' : 'text-alerta')}>
+        <span className={cn('pl-5', terminada ? 'text-muted-foreground' : 'text-alerta')}>
           {t(terminada ? 'clases.termino' : 'clases.termina', { fecha: formatearDia(p.vigente_hasta) })}
         </span>
       )}
-      {!p.activa && <span className="text-muted-foreground">{t('clases.desactivada')}</span>}
-      {admin && (
-        <span className="flex flex-wrap gap-1">
-          {p.activa && !terminada && (
-            <Button variant="ghost" className="h-8 rounded-lg px-2" onClick={() => alEditar(p)}>
-              <Pencil aria-hidden />
-              {t('clases.editar')}
-            </Button>
-          )}
-          {!terminada && (
-            <Button variant="ghost" className="h-8 rounded-lg px-2" onClick={() => void cambiarActiva()}>
-              {p.activa ? <Power aria-hidden /> : <RotateCcw aria-hidden />}
-              {t(p.activa ? 'clases.desactivar' : 'clases.reactivar')}
-            </Button>
-          )}
-        </span>
-      )}
+      {!p.activa && <span className="pl-5 text-muted-foreground">{t('clases.desactivada')}</span>}
       {aviso === 'repetida' && <Aviso tipo="error">{t('clases.repetida')}</Aviso>}
       {aviso === 'error' && <Aviso tipo="error">{t('clases.error')}</Aviso>}
     </li>

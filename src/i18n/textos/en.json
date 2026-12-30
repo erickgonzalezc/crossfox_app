@@ -567,8 +567,18 @@
     "sin_plan": "No plan"
   },
   "clases": {
-    "detalleAdmin": "The weekly schedule. Each class repeats every week; the classes for each date are created from here.",
-    "detalleCoach": "The weekly schedule. Only the admin changes it.",
+    "pestanas": {
+      "calendario": "Calendar",
+      "horario": "Weekly schedule",
+      "ajustes": "Settings"
+    },
+    "horarioAyuda": "Repeats every week. Changes apply to the dates ahead.",
+    "soloAdminCambia": "Only the admin changes it.",
+    "cuantas_one": "{{count}} class",
+    "cuantas_other": "{{count}} classes",
+    "calendarioAyudaAdmin": "Classes by date. Tap one to see who's coming, book for an athlete, or change it for that day only.",
+    "calendarioAyudaCoach": "Classes by date. Tap one to see who's coming, book for an athlete, or change who teaches it.",
+    "semana": "Week",
     "errorCarga": "We couldn't load the schedule. Reload the page.",
     "nueva": "New class",
     "sinClases": "There are no classes in the schedule yet.",
@@ -610,11 +620,7 @@
     "crear_other": "Create {{count}} classes",
     "cancelar": "Cancel",
     "vistaHora": "The class will run from {{inicio}} to {{fin}}.",
-    "proximasTitulo": "Upcoming classes",
-    "proximasDetalle": "The classes for each date are created automatically every day, two weeks ahead. If you change the schedule, future classes update right away, except the ones you changed or canceled for a single date.",
     "sinProximas": "No classes in the next 7 days.",
-    "proximasAyudaAdmin": "Tap a class to see who is coming, book or cancel for an athlete, or change or cancel it for that date only.",
-    "proximasAyudaCoach": "Tap a class to see who is coming, book or cancel for an athlete, or change who coaches it.",
     "estaSemana": "Next 7 days",
     "semanaSiguiente": "The 7 after",
     "especial": "Special class",
@@ -639,6 +645,7 @@
     "ocupados": "{{n}}/{{cupo}} booked"
   },
   "feriados": {
+    "ninguno": "No upcoming holidays.",
     "titulo": "Holidays",
     "detalleAdmin": "A holiday cancels every class that day in one step, with its name as the reason, and the schedule no longer creates classes on that date.",
     "detalleCoach": "Days without classes. Only the admin changes them.",
