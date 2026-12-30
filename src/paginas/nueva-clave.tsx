@@ -3,17 +3,19 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import { Aviso, BotonPrincipal, Campo, PantallaAcceso } from '@/components/formulario'
-import { buttonVariants } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { supabase } from '@/lib/supabase'
 import { useGym } from '@/rutas/contexto-gym'
 import { rutasAtleta } from '@/rutas/rutas'
+import { tieneClaveTemporal } from '@/sesion/clave-temporal'
 import { useSesion } from '@/sesion/contexto-sesion'
 import { CLAVE_MINIMA, errorAuth, type ErrorAuth } from '@/sesion/errores-auth'
 
 /**
- * /{gym}/nueva-clave: pone una contraseña nueva. Llega aquí el enlace de
- * /recuperar (Supabase abre una sesión de recuperación) y también quien ya
- * tiene sesión y la quiere cambiar desde su perfil.
+ * /{gym}/nueva-clave: pone una contraseña nueva. Llega aquí quien ya tiene
+ * sesión y la quiere cambiar desde su perfil, y quien entró con una
+ * contraseña temporal del admin (F1-18): a esa persona la app no la deja
+ * usar nada más hasta que ponga la suya.
  */
 export function NuevaClave() {
   const { t } = useTranslation()
@@ -30,19 +32,22 @@ export function NuevaClave() {
   }
 
   if (sesion.estado === 'sin-sesion') {
-    // El enlace venció, ya se usó o se abrió en otro navegador.
+    // Para cambiar la contraseña hay que entrar primero (con la temporal, si
+    // se la dio el admin).
     return (
       <PantallaAcceso gym={gym.nombre} titulo={t('auth.nuevaClaveTitulo')}>
-        <Aviso tipo="error">{t('auth.enlaceVencido')}</Aviso>
+        <p className="text-muted-foreground">{t('auth.nuevaClaveSinSesion')}</p>
         <Link
-          to={rutasAtleta.recuperar(gym.slug)}
+          to={rutasAtleta.entrar(gym.slug)}
           className={buttonVariants({ className: 'h-13 w-full rounded-[14px] text-[15px] font-bold' })}
         >
-          {t('auth.pedirOtroEnlace')}
+          {t('auth.irEntrar')}
         </Link>
       </PantallaAcceso>
     )
   }
+
+  const temporal = tieneClaveTemporal(sesion.sesion)
 
   async function guardar(evento: FormEvent) {
     evento.preventDefault()
@@ -57,8 +62,15 @@ export function NuevaClave() {
     setOcupado(true)
     setError(null)
     const { error } = await supabase.auth.updateUser({ password: clave })
-    if (error) setError(errorAuth(error))
-    else setLista(true)
+    if (error) {
+      setError(errorAuth(error))
+      setOcupado(false)
+      return
+    }
+    // La base quitó la marca de contraseña temporal; la sesión se renueva
+    // para que el token nuevo ya no la traiga.
+    if (temporal) await supabase.auth.refreshSession()
+    setLista(true)
     setOcupado(false)
   }
 
@@ -77,7 +89,9 @@ export function NuevaClave() {
       ) : (
         <form onSubmit={guardar} className="flex flex-col gap-4">
           <p className="text-muted-foreground">
-            {t('auth.nuevaClaveDetalle', { correo: sesion.sesion.user.email ?? '' })}
+            {t(temporal ? 'auth.nuevaClaveTemporal' : 'auth.nuevaClaveDetalle', {
+              correo: sesion.sesion.user.email ?? '',
+            })}
           </p>
           <Campo
             etiqueta={t('auth.claveNueva')}
@@ -102,6 +116,11 @@ export function NuevaClave() {
           <BotonPrincipal type="submit" ocupado={ocupado} textoOcupado={t('auth.enviando')}>
             {t('auth.guardarClave')}
           </BotonPrincipal>
+          {temporal && (
+            <Button type="button" variant="ghost" className="h-11 rounded-xl" onClick={() => void supabase.auth.signOut()}>
+              {t('auth.otraCuenta')}
+            </Button>
+          )}
         </form>
       )}
     </PantallaAcceso>

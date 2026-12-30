@@ -4,9 +4,9 @@ La primera versión de prueba (decisión del 2026-12-29) se publica así:
 
 - **App:** Cloudflare Pages, en la dirección gratis `https://<proyecto>.pages.dev`. Cada push a `main` la vuelve a publicar (F0-03).
 - **Base:** el proyecto `crossfit-dev` de Supabase. Todavía no hay proyecto de producción. Desde que entren atletas reales, dev tiene datos reales: cuidado con las pruebas.
-- **Correo:** una cuenta de Gmail del gym como SMTP de Supabase. Sin dominio propio, la confirmación de cuenta y la recuperación de contraseña funcionan solas.
+- **Sin correos (F1-18):** la confirmación por correo está apagada. Quien olvida su contraseña se la pide al admin, que le genera una temporal en **Equipo**. Al entrar con ella, la app le pide poner la suya.
 
-Los pasos los hace el dueño de las cuentas, en el navegador. La llave de Supabase que va en Cloudflare es la **publishable**, que de todos modos viaja al navegador. La única clave secreta es la contraseña de aplicación de Gmail: se escribe directo en Supabase y no se comparte con nadie ni va al repositorio.
+Los pasos los hace el dueño de las cuentas, en el navegador. La llave de Supabase que va en Cloudflare es la **publishable**, que de todos modos viaja al navegador. Ninguna clave secreta va a Cloudflare ni al repositorio.
 
 ## 1. Cloudflare Pages
 
@@ -44,65 +44,35 @@ En crossfit-dev, **Authentication → URL Configuration**:
 
 Sin esto, los enlaces de Supabase (invitaciones, recuperar contraseña) vuelven a una dirección equivocada.
 
-## 3. Correo con Gmail (SMTP)
+## 3. Sin correos: apagar la confirmación
 
-Sin SMTP propio, Supabase solo envía correos a los miembros del equipo del proyecto, y unos pocos por hora: un atleta real no recibiría la confirmación ni el enlace para recuperar su contraseña.
+Sin SMTP propio, Supabase solo envía correos a los miembros del equipo del proyecto, y unos pocos por hora. Por eso la versión de prueba no envía ninguno:
 
-1. **Cuenta de Gmail del gym** (por ejemplo, una dedicada a la app). Los correos salen de esa dirección.
-2. **Verificación en dos pasos:** [myaccount.google.com](https://myaccount.google.com) → Seguridad → Verificación en dos pasos → activar.
-3. **Contraseña de aplicación:** [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) → nombre "Supabase CrossFox" → Crear. Google muestra 16 letras una sola vez: cópialas sin espacios.
-4. En crossfit-dev, **Authentication → Emails → SMTP Settings → Enable custom SMTP**:
+1. En crossfit-dev, **Authentication → Sign In / Providers → Email** → apaga **Confirm email** y guarda.
+2. El atleta se registra y entra de una vez. Su cuenta queda **pendiente** hasta que el admin la activa en **Equipo** (al asignarle el plan).
 
-   | Campo | Valor |
-   | --- | --- |
-   | Sender email | la dirección de Gmail |
-   | Sender name | `CrossFox Training Sarchí` |
-   | Host | `smtp.gmail.com` |
-   | Port | `465` |
-   | Username | la dirección de Gmail completa |
-   | Password | la contraseña de aplicación (no la de Gmail) |
+Antes de activar una cuenta, el admin revisa con la persona que el correo que se ve en **Equipo** es el suyo y está bien escrito. Sin confirmación por correo, alguien podría registrarse con un correo ajeno: el filtro es que el admin no activa a quien no conoce.
 
-5. **Confirm email** queda encendido (Authentication → Sign In / Providers → Email).
-6. **Plantillas en español:** Authentication → Emails → Templates. Las de "Confirm signup" y "Reset password" están abajo.
-7. **Límite de envíos:** Authentication → Rate Limits. Con SMTP propio, Supabase permite 30 correos por hora por defecto; para la prueba alcanza. Gmail permite unos 500 por día.
+## 4. Contraseña olvidada
 
-Si Gmail deja de enviar (por ejemplo, porque se revocó la contraseña de aplicación), la app le dice al atleta que hable con el admin, y el admin restablece la contraseña a mano (paso 4 de abajo).
+**Coach o atleta (F1-18):** el admin abre **Equipo**, busca a la persona y toca **Contraseña temporal** → **Generar contraseña**.
 
-### Plantilla "Confirm signup"
+- La contraseña se muestra una sola vez: el admin la copia y se la da en persona o por WhatsApp.
+- Se cierran las sesiones abiertas de esa cuenta y la contraseña anterior deja de servir.
+- Al entrar con la temporal, la app no deja hacer nada hasta poner una contraseña propia.
+- Mientras no la cambie, Equipo muestra "Tiene una contraseña temporal sin cambiar".
 
-Asunto: `Confirma tu cuenta en CrossFox Training Sarchí`
+No sirve para un admin ni para una cuenta que también es de otro gym. Para esos casos, el dueño del proyecto de Supabase lo hace a mano:
 
-```html
-<h2>¡Bienvenido a CrossFox Training Sarchí!</h2>
-<p>Toca el botón para confirmar tu correo y entrar a la app:</p>
-<p><a href="{{ .ConfirmationURL }}">Confirmar mi cuenta</a></p>
-<p>Si no te registraste, ignora este correo.</p>
-```
-
-### Plantilla "Reset password"
-
-Asunto: `Recupera tu contraseña de CrossFox Training Sarchí`
-
-```html
-<h2>Recupera tu contraseña</h2>
-<p>Toca el botón para poner una contraseña nueva:</p>
-<p><a href="{{ .ConfirmationURL }}">Poner una contraseña nueva</a></p>
-<p>Si no lo pediste, ignora este correo: tu contraseña no cambia.</p>
-```
-
-## 4. Restablecer una contraseña a mano (si el correo falla)
-
-El admin lo hace desde el panel de Supabase:
-
-1. **SQL Editor**, en crossfit-dev, con el correo del atleta y una contraseña temporal que el admin le dice en persona:
+1. **SQL Editor**, en crossfit-dev, con el correo de la cuenta y una contraseña temporal que le dice en persona:
 
    ```sql
    update auth.users
    set encrypted_password = extensions.crypt('contraseña-temporal', extensions.gen_salt('bf'))
-   where email = 'atleta@correo.com';
+   where email = 'admin@correo.com';
    ```
 
-2. El atleta entra con esa contraseña y la cambia en **Perfil → Cambiar contraseña**.
+2. La persona entra con esa contraseña y la cambia en **Perfil → Cambiar contraseña**.
 
 ## 5. Antes de invitar a los atletas
 
@@ -110,6 +80,7 @@ El admin lo hace desde el panel de Supabase:
 - Revisa los planes, el horario de clases y el WOD de la semana.
 - Comparte el enlace de registro desde el **Panel** de administración. Ese enlace lleva el código del gym.
 - Instala la app en un celular (Perfil → Instalar) y prueba registrarte con un correo nuevo.
+- Con esa cuenta de prueba: actívala en **Equipo**, genérale una contraseña temporal, entra con ella y confirma que la app te pide poner la tuya.
 - Los textos legales (descargo, privacidad) son borradores: un abogado tiene que revisarlos antes de abrir la app a todo el gym.
 
 ## Límites del plan gratis
@@ -119,4 +90,4 @@ El admin lo hace desde el panel de Supabase:
 
 ## Después de la prueba
 
-Cuando la prueba crezca: proyecto de producción en Supabase, dominio propio y correo con Resend en vez de Gmail (los correos salen del dominio del gym y caen menos en spam).
+Cuando la prueba crezca: proyecto de producción en Supabase, dominio propio y correo con Resend (los correos salen del dominio del gym y caen menos en spam). Con correo, se puede volver a encender la confirmación y la recuperación por enlace, que la app ya no muestra.

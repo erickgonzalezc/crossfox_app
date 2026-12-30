@@ -67,10 +67,6 @@
     "apellidos": "Apellidos",
     "entrarTitulo": "Entrar",
     "entrarBoton": "Entrar",
-    "conClave": "Con contraseña",
-    "conEnlace": "Con enlace por correo",
-    "enviarEnlace": "Enviarme el enlace",
-    "enlaceEnviado": "Te enviamos un enlace a {{correo}}. Ábrelo en este mismo celular para entrar.",
     "sinCuenta": "¿Todavía no tienes cuenta?",
     "crearCuenta": "Crear cuenta",
     "conCuenta": "¿Ya tienes cuenta?",
@@ -95,8 +91,7 @@
     "continuar": "Continuar",
     "olvideClave": "¿Olvidaste tu contraseña?",
     "recuperarTitulo": "Recuperar contraseña",
-    "recuperarDetalle": "Escribe el correo de tu cuenta y te enviamos un enlace para poner una contraseña nueva.",
-    "recuperarEnviado": "Si {{correo}} tiene una cuenta, te llegará un enlace para poner una contraseña nueva. Ábrelo en este mismo celular.",
+    "recuperarDetalle": "La app no envía correos. Para entrar otra vez, pídele al admin de {{gym}} una contraseña temporal.",
     "volverEntrar": "Volver a entrar",
     "nuevaClaveTitulo": "Nueva contraseña",
     "nuevaClaveDetalle": "Escribe la contraseña nueva para {{correo}}.",
@@ -105,8 +100,6 @@
     "clavesNoCoinciden": "Las contraseñas no coinciden.",
     "guardarClave": "Guardar contraseña",
     "claveCambiada": "Listo, tu contraseña quedó cambiada.",
-    "enlaceVencido": "El enlace venció o ya se usó. Pide uno nuevo y ábrelo en este mismo navegador.",
-    "pedirOtroEnlace": "Pedir otro enlace",
     "cambiarClave": "Cambiar contraseña",
     "errores": {
       "credenciales": "Correo o contraseña incorrectos.",
@@ -117,7 +110,12 @@
       "general": "No se pudo completar. Revisa tu conexión y vuelve a probar.",
       "mismaClave": "La contraseña nueva tiene que ser distinta de la anterior.",
       "correoNoDisponible": "Por ahora no podemos enviar correos a esa dirección. Pídele al admin del gym que te ayude a recuperar tu acceso."
-    }
+    },
+    "recuperarPaso1": "Habla con el admin del gym, en persona o por WhatsApp.",
+    "recuperarPaso2": "Entra aquí con tu correo y la contraseña temporal que te dé.",
+    "recuperarPaso3": "La app te pedirá poner tu propia contraseña antes de seguir.",
+    "nuevaClaveSinSesion": "Para cambiar tu contraseña, primero entra con tu correo y tu contraseña actual (o la temporal que te dio el admin).",
+    "nuevaClaveTemporal": "Entraste con una contraseña temporal. Para seguir, pon una contraseña tuya para {{correo}}."
   },
   "perfil": {
     "foto": "Tu foto de perfil",
@@ -147,6 +145,23 @@
     "cambiadoEl": "Cambiado el {{fecha}}",
     "error": "No se pudo completar. Revisa tu conexión y vuelve a probar.",
     "mensajeCompartir": "Crea tu cuenta en {{gym}}"
+  },
+  "claveTemporal": {
+    "boton": "Contraseña temporal",
+    "sinCambiar": "Tiene una contraseña temporal sin cambiar",
+    "confirmar": "Se genera una contraseña nueva para {{nombre}} y se cierran sus sesiones abiertas. La anterior deja de servir. Al entrar con la temporal, la app le pedirá poner la suya.",
+    "generar": "Generar contraseña",
+    "cancelar": "Cancelar",
+    "lista": "Esta es la contraseña temporal de {{nombre}}. Dásela en persona o por WhatsApp.",
+    "copiar": "Copiar contraseña",
+    "copiada": "Contraseña copiada",
+    "listo": "Listo",
+    "unaVez": "Solo se muestra esta vez. Si se pierde, genera otra.",
+    "errores": {
+      "es_admin": "A un admin no se le genera una contraseña temporal.",
+      "otro_gym": "Esta cuenta también es de otro gym: la persona tiene que hablar con el soporte de la app.",
+      "general": "No se pudo generar. Revisa tu conexión y vuelve a probar."
+    }
   },
   "salud": {
     "titulo": "Ficha de salud",
