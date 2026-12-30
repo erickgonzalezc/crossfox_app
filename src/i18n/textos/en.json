@@ -67,10 +67,6 @@
     "apellidos": "Last name",
     "entrarTitulo": "Sign in",
     "entrarBoton": "Sign in",
-    "conClave": "With password",
-    "conEnlace": "With email link",
-    "enviarEnlace": "Send me the link",
-    "enlaceEnviado": "We sent a link to {{correo}}. Open it on this same phone to sign in.",
     "sinCuenta": "Don't have an account yet?",
     "crearCuenta": "Create account",
     "conCuenta": "Already have an account?",
@@ -95,8 +91,7 @@
     "continuar": "Continue",
     "olvideClave": "Forgot your password?",
     "recuperarTitulo": "Reset password",
-    "recuperarDetalle": "Enter your account email and we will send you a link to set a new password.",
-    "recuperarEnviado": "If {{correo}} has an account, you will get a link to set a new password. Open it on this same phone.",
+    "recuperarDetalle": "The app does not send emails. To get back in, ask the {{gym}} admin for a temporary password.",
     "volverEntrar": "Back to sign in",
     "nuevaClaveTitulo": "New password",
     "nuevaClaveDetalle": "Enter the new password for {{correo}}.",
@@ -105,8 +100,6 @@
     "clavesNoCoinciden": "The passwords do not match.",
     "guardarClave": "Save password",
     "claveCambiada": "Done, your password is changed.",
-    "enlaceVencido": "The link expired or was already used. Ask for a new one and open it in this same browser.",
-    "pedirOtroEnlace": "Ask for another link",
     "cambiarClave": "Change password",
     "errores": {
       "credenciales": "Wrong email or password.",
@@ -117,7 +110,12 @@
       "general": "Couldn't finish. Check your connection and try again.",
       "mismaClave": "The new password must be different from the old one.",
       "correoNoDisponible": "We can't send email to that address yet. Ask your gym's admin to help you get back in."
-    }
+    },
+    "recuperarPaso1": "Talk to the gym admin, in person or on WhatsApp.",
+    "recuperarPaso2": "Sign in here with your email and the temporary password they give you.",
+    "recuperarPaso3": "The app will ask you to set your own password before you continue.",
+    "nuevaClaveSinSesion": "To change your password, first sign in with your email and current password (or the temporary one the admin gave you).",
+    "nuevaClaveTemporal": "You signed in with a temporary password. To continue, set your own password for {{correo}}."
   },
   "perfil": {
     "foto": "Your profile photo",
@@ -147,6 +145,23 @@
     "cambiadoEl": "Changed on {{fecha}}",
     "error": "Could not complete. Check your connection and try again.",
     "mensajeCompartir": "Create your account at {{gym}}"
+  },
+  "claveTemporal": {
+    "boton": "Temporary password",
+    "sinCambiar": "Has a temporary password not changed yet",
+    "confirmar": "A new password is generated for {{nombre}} and their open sessions are closed. The old one stops working. When they sign in with the temporary one, the app will ask them to set their own.",
+    "generar": "Generate password",
+    "cancelar": "Cancel",
+    "lista": "This is the temporary password for {{nombre}}. Give it to them in person or on WhatsApp.",
+    "copiar": "Copy password",
+    "copiada": "Password copied",
+    "listo": "Done",
+    "unaVez": "It is shown only this time. If it gets lost, generate another one.",
+    "errores": {
+      "es_admin": "Temporary passwords are not generated for an admin.",
+      "otro_gym": "This account also belongs to another gym: the person needs to contact the app support.",
+      "general": "Could not generate it. Check your connection and try again."
+    }
   },
   "salud": {
     "titulo": "Health form",

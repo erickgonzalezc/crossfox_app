@@ -5,6 +5,7 @@ import { Link, Navigate, Outlet } from 'react-router'
 import { Aviso, PantallaAcceso } from '@/components/formulario'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { supabase } from '@/lib/supabase'
+import { tieneClaveTemporal } from '@/sesion/clave-temporal'
 import { useSesion } from '@/sesion/contexto-sesion'
 import { MembresiaContext, useMembresia } from '@/sesion/contexto-membresia'
 import { cargarMiMembresia, esStaff, type MiMembresia } from '@/sesion/membresia'
@@ -17,7 +18,8 @@ import { rutasAtleta } from './rutas'
 /**
  * Las secciones de atleta y admin piden la sesión iniciada y ser miembro del
  * gym. Sin sesión, o sin membresía activa o pendiente, llevan a /{gym}/entrar,
- * que explica qué pasa. Es experiencia, no seguridad: los datos los protege RLS.
+ * que explica qué pasa. Con una contraseña temporal (F1-18), a
+ * /{gym}/nueva-clave. Es experiencia, no seguridad: los datos los protege RLS.
  */
 export function RequiereSesion() {
   const sesion = useSesion()
@@ -32,6 +34,10 @@ export function RequiereSesion() {
     const copia = !navigator.onLine ? leerWod(slug) : null
     if (copia) return <WodSinSenal gym={nombre} copia={copia} hoy={fechaHoy()} />
     return <Navigate to={rutasAtleta.entrar(slug)} replace />
+  }
+  // F1-18: con una contraseña temporal, primero pone la suya.
+  if (tieneClaveTemporal(sesion.sesion)) {
+    return <Navigate to={rutasAtleta.nuevaClave(slug)} replace />
   }
   // key: otra cuenta u otro gym vuelven a cargar la membresía desde cero.
   const usuarioId = sesion.sesion.user.id

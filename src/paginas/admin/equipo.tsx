@@ -11,6 +11,7 @@ import { useGym } from '@/rutas/contexto-gym'
 import { rutasAtleta } from '@/rutas/rutas'
 import { useMembresia } from '@/sesion/contexto-membresia'
 
+import { ClaveTemporal } from './clave-temporal'
 import { MembresiaMiembro } from './membresia-miembro'
 import { Penalizaciones } from './penalizaciones'
 import { useMembresiasDelGym, type DatosMembresias } from './membresias-del-gym'
@@ -28,6 +29,8 @@ type Miembro = {
   roles: Rol[]
   estado: Estado
   creado_en: string
+  /** F1-18: tiene una contraseña temporal que todavía no cambió. */
+  clave_temporal_en: string | null
 }
 type Orden = 'estado' | 'nombre' | 'recientes'
 const ORDENES: Orden[] = ['estado', 'nombre', 'recientes']
@@ -418,6 +421,15 @@ function FilaMiembro({
         datos={datos}
         alCambiar={alCambiar}
       />
+      {/* Para un admin no: la base lo rechaza (F1-18). */}
+      {!guardado.roles.includes('admin') && (
+        <ClaveTemporal
+          miembroId={miembro.id}
+          nombre={nombre}
+          pendiente={miembro.clave_temporal_en !== null}
+          alCambiar={alCambiar}
+        />
+      )}
       {aviso === 'ok' && <p className="text-sm text-exito">{t('equipo.guardado')}</p>}
       {aviso === 'sinAdmin' && <Aviso tipo="error">{t('equipo.sinAdmin')}</Aviso>}
       {aviso === 'error' && <Aviso tipo="error">{t('equipo.error')}</Aviso>}

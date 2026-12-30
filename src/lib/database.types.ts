@@ -1606,6 +1606,7 @@ export type Database = {
         Args: { p_movimientos: Json; p_wod_id: string }
         Returns: undefined
       }
+      generar_clave_temporal: { Args: { p_miembro_id: string }; Returns: string }
       gym_publico: {
         Args: { p_slug: string }
         Returns: {
@@ -1669,6 +1670,7 @@ export type Database = {
         Args: { p_gym_id: string }
         Returns: {
           apellidos: string
+          clave_temporal_en: string
           correo: string
           creado_en: string
           estado: string

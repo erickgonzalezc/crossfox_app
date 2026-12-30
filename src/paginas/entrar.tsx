@@ -12,7 +12,10 @@ import { errorAuth, type ErrorAuth } from '@/sesion/errores-auth'
 import { aceptarInvitacionGuardada, leerInvitacion } from '@/sesion/invitacion'
 import { cargarMiMembresia, esStaff, type MiMembresia } from '@/sesion/membresia'
 
-/** /{gym}/entrar: correo y contraseña, o enlace mágico por correo. */
+/**
+ * /{gym}/entrar: correo y contraseña. Sin enlace mágico: la versión de prueba
+ * no envía correos (F1-18).
+ */
 export function Entrar() {
   const sesion = useSesion()
 
@@ -28,60 +31,23 @@ export function Entrar() {
 function FormularioEntrar() {
   const { t } = useTranslation()
   const gym = useGym()
-  const [modo, setModo] = useState<'clave' | 'enlace'>('clave')
   const [correo, setCorreo] = useState('')
   const [clave, setClave] = useState('')
   const [ocupado, setOcupado] = useState(false)
   const [error, setError] = useState<ErrorAuth | null>(null)
-  const [enlaceEnviado, setEnlaceEnviado] = useState(false)
 
   async function enviar(evento: FormEvent) {
     evento.preventDefault()
     setOcupado(true)
     setError(null)
-
-    if (modo === 'clave') {
-      const { error } = await supabase.auth.signInWithPassword({ email: correo.trim(), password: clave })
-      // Si entra, ProveedorSesion recibe la sesión y esta pantalla pasa a DespuesDeEntrar.
-      if (error) setError(errorAuth(error))
-    } else {
-      const { error } = await supabase.auth.signInWithOtp({
-        email: correo.trim(),
-        options: {
-          emailRedirectTo: `${window.location.origin}${rutasAtleta.entrar(gym.slug)}`,
-          shouldCreateUser: false, // las cuentas nuevas se crean en /registro
-        },
-      })
-      if (error) setError(errorAuth(error))
-      else setEnlaceEnviado(true)
-    }
+    const { error } = await supabase.auth.signInWithPassword({ email: correo.trim(), password: clave })
+    // Si entra, ProveedorSesion recibe la sesión y esta pantalla pasa a DespuesDeEntrar.
+    if (error) setError(errorAuth(error))
     setOcupado(false)
   }
 
   return (
     <PantallaAcceso gym={gym.nombre} titulo={t('auth.entrarTitulo')}>
-      <div role="group" aria-label={t('auth.entrarTitulo')} className="flex rounded-xl border bg-background p-1">
-        {(['clave', 'enlace'] as const).map((m) => (
-          <button
-            key={m}
-            type="button"
-            aria-pressed={modo === m}
-            onClick={() => {
-              setModo(m)
-              setError(null)
-              setEnlaceEnviado(false)
-            }}
-            className={
-              modo === m
-                ? 'h-10 flex-1 rounded-[9px] bg-primary text-sm font-bold text-primary-foreground'
-                : 'h-10 flex-1 rounded-[9px] text-sm font-semibold text-muted-foreground'
-            }
-          >
-            {t(m === 'clave' ? 'auth.conClave' : 'auth.conEnlace')}
-          </button>
-        ))}
-      </div>
-
       <form onSubmit={enviar} className="flex flex-col gap-4">
         <Campo
           etiqueta={t('auth.correo')}
@@ -92,25 +58,20 @@ function FormularioEntrar() {
           value={correo}
           onChange={(e) => setCorreo(e.target.value)}
         />
-        {modo === 'clave' && (
-          <Campo
-            etiqueta={t('auth.clave')}
-            type="password"
-            autoComplete="current-password"
-            required
-            value={clave}
-            onChange={(e) => setClave(e.target.value)}
-          />
-        )}
-        {modo === 'clave' && (
-          <Link to={rutasAtleta.recuperar(gym.slug)} className="-mt-1 self-end text-sm font-semibold text-primary">
-            {t('auth.olvideClave')}
-          </Link>
-        )}
+        <Campo
+          etiqueta={t('auth.clave')}
+          type="password"
+          autoComplete="current-password"
+          required
+          value={clave}
+          onChange={(e) => setClave(e.target.value)}
+        />
+        <Link to={rutasAtleta.recuperar(gym.slug)} className="-mt-1 self-end text-sm font-semibold text-primary">
+          {t('auth.olvideClave')}
+        </Link>
         {error && <Aviso tipo="error">{t(`auth.errores.${error}`)}</Aviso>}
-        {enlaceEnviado && <Aviso tipo="ok">{t('auth.enlaceEnviado', { correo: correo.trim() })}</Aviso>}
         <BotonPrincipal type="submit" ocupado={ocupado} textoOcupado={t('auth.enviando')}>
-          {t(modo === 'clave' ? 'auth.entrarBoton' : 'auth.enviarEnlace')}
+          {t('auth.entrarBoton')}
         </BotonPrincipal>
       </form>
 
