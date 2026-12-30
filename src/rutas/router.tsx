@@ -9,6 +9,7 @@ import { Biblioteca } from '@/paginas/admin/biblioteca'
 import { Ciclos, DetalleCiclo } from '@/paginas/admin/ciclos'
 import { Planes } from '@/paginas/admin/planes'
 import { PagosAdmin } from '@/paginas/admin/pagos'
+import { Gestion } from '@/paginas/admin/gestion'
 import { PanelAdmin } from '@/paginas/admin/panel'
 import { Consentimientos } from '@/paginas/consentimientos'
 import { ContactosEmergencia } from '@/paginas/contactos-emergencia'
@@ -75,6 +76,7 @@ export const router = createBrowserRouter([
                     Component: LayoutAdmin,
                     children: [
                       { index: true, Component: PanelAdmin },
+                      { path: 'gestion', Component: Gestion },
                       { path: 'clases', Component: Clases },
                       { path: 'wod', Component: EditorWod },
                       { path: 'wod/movimientos', Component: Movimientos },
