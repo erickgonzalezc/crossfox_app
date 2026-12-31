@@ -1149,5 +1149,28 @@
     "sinClases": "No classes held this month yet.",
     "ocupados_one": "{{ocupados}} of {{cupos}} spots · {{count}} class",
     "ocupados_other": "{{ocupados}} of {{cupos}} spots · {{count}} classes"
+  },
+  "invitados": {
+    "titulo_one": "Trial guests ({{count}})",
+    "titulo_other": "Trial guests ({{count}})",
+    "etiqueta": "Trial",
+    "estado": {
+      "asistio": "Came",
+      "no_vino": "No-show"
+    },
+    "agregar": "Add a trial guest",
+    "nombre": "Guest's name",
+    "telefono": "Phone (optional)",
+    "nota": "Note (optional)",
+    "notaEjemplo": "E.g.: wrote on WhatsApp, coming with a friend",
+    "ayuda": "Takes a spot in the class. No account or plan needed, and no penalty if they don't show up.",
+    "guardar": "Add to the class",
+    "cancelar": "Cancel",
+    "agregado": "Done: {{nombre}} is in the class as a guest.",
+    "quitar": "Remove",
+    "confirmarQuitar": "Remove {{nombre}} from the class?",
+    "siQuitar": "Yes, remove",
+    "quitado": "You removed {{nombre}}; their spot is free again.",
+    "yaPaso": "The class is over."
   }
 }

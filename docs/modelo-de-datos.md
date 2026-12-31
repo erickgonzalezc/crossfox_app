@@ -27,7 +27,7 @@ Aplican a todas las tablas.
 | Planes y pagos | `planes`, `planes_tipos_clase`, `membresias`, `congelamientos`, `pagos` | 2 |
 | Clases y reservas | `tipos_clase`, `plantillas_clase`, `sesiones`, `feriados`, `reservas`, `reservas_recurrentes`, `penalizaciones` | 3 y 5 |
 | WOD | `movimientos`, `ciclos_programacion`, `wods`, `wod_movimientos`, `equipos` | 4 |
-| Comunicación | `anuncios`, `notificaciones`, `preferencias_notificacion`, `suscripciones_push`, `prospectos` | 6 |
+| Comunicación | `anuncios`, `notificaciones`, `preferencias_notificacion`, `suscripciones_push`, `invitados` | 6 |
 | Resultados y muro | `resultados`, `records_personales`, `metas`, `publicaciones`, `reacciones`, `notas_coach` | 7 |
 | Transversal | `auditoria` | 1 |
 
@@ -424,7 +424,7 @@ erDiagram
     miembros ||--o{ notificaciones : "recibe"
     miembros ||--o{ preferencias_notificacion : "configura"
     miembros ||--o{ suscripciones_push : "registra"
-    gyms ||--o{ prospectos : "capta"
+    sesiones ||--o{ invitados : "recibe"
 
     anuncios {
         uuid id PK
@@ -462,14 +462,14 @@ erDiagram
         text p256dh
         text auth
     }
-    prospectos {
+    invitados {
         uuid id PK
         uuid gym_id FK
-        text nombre
-        text correo
-        text telefono
         uuid sesion_id FK "clase de prueba"
-        text estado "nuevo | asistio | convertido | descartado"
+        text nombre
+        text telefono
+        text nota
+        text estado "reservado | asistio | no_vino | quitado"
     }
 ```
 
