@@ -1,7 +1,7 @@
 import { BookmarkPlus, ChevronLeft, ChevronRight, Copy, Pencil, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 
 import { Aviso } from '@/components/formulario'
 import { Pestanas } from '@/components/pestanas'
@@ -12,11 +12,10 @@ import { cn } from '@/lib/utils'
 import { useGym } from '@/rutas/contexto-gym'
 import { rutasAdmin } from '@/rutas/rutas'
 import { useMembresia } from '@/sesion/contexto-membresia'
-import { useUnidadBox } from '@/wod/unidad-box'
 import { VistaWod } from '@/wod/vista-wod'
 import { COLUMNAS_WOD, type Wod } from '@/wod/wod'
 
-import { FormularioWod, type AtletaPrograma, type CicloRango, type Tipo } from './formulario-wod'
+import type { CicloRango, Tipo } from './formulario-wod'
 
 const FECHA = /^\d{4}-\d{2}-\d{2}$/
 
@@ -36,14 +35,17 @@ const nombreCompleto = (m: { nombre: string; apellidos: string }) => [m.nombre, 
  * F4-07: con ?date= abre ese día y con ?cycle= los WOD nuevos de las fechas
  * del ciclo quedan en él (así llega desde la pantalla del ciclo).
  *
- * F4-10: debajo, el programa personal de cada atleta cuyo plan lo incluye ese
- * día. Solo lo ve ese atleta.
+ * F4-10: en la pestaña Programas, el programa personal de cada atleta cuyo
+ * plan lo incluye ese día. Solo lo ve ese atleta. Con ?view=programs abre esa
+ * pestaña y con ?athlete= el programa de ese atleta.
+ *
+ * Crear, editar y duplicar se hacen en su propia página (EscribirWod).
  */
 export function EditorWod() {
   const { t } = useTranslation()
-  const { gymId, roles } = useMembresia()
+  const { gymId } = useMembresia()
   const { slug } = useGym()
-  const admin = roles.includes('admin')
+  const navigate = useNavigate()
   const [parametros] = useSearchParams()
   const [hoy] = useState(fechaHoy)
   const [dia, setDia] = useState(() => {
@@ -56,16 +58,12 @@ export function EditorWod() {
   const [wods, setWods] = useState<WodEditor[] | null>(null)
   const [conPrograma, setConPrograma] = useState<ConPrograma[]>([])
   /** F4-10: la pestaña (WOD de las clases o programas personales) y el atleta abierto; null = la lista. */
-  const [pestana, setPestana] = useState<'clases' | 'programas'>('clases')
-  const [elegido, setElegido] = useState<string | null>(null)
+  const [pestana, setPestana] = useState<'clases' | 'programas'>(() =>
+    parametros.get('view') === 'programs' ? 'programas' : 'clases',
+  )
+  const [elegido, setElegido] = useState<string | null>(() => parametros.get('athlete'))
   const [tipos, setTipos] = useState<Tipo[]>([])
   const [error, setError] = useState(false)
-  const [recargas, setRecargas] = useState(0)
-  /** Qué formulario está abierto: el id de un WOD, 'nuevo', una copia o nada. */
-  const [abierto, setAbierto] = useState<string | null>(null)
-  /** F4-05: el WOD que se está duplicando. */
-  const [copia, setCopia] = useState<WodEditor | null>(null)
-  const unidadBox = useUnidadBox(gymId)
 
   const lunes = sumarDias(dia, 1 - diaDeLaSemana(dia))
   const domingo = sumarDias(lunes, 6)
@@ -117,7 +115,7 @@ export function EditorWod() {
     return () => {
       vigente = false
     }
-  }, [gymId, lunes, domingo, recargas])
+  }, [gymId, lunes, domingo])
 
   // F4-10: quién tiene programa personal ese día.
   useEffect(() => {
@@ -128,7 +126,7 @@ export function EditorWod() {
     return () => {
       vigente = false
     }
-  }, [gymId, dia, recargas])
+  }, [gymId, dia])
 
   if (error) return <Aviso tipo="error">{t('editorWod.errorCarga')}</Aviso>
 
@@ -159,36 +157,23 @@ export function EditorWod() {
   // Un programa a la vez. Si el atleta abierto no tiene programa ese día, se ve la lista.
   const visto = programas.find((p) => p.atleta.id === elegido)
   const listos = programas.filter((p) => p.wod).length
-  // F4-10: los atletas que se pueden elegir en "Para" de un WOD nuevo.
+  // F4-10: los atletas a los que todavía les falta su programa ese día.
   const atletasLibres = programas.filter((p) => !p.wod && p.plan).map((p) => p.atleta)
   const claseLibre = !usados.has(null) || tipos.some((x) => x.activo && !usados.has(x.id))
-  /** Abre el programa de un atleta; si todavía no lo tiene, de una vez el formulario. */
-  const abrirPrograma = (id: string, tieneWod: boolean) => {
-    setElegido(id)
-    setAbierto(tieneWod ? null : `programa:${id}`)
-  }
-  const volverALista = () => {
-    setElegido(null)
-    setAbierto(null)
-    setCopia(null)
-  }
-  const atletaDe = (w: WodEditor): AtletaPrograma | null =>
-    w.miembro_id ? { id: w.miembro_id, nombre: w.atleta ? nombreCompleto(w.atleta) : '—' } : null
+
+  // Crear, editar y duplicar abren su propia página.
+  const cicloParam = cicloId ?? undefined
+  const nuevo = (atleta?: string) => navigate(rutasAdmin.escribirWod(slug, { date: dia, athlete: atleta, cycle: cicloParam }))
+  const editar = (w: Wod) => navigate(rutasAdmin.escribirWod(slug, { id: w.id, cycle: cicloParam }))
+  const duplicar = (w: Wod) => navigate(rutasAdmin.escribirWod(slug, { copy: w.id, date: dia, cycle: cicloParam }))
+  /** Abre el programa de un atleta; si todavía no lo tiene, de una vez la página para escribirlo. */
+  const abrirPrograma = (id: string, tieneWod: boolean) => (tieneWod ? setElegido(id) : nuevo(id))
   const nombreTipo = (id: string | null) =>
     id ? (tipos.find((x) => x.id === id)?.nombre ?? '—') : t('editorWod.todasLasClases')
 
   const irA = (fecha: string) => {
     setAviso(null)
     setDia(fecha)
-    setAbierto(null)
-    setCopia(null)
-  }
-  /** Al guardar se va a la fecha del WOD, por si se guardó en otro día. */
-  const alTerminar = (cambio: boolean, fecha?: string) => {
-    setAbierto(null)
-    setCopia(null)
-    if (fecha && fecha !== dia) setDia(fecha)
-    if (cambio) setRecargas((n) => n + 1)
   }
   /** F4-07: una copia en la biblioteca, para usarla otra vez. */
   const aBiblioteca = async (w: Wod) => {
@@ -197,10 +182,6 @@ export function EditorWod() {
     // parámetros de una función como opcionales, pero la función acepta null.
     const { error: err } = await supabase.rpc('copiar_wod', { p_wod_id: w.id, p_fecha: null as unknown as string })
     setAviso(err ? 'error' : 'biblioteca')
-  }
-  const duplicar = (w: WodEditor) => {
-    setCopia(w)
-    setAbierto('copia')
   }
 
   return (
@@ -296,11 +277,7 @@ export function EditorWod() {
             <Pestanas
               etiqueta={t('programa.queEditar')}
               valor={vista}
-              alCambiar={(p) => {
-                setPestana(p)
-                setAbierto(null)
-                setCopia(null)
-              }}
+              alCambiar={setPestana}
               opciones={[
                 { valor: 'clases', texto: t('programa.tabClases') },
                 { valor: 'programas', texto: t('programa.tabProgramas'), cuenta: programas.length },
@@ -312,106 +289,52 @@ export function EditorWod() {
 
           {vista === 'clases' ? (
             <>
-              {delDia.length === 0 && abierto !== 'nuevo' && (
-                <p className="text-sm text-muted-foreground">{t('editorWod.sinWod')}</p>
-              )}
+              {delDia.length === 0 && <p className="text-sm text-muted-foreground">{t('editorWod.sinWod')}</p>}
               <ul className="flex flex-col gap-3">
-                {delDia.map((w) =>
-                  abierto === w.id ? (
-                    <li key={w.id}>
-                      <FormularioWod
-                        wod={w}
-                        fecha={dia}
-                        tipos={tipos}
-                        usados={usados}
-                        admin={admin}
-                        unidadBox={unidadBox}
-                        ciclo={ciclo}
-                        alTerminar={alTerminar}
-                      />
-                    </li>
-                  ) : (
-                    <li key={w.id} className="rounded-2xl border bg-card p-4">
-                      <VistaWod
-                        wod={w}
-                        paraQuien={nombreTipo(w.tipo_clase_id)}
-                        acciones={
-                          <>
-                            <Button variant="outline" className="h-9 rounded-lg" onClick={() => setAbierto(w.id)}>
-                              <Pencil aria-hidden />
-                              {t('editorWod.editar')}
-                            </Button>
-                            <Button variant="outline" className="h-9 rounded-lg" onClick={() => duplicar(w)}>
-                              <Copy aria-hidden />
-                              {t('editorWod.duplicar')}
-                            </Button>
-                            <Button variant="ghost" className="h-9 rounded-lg" onClick={() => void aBiblioteca(w)}>
-                              <BookmarkPlus aria-hidden />
-                              {t('editorWod.aBiblioteca')}
-                            </Button>
-                          </>
-                        }
-                      />
-                    </li>
-                  ),
-                )}
+                {delDia.map((w) => (
+                  <li key={w.id} className="rounded-2xl border bg-card p-4">
+                    <VistaWod
+                      wod={w}
+                      paraQuien={nombreTipo(w.tipo_clase_id)}
+                      acciones={
+                        <>
+                          <Button variant="outline" className="h-9 rounded-lg" onClick={() => editar(w)}>
+                            <Pencil aria-hidden />
+                            {t('editorWod.editar')}
+                          </Button>
+                          <Button variant="outline" className="h-9 rounded-lg" onClick={() => duplicar(w)}>
+                            <Copy aria-hidden />
+                            {t('editorWod.duplicar')}
+                          </Button>
+                          <Button variant="ghost" className="h-9 rounded-lg" onClick={() => void aBiblioteca(w)}>
+                            <BookmarkPlus aria-hidden />
+                            {t('editorWod.aBiblioteca')}
+                          </Button>
+                        </>
+                      }
+                    />
+                  </li>
+                ))}
               </ul>
-
-              {abierto === 'copia' && copia ? (
-                <FormularioWod
-                  key={`copia-${copia.id}`}
-                  base={copia}
-                  fecha={sumarDias(dia > hoy ? dia : hoy, 1)}
-                  tipos={tipos}
-                  usados={new Set()}
-                  admin={admin}
-                  unidadBox={unidadBox}
-                  ciclo={ciclo}
-                  alTerminar={alTerminar}
-                />
-              ) : abierto === 'nuevo' ? (
-                <FormularioWod
-                  fecha={dia}
-                  tipos={tipos}
-                  usados={usados}
-                  admin={admin}
-                  unidadBox={unidadBox}
-                  ciclo={ciclo}
+              {(claseLibre || atletasLibres.length > 0) && (
+                <Button
+                  className="h-11 self-start rounded-xl"
                   // Si las clases ya tienen su WOD, arranca con el primer atleta que falta.
-                  atleta={claseLibre ? null : (atletasLibres[0] ?? null)}
-                  atletasLibres={atletasLibres}
-                  alTerminar={alTerminar}
-                />
-              ) : (
-                (claseLibre || atletasLibres.length > 0) && (
-                  <Button className="h-11 self-start rounded-xl" onClick={() => setAbierto('nuevo')}>
-                    <Plus aria-hidden />
-                    {t(delDia.length === 0 ? 'editorWod.nuevo' : 'programa.nuevoWod')}
-                  </Button>
-                )
+                  onClick={() => nuevo(claseLibre ? undefined : atletasLibres[0]?.id)}
+                >
+                  <Plus aria-hidden />
+                  {t(delDia.length === 0 ? 'editorWod.nuevo' : 'programa.nuevoWod')}
+                </Button>
               )}
             </>
           ) : !visto ? (
             // F4-10: una fila por atleta; al tocarla se abre solo su programa.
             <>
-              {abierto === 'nuevo-programa' && atletasLibres.length > 0 ? (
-                <FormularioWod
-                  fecha={dia}
-                  tipos={tipos}
-                  usados={usados}
-                  admin={admin}
-                  unidadBox={unidadBox}
-                  atleta={atletasLibres[0]}
-                  atletasLibres={atletasLibres}
-                  alTerminar={alTerminar}
-                />
-              ) : (
-                atletasLibres.length > 0 && (
-                  <Button className="h-11 self-start rounded-xl" onClick={() => setAbierto('nuevo-programa')}>
-                    <Plus aria-hidden />
-                    {t('programa.nuevo')}
-                  </Button>
-                )
+              {atletasLibres.length > 0 && (
+                <Button className="h-11 self-start rounded-xl" onClick={() => nuevo(atletasLibres[0].id)}>
+                  <Plus aria-hidden />
+                  {t('programa.nuevo')}
+                </Button>
               )}
               <p className="text-sm text-muted-foreground">{t('programa.listos', { listos, total: programas.length })}</p>
               <ul className="flex flex-col divide-y overflow-hidden rounded-2xl border bg-card">
@@ -453,7 +376,7 @@ export function EditorWod() {
             <div className="flex flex-col gap-3">
               <button
                 type="button"
-                onClick={volverALista}
+                onClick={() => setElegido(null)}
                 className="flex items-center gap-1 self-start text-sm font-semibold text-muted-foreground hover:text-foreground"
               >
                 <ChevronLeft aria-hidden className="size-4" />
@@ -463,52 +386,18 @@ export function EditorWod() {
                 <h3 className="titulo text-xl">{visto.atleta.nombre}</h3>
                 <span className="text-xs text-muted-foreground">{visto.plan ?? t('programa.sinPlan')}</span>
               </div>
-              {abierto === 'copia' && copia ? (
-                <FormularioWod
-                  key={`copia-${copia.id}`}
-                  base={copia}
-                  fecha={sumarDias(dia > hoy ? dia : hoy, 1)}
-                  tipos={tipos}
-                  usados={new Set()}
-                  admin={admin}
-                  unidadBox={unidadBox}
-                  atleta={atletaDe(copia)}
-                  alTerminar={alTerminar}
-                />
-              ) : visto.wod && abierto === visto.wod.id ? (
-                <FormularioWod
-                  wod={visto.wod}
-                  fecha={dia}
-                  tipos={tipos}
-                  usados={new Set()}
-                  admin={admin}
-                  unidadBox={unidadBox}
-                  atleta={visto.atleta}
-                  alTerminar={alTerminar}
-                />
-              ) : !visto.wod && abierto === `programa:${visto.atleta.id}` ? (
-                <FormularioWod
-                  fecha={dia}
-                  tipos={tipos}
-                  usados={usados}
-                  admin={admin}
-                  unidadBox={unidadBox}
-                  atleta={visto.atleta}
-                  atletasLibres={atletasLibres}
-                  alTerminar={alTerminar}
-                />
-              ) : visto.wod ? (
+              {visto.wod ? (
                 <div className="rounded-2xl border bg-card p-4">
                   <VistaWod
                     wod={visto.wod}
                     paraQuien={t('programa.de', { nombre: visto.atleta.nombre })}
                     acciones={
                       <>
-                        <Button variant="outline" className="h-9 rounded-lg" onClick={() => setAbierto(visto.wod!.id)}>
+                        <Button variant="outline" className="h-9 rounded-lg" onClick={() => editar(visto.wod as Wod)}>
                           <Pencil aria-hidden />
                           {t('editorWod.editar')}
                         </Button>
-                        <Button variant="outline" className="h-9 rounded-lg" onClick={() => duplicar(visto.wod!)}>
+                        <Button variant="outline" className="h-9 rounded-lg" onClick={() => duplicar(visto.wod as Wod)}>
                           <Copy aria-hidden />
                           {t('editorWod.duplicar')}
                         </Button>
@@ -519,10 +408,7 @@ export function EditorWod() {
               ) : (
                 <div className="flex flex-col gap-3 rounded-2xl border border-dashed p-4">
                   <p className="text-sm text-muted-foreground">{t('programa.sinWod')}</p>
-                  <Button
-                    className="h-10 self-start rounded-xl"
-                    onClick={() => setAbierto(`programa:${visto.atleta.id}`)}
-                  >
+                  <Button className="h-10 self-start rounded-xl" onClick={() => nuevo(visto.atleta.id)}>
                     <Plus aria-hidden />
                     {t('programa.escribir')}
                   </Button>
