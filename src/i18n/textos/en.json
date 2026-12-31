@@ -1370,10 +1370,6 @@
   },
   "programa": {
     "tuPrograma": "Your program",
-    "verClases": "Show the class WOD",
-    "ocultarClases": "Hide the class WOD",
-    "titulo": "Personal programs",
-    "detalle": "Athletes on a plan that includes a personal program. Each one sees only their own, instead of the class WOD.",
     "de": "{{nombre}}’s program",
     "sinPlan": "No plan with a program on this day",
     "sinWod": "Their program for this day isn’t written yet.",
@@ -1382,10 +1378,15 @@
     "editarTitulo": "Edit {{nombre}}’s program",
     "soloLoVe": "Only {{nombre}} sees it, starting that day. Other athletes see the class WOD.",
     "repetido": "This athlete already has a program on that day. Edit the existing one or pick another day.",
-    "elegirAtleta_one": "Athlete ({{count}} with a program)",
-    "elegirAtleta_other": "Athlete ({{count}} with a program)",
-    "conWod": "ready",
-    "pendiente": "program missing",
-    "listos": "{{listos}} of {{total}} already have their program for this day."
+    "tabClases": "Classes",
+    "tabProgramas": "Programs",
+    "queEditar": "Which WOD to edit",
+    "queVer": "Which WOD to see",
+    "miPrograma": "My program",
+    "clase": "Class",
+    "todos": "All programs",
+    "listo": "Ready",
+    "falta": "Missing",
+    "listos": "{{listos}} of {{total}} programs ready for this day"
   }
 }
