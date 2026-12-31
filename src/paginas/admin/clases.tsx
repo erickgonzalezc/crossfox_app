@@ -1,6 +1,7 @@
 import { Ban, CalendarX, ChevronDown, Pencil, Plus, Power, RotateCcw, Trash2 } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router'
 
 import { Aviso, Campo } from '@/components/formulario'
 import { Button } from '@/components/ui/button'
@@ -70,7 +71,9 @@ export function Clases() {
   const [datos, setDatos] = useState<{ plantillas: Plantilla[]; tipos: TipoClase[]; staff: Persona[] } | null>(null)
   const [errorCarga, setErrorCarga] = useState(false)
   const [editando, setEditando] = useState<Plantilla | 'nueva' | null>(null)
-  const [pestana, setPestana] = useState<Pestana>('calendario')
+  // F2-16: Planes enlaza aquí con ?tab=settings para crear tipos de clase.
+  const [parametros] = useSearchParams()
+  const [pestana, setPestana] = useState<Pestana>(() => (parametros.get('tab') === 'settings' ? 'ajustes' : 'calendario'))
   // El día que se ve en Horario semanal: abre en el de hoy.
   const [diaHorario, setDiaHorario] = useState(() => diaDeLaSemana(fechaHoy()))
   // El día que se quiere cerrar desde Próximas clases; n rehace el formulario con esa fecha.

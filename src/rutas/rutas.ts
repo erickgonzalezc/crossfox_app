@@ -41,7 +41,8 @@ export type FiltroAtletas = keyof typeof filtrosAtletas
 export const rutasAdmin = {
   panel: (gym: string) => `/${gym}/admin`,
   gestion: (gym: string) => `/${gym}/admin/management`,
-  clases: (gym: string) => `/${gym}/admin/classes`,
+  /** F2-16: con 'ajustes' abre la pestaña de ajustes (?tab=settings), donde están los tipos de clase. */
+  clases: (gym: string, pestana?: 'ajustes') => `/${gym}/admin/classes${pestana ? '?tab=settings' : ''}`,
   wod: (gym: string) => `/${gym}/admin/wod`,
   equipamiento: (gym: string) => `/${gym}/admin/equipment`,
   movimientos: (gym: string) => `/${gym}/admin/wod/movements`,

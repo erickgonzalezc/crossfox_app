@@ -1,15 +1,18 @@
-import { Pencil, Plus, Power, RotateCcw } from 'lucide-react'
+import { ChevronDown, Pencil, Plus, Power, RotateCcw } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
 import { AreaTexto, Aviso, BotonPrincipal, Campo } from '@/components/formulario'
 import { Button } from '@/components/ui/button'
 import { formatearMonto } from '@/i18n/formato'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
+import { useGym } from '@/rutas/contexto-gym'
+import { rutasAdmin } from '@/rutas/rutas'
 import { useMembresia } from '@/sesion/contexto-membresia'
 
-import { TiposClase, type TipoClase } from './tipos-clase'
+import type { TipoClase } from './tipos-clase'
 
 type TipoLimite = 'ilimitado' | 'por_semana' | 'paquete'
 type Moneda = 'CRC' | 'USD'
@@ -45,9 +48,16 @@ const COLUMNAS_PLAN =
 
 /**
  * /{gym}/admin/plans (F2-02): el admin crea, edita, desactiva y reactiva
- * planes, y maneja los tipos de clase. El coach ve la lista sin editar.
- * Un plan desactivado ya no lo ve el atleta ni se puede asignar.
+ * planes. El coach ve la lista sin editar. Un plan desactivado ya no lo ve el
+ * atleta ni se puede asignar.
+ *
+ * F2-16: dos pestañas (Planes y Reglas), la lista en filas compactas que se
+ * abren al tocarlas y los desactivados cerrados al final. Los tipos de clase
+ * se manejan solo en Clases → Ajustes.
  */
+const PESTANAS = ['planes', 'reglas'] as const
+type Pestana = (typeof PESTANAS)[number]
+
 export function Planes() {
   const { t } = useTranslation()
   const { gymId, roles } = useMembresia()
@@ -56,6 +66,8 @@ export function Planes() {
   const [tipos, setTipos] = useState<TipoClase[]>([])
   const [errorCarga, setErrorCarga] = useState(false)
   const [editando, setEditando] = useState<Plan | 'nuevo' | null>(null)
+  const [pestana, setPestana] = useState<Pestana>('planes')
+  const [abierto, setAbierto] = useState<string | null>(null)
   const [recargas, setRecargas] = useState(0)
   const recargar = () => setRecargas((r) => r + 1)
 
@@ -94,59 +106,89 @@ export function Planes() {
     recargar()
   }
 
+  const fila = (p: Plan) => (
+    <FilaPlan
+      key={p.id}
+      plan={p}
+      tipos={tipos}
+      admin={admin}
+      abierta={abierto === p.id}
+      alAbrir={() => setAbierto(abierto === p.id ? null : p.id)}
+      alEditar={(plan) => {
+        setAbierto(null)
+        setEditando(plan)
+      }}
+      alCambiar={recargar}
+    />
+  )
+
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
+    <div className="flex max-w-2xl flex-col gap-5">
       <div className="flex flex-col gap-1">
         <h1 className="titulo text-[34px]">{t('pantallas.planes')}</h1>
         <p className="text-sm text-muted-foreground">{t(admin ? 'planes.detalleAdmin' : 'planes.detalleCoach')}</p>
       </div>
 
+      {admin && (
+        <div className="grid grid-cols-2 gap-2" role="tablist" aria-label={t('pantallas.planes')}>
+          {PESTANAS.map((p) => (
+            <button
+              key={p}
+              type="button"
+              role="tab"
+              aria-selected={pestana === p}
+              onClick={() => setPestana(p)}
+              className={cn(
+                'h-10 rounded-full border px-2 text-sm font-semibold',
+                pestana === p ? 'border-primary bg-primary text-primary-foreground' : 'text-muted-foreground',
+              )}
+            >
+              {t(`planes.pestanas.${p}`)}
+            </button>
+          ))}
+        </div>
+      )}
+
       {errorCarga && <Aviso tipo="error">{t('planes.errorCarga')}</Aviso>}
 
-      {admin &&
-        (editando ? (
-          <FormularioPlan
-            key={editando === 'nuevo' ? 'nuevo' : editando.id}
-            plan={editando === 'nuevo' ? null : editando}
-            tipos={tipos}
-            alGuardar={alGuardar}
-            alCancelar={() => setEditando(null)}
-          />
-        ) : (
-          <Button className="h-11 self-start rounded-xl font-bold" onClick={() => setEditando('nuevo')}>
-            <Plus aria-hidden />
-            {t('planes.nuevo')}
-          </Button>
-        ))}
-
-      {planes === null && !errorCarga && <div className="h-24" aria-busy="true" />}
-      {planes && activos.length === 0 && (
-        <p className="rounded-2xl border bg-card p-5 text-sm text-muted-foreground">{t('planes.sinPlanes')}</p>
-      )}
-      {activos.length > 0 && (
-        <ul className="flex flex-col gap-3">
-          {activos.map((p) => (
-            <TarjetaPlan key={p.id} plan={p} tipos={tipos} admin={admin} alEditar={setEditando} alCambiar={recargar} />
-          ))}
-        </ul>
-      )}
-
-      {desactivados.length > 0 && (
-        <section className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1">
-            <h2 className="titulo text-2xl">{t('planes.desactivadosTitulo')}</h2>
-            <p className="text-sm text-muted-foreground">{t('planes.desactivadosDetalle')}</p>
-          </div>
-          <ul className="flex flex-col gap-3">
-            {desactivados.map((p) => (
-              <TarjetaPlan key={p.id} plan={p} tipos={tipos} admin={admin} alEditar={setEditando} alCambiar={recargar} />
+      {pestana === 'planes' && (
+        <>
+          {admin &&
+            (editando ? (
+              <FormularioPlan
+                key={editando === 'nuevo' ? 'nuevo' : editando.id}
+                plan={editando === 'nuevo' ? null : editando}
+                tipos={tipos}
+                alGuardar={alGuardar}
+                alCancelar={() => setEditando(null)}
+              />
+            ) : (
+              <Button className="h-11 self-start rounded-xl font-bold" onClick={() => setEditando('nuevo')}>
+                <Plus aria-hidden />
+                {t('planes.nuevo')}
+              </Button>
             ))}
-          </ul>
-        </section>
+
+          {planes === null && !errorCarga && <div className="h-24" aria-busy="true" />}
+          {planes && activos.length === 0 && (
+            <p className="rounded-2xl border bg-card p-5 text-sm text-muted-foreground">{t('planes.sinPlanes')}</p>
+          )}
+          {activos.length > 0 && <ul className="flex flex-col divide-y rounded-2xl border bg-card px-4">{activos.map(fila)}</ul>}
+
+          {desactivados.length > 0 && (
+            <details className="group rounded-2xl border bg-card px-4">
+              <summary className="flex cursor-pointer list-none items-center gap-2 py-3 text-sm font-semibold">
+                <span className="flex-1">{t('planes.desactivadosTitulo', { count: desactivados.length })}</span>
+                <ChevronDown aria-hidden className="size-5 text-muted-foreground transition-transform group-open:rotate-180" />
+              </summary>
+              <p className="pb-1 text-sm text-muted-foreground">{t('planes.desactivadosDetalle')}</p>
+              <ul className="flex flex-col divide-y">{desactivados.map(fila)}</ul>
+            </details>
+          )}
+        </>
       )}
 
-      {admin && planes && <TiposClase tipos={tipos} alCambiar={recargar} />}
-      {admin && planes && <Renovacion />}
+      {admin && pestana === 'reglas' && <Renovacion />}
     </div>
   )
 }
@@ -165,16 +207,20 @@ function useResumen() {
   }
 }
 
-function TarjetaPlan({
+function FilaPlan({
   plan,
   tipos,
   admin,
+  abierta,
+  alAbrir,
   alEditar,
   alCambiar,
 }: {
   plan: Plan
   tipos: TipoClase[]
   admin: boolean
+  abierta: boolean
+  alAbrir: () => void
   alEditar: (plan: Plan) => void
   alCambiar: () => void
 }) {
@@ -194,48 +240,64 @@ function TarjetaPlan({
   }
 
   return (
-    <li className={cn('flex flex-col gap-3 rounded-2xl border bg-card p-5', !plan.activo && 'opacity-70')}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h3 className="flex items-center gap-2 titulo text-xl">
-          {plan.nombre}
-          {plan.es_pase && (
-            <span className="rounded-full border border-info px-2 py-0.5 font-sans text-xs font-semibold text-info normal-case">
-              {t('planes.pase')}
-            </span>
+    <li className={cn('flex flex-col', !plan.activo && 'opacity-70')}>
+      <button
+        type="button"
+        aria-expanded={abierta}
+        onClick={alAbrir}
+        className="flex w-full items-center gap-3 py-3 text-left"
+      >
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="flex items-center gap-2 truncate font-semibold">
+            {plan.nombre}
+            {plan.es_pase && (
+              <span className="rounded-full border border-info px-2 py-0.5 text-xs font-semibold text-info">
+                {t('planes.pase')}
+              </span>
+            )}
+          </span>
+          <span className="truncate text-sm text-muted-foreground">{resumen(plan)}</span>
+        </span>
+        <span className="shrink-0 font-bold">{formatearMonto(plan.precio, plan.moneda)}</span>
+        <ChevronDown
+          aria-hidden
+          className={cn('size-5 shrink-0 text-muted-foreground transition-transform', abierta && 'rotate-180')}
+        />
+      </button>
+
+      {abierta && (
+        <div className="flex flex-col gap-3 pb-4">
+          {plan.descripcion && <p className="text-sm text-muted-foreground">{plan.descripcion}</p>}
+          <div className="flex flex-wrap gap-2 text-xs">
+            {permitidos.length === 0 ? (
+              <span className="rounded-full border px-2.5 py-1 text-muted-foreground">{t('planes.todasLasClases')}</span>
+            ) : (
+              permitidos.map((tc) => (
+                <span key={tc.id} className="flex items-center gap-1.5 rounded-full border px-2.5 py-1">
+                  <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: tc.color }} />
+                  {tc.nombre}
+                </span>
+              ))
+            )}
+          </div>
+          {admin && (
+            <div className="flex flex-wrap gap-2">
+              {plan.activo && (
+                <Button variant="outline" className="h-10 rounded-xl" onClick={() => alEditar(plan)}>
+                  <Pencil aria-hidden />
+                  {t('planes.editar')}
+                </Button>
+              )}
+              <Button variant="ghost" className="h-10 rounded-xl" onClick={() => void cambiarActivo()}>
+                {plan.activo ? <Power aria-hidden /> : <RotateCcw aria-hidden />}
+                {t(plan.activo ? 'planes.desactivar' : 'planes.reactivar')}
+              </Button>
+            </div>
           )}
-        </h3>
-        <span className="text-lg font-bold">{formatearMonto(plan.precio, plan.moneda)}</span>
-      </div>
-      <p className="text-sm">{resumen(plan)}</p>
-      {plan.descripcion && <p className="text-sm text-muted-foreground">{plan.descripcion}</p>}
-      <div className="flex flex-wrap gap-2 text-xs">
-        {permitidos.length === 0 ? (
-          <span className="rounded-full border px-2.5 py-1 text-muted-foreground">{t('planes.todasLasClases')}</span>
-        ) : (
-          permitidos.map((tc) => (
-            <span key={tc.id} className="flex items-center gap-1.5 rounded-full border px-2.5 py-1">
-              <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: tc.color }} />
-              {tc.nombre}
-            </span>
-          ))
-        )}
-      </div>
-      {admin && (
-        <div className="flex flex-wrap gap-2">
-          {plan.activo && (
-            <Button variant="outline" className="h-10 rounded-xl" onClick={() => alEditar(plan)}>
-              <Pencil aria-hidden />
-              {t('planes.editar')}
-            </Button>
-          )}
-          <Button variant="ghost" className="h-10 rounded-xl" onClick={() => void cambiarActivo()}>
-            {plan.activo ? <Power aria-hidden /> : <RotateCcw aria-hidden />}
-            {t(plan.activo ? 'planes.desactivar' : 'planes.reactivar')}
-          </Button>
+          {aviso === 'repetido' && <Aviso tipo="error">{t('planes.nombreRepetido')}</Aviso>}
+          {aviso === 'error' && <Aviso tipo="error">{t('planes.error')}</Aviso>}
         </div>
       )}
-      {aviso === 'repetido' && <Aviso tipo="error">{t('planes.nombreRepetido')}</Aviso>}
-      {aviso === 'error' && <Aviso tipo="error">{t('planes.error')}</Aviso>}
     </li>
   )
 }
@@ -254,6 +316,7 @@ function FormularioPlan({
   const { t } = useTranslation()
   const resumen = useResumen()
   const { gymId } = useMembresia()
+  const gym = useGym()
   const [nombre, setNombre] = useState(plan?.nombre ?? '')
   const [descripcion, setDescripcion] = useState(plan?.descripcion ?? '')
   const [precio, setPrecio] = useState(plan ? String(plan.precio) : '')
@@ -343,113 +406,127 @@ function FormularioPlan({
       <h2 className="titulo text-2xl">{t(plan ? 'planes.editarTitulo' : 'planes.nuevoTitulo')}</h2>
       {plan && <p className="text-sm text-muted-foreground">{t('planes.editarAyuda')}</p>}
 
-      <form onSubmit={guardar} className="flex flex-col gap-4">
-        <Campo
-          etiqueta={t('planes.nombre')}
-          placeholder={t('planes.nombreEjemplo')}
-          required
-          maxLength={60}
-          value={nombre}
-          onChange={(e) => setNombre(e.target.value)}
-        />
-        <AreaTexto
-          etiqueta={t('planes.descripcion')}
-          ayuda={t('planes.descripcionAyuda')}
-          maxLength={300}
-          value={descripcion}
-          onChange={(e) => setDescripcion(e.target.value)}
-        />
-
-        {/* Un pase es un paquete de clases en días; se elige al crear el plan. */}
-        <label className="flex items-start gap-3 text-sm">
-          <input
-            type="checkbox"
-            checked={esPase}
-            disabled={plan !== null}
-            onChange={(e) => {
-              setEsPase(e.target.checked)
-              if (e.target.checked) {
-                setTipoLimite('paquete')
-                setUnidad('dias')
-                if (!clases) setClases('1')
-              }
-            }}
-            className="mt-0.5 size-5 shrink-0 accent-primary"
-          />
-          <span>
-            <span className="font-semibold">{t('planes.esPase')}</span>
-            <span className="block text-muted-foreground">
-              {t(plan ? 'planes.esPaseFijo' : 'planes.esPaseAyuda')}
-            </span>
-          </span>
-        </label>
-
-        <div className="flex gap-3">
-          <div className="flex-1">
-            <Campo
-              etiqueta={t('planes.precio')}
-              type="number"
-              inputMode="decimal"
-              min={0}
-              step={moneda === 'CRC' ? 1 : 0.01}
-              required
-              value={precio}
-              onChange={(e) => setPrecio(e.target.value)}
-            />
-          </div>
-          <label className="flex flex-col gap-1.5 text-sm font-semibold">
-            {t('planes.moneda')}
-            <select
-              value={moneda}
-              onChange={(e) => setMoneda(e.target.value as Moneda)}
-              className="h-11 rounded-[10px] border bg-background px-3 text-[15px] font-normal"
-            >
-              {MONEDAS.map((m) => (
-                <option key={m} value={m}>
-                  {t(`planes.monedas.${m}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-
-        {!esPase && (
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1.5 text-sm font-semibold">{t('planes.limite')}</legend>
-            {TIPOS_LIMITE.map((tipo) => (
-              <label key={tipo} className="flex items-start gap-3 text-sm">
-                <input
-                  type="radio"
-                  name="tipo_limite"
-                  checked={tipoLimite === tipo}
-                  onChange={() => setTipoLimite(tipo)}
-                  className="mt-0.5 size-5 shrink-0 accent-primary"
-                />
-                <span>
-                  <span className="font-semibold">{t(`planes.limites.${tipo}`)}</span>
-                  <span className="block text-muted-foreground">{t(`planes.limitesAyuda.${tipo}`)}</span>
-                </span>
-              </label>
+      <form onSubmit={guardar} className="flex flex-col gap-5">
+        {/* Qué es: se elige al crear (un pase es un paquete de clases en días) y no cambia después. */}
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-1.5 text-sm font-semibold">{t('planes.queEs')}</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {[false, true].map((pase) => (
+              <button
+                key={String(pase)}
+                type="button"
+                aria-pressed={esPase === pase}
+                disabled={plan !== null && esPase !== pase}
+                onClick={() => {
+                  setEsPase(pase)
+                  if (pase) {
+                    setTipoLimite('paquete')
+                    setUnidad('dias')
+                    if (!clases) setClases('1')
+                  }
+                }}
+                className={cn(
+                  'flex flex-col items-start gap-0.5 rounded-xl border px-3 py-2.5 text-left text-sm disabled:opacity-40',
+                  esPase === pase ? 'border-primary bg-primary/10' : 'text-muted-foreground',
+                )}
+              >
+                <span className="font-semibold text-foreground">{t(pase ? 'planes.tipoPase' : 'planes.tipoMembresia')}</span>
+                <span className="text-xs">{t(pase ? 'planes.tipoPaseAyuda' : 'planes.tipoMembresiaAyuda')}</span>
+              </button>
             ))}
-          </fieldset>
-        )}
+          </div>
+          {plan && <span className="text-xs text-muted-foreground">{t('planes.esPaseFijo')}</span>}
+        </fieldset>
 
-        {tipoLimite !== 'ilimitado' && (
+        <fieldset className="flex flex-col gap-3">
+          <legend className="mb-1 titulo text-lg">{t('planes.bloqueDatos')}</legend>
           <Campo
-            etiqueta={t(tipoLimite === 'por_semana' ? 'planes.clasesPorSemana' : 'planes.clasesPaquete')}
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={MAXIMO_CLASES[tipoLimite]}
-            step={1}
+            etiqueta={t('planes.nombre')}
+            placeholder={t('planes.nombreEjemplo')}
             required
-            value={clases}
-            onChange={(e) => setClases(e.target.value)}
+            maxLength={60}
+            value={nombre}
+            onChange={(e) => setNombre(e.target.value)}
           />
-        )}
-
-        <div className="flex flex-col gap-1.5">
           <div className="flex gap-3">
+            <div className="flex-1">
+              <Campo
+                etiqueta={t('planes.precio')}
+                type="number"
+                inputMode="decimal"
+                min={0}
+                step={moneda === 'CRC' ? 1 : 0.01}
+                required
+                value={precio}
+                onChange={(e) => setPrecio(e.target.value)}
+              />
+            </div>
+            <label className="flex flex-col gap-1.5 text-sm font-semibold">
+              {t('planes.moneda')}
+              <select
+                value={moneda}
+                onChange={(e) => setMoneda(e.target.value as Moneda)}
+                className="h-11 rounded-[10px] border bg-background px-3 text-[15px] font-normal"
+              >
+                {MONEDAS.map((m) => (
+                  <option key={m} value={m}>
+                    {t(`planes.monedas.${m}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <AreaTexto
+            etiqueta={t('planes.descripcion')}
+            ayuda={t('planes.descripcionAyuda')}
+            maxLength={300}
+            value={descripcion}
+            onChange={(e) => setDescripcion(e.target.value)}
+          />
+        </fieldset>
+
+        <fieldset className="flex flex-col gap-3">
+          <legend className="mb-1 titulo text-lg">{t('planes.bloqueIncluye')}</legend>
+          {!esPase && (
+            <div className="flex flex-col gap-2" role="radiogroup" aria-label={t('planes.limite')}>
+              <span className="text-sm font-semibold">{t('planes.limite')}</span>
+              <div className="grid grid-cols-3 gap-2">
+                {TIPOS_LIMITE.map((tipo) => (
+                  <button
+                    key={tipo}
+                    type="button"
+                    role="radio"
+                    aria-checked={tipoLimite === tipo}
+                    onClick={() => setTipoLimite(tipo)}
+                    className={cn(
+                      'h-10 rounded-xl border px-2 text-sm font-semibold',
+                      tipoLimite === tipo ? 'border-primary bg-primary text-primary-foreground' : 'text-muted-foreground',
+                    )}
+                  >
+                    {t(`planes.limites.${tipo}`)}
+                  </button>
+                ))}
+              </div>
+              <span className="text-xs text-muted-foreground">{t(`planes.limitesAyuda.${tipoLimite}`)}</span>
+            </div>
+          )}
+
+          <div className="flex gap-3">
+            {tipoLimite !== 'ilimitado' && (
+              <div className="flex-1">
+                <Campo
+                  etiqueta={t(tipoLimite === 'por_semana' ? 'planes.clasesPorSemana' : 'planes.clasesPaquete')}
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={MAXIMO_CLASES[tipoLimite]}
+                  step={1}
+                  required
+                  value={clases}
+                  onChange={(e) => setClases(e.target.value)}
+                />
+              </div>
+            )}
             <div className="flex-1">
               <Campo
                 etiqueta={t('planes.vigencia')}
@@ -479,44 +556,59 @@ function FormularioPlan({
               </select>
             </label>
           </div>
-          <span className="text-xs text-muted-foreground">{t('planes.vigenciaAyuda')}</span>
-        </div>
+          <span className="-mt-1 text-xs text-muted-foreground">{t('planes.vigenciaAyuda')}</span>
 
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1.5 text-sm font-semibold">{t('planes.tiposPermitidos')}</legend>
-          <p className="text-sm text-muted-foreground">
-            {t(opciones.length === 0 ? 'planes.sinTiposClase' : 'planes.tiposPermitidosAyuda')}
-          </p>
-          {opciones.map((tc) => (
-            <label key={tc.id} className="flex items-center gap-3 text-sm">
-              <input
-                type="checkbox"
-                checked={permitidos.includes(tc.id)}
-                onChange={() => alternar(tc.id)}
-                className="size-5 shrink-0 accent-primary"
-              />
-              <span aria-hidden className="size-2.5 rounded-full" style={{ backgroundColor: tc.color }} />
-              {tc.nombre}
-            </label>
-          ))}
+          <div className="flex flex-col gap-2">
+            <span className="text-sm font-semibold">{t('planes.tiposPermitidos')}</span>
+            {opciones.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                {t('planes.sinTiposClase')}{' '}
+                <Link to={rutasAdmin.clases(gym.slug, 'ajustes')} className="font-semibold text-primary underline">
+                  {t('planes.irATipos')}
+                </Link>
+              </p>
+            ) : (
+              <>
+                <div className="flex flex-wrap gap-2">
+                  {opciones.map((tc) => (
+                    <button
+                      key={tc.id}
+                      type="button"
+                      aria-pressed={permitidos.includes(tc.id)}
+                      onClick={() => alternar(tc.id)}
+                      className={cn(
+                        'flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm',
+                        permitidos.includes(tc.id) ? 'border-primary bg-primary/10 font-semibold' : 'text-muted-foreground',
+                      )}
+                    >
+                      <span aria-hidden className="size-2.5 rounded-full" style={{ backgroundColor: tc.color }} />
+                      {tc.nombre}
+                    </button>
+                  ))}
+                </div>
+                <span className="text-xs text-muted-foreground">{t('planes.tiposPermitidosAyuda')}</span>
+              </>
+            )}
+          </div>
         </fieldset>
-
-        <p className="rounded-xl border px-3 py-2.5 text-sm">
-          <span className="text-muted-foreground">{t('planes.vistaPrevia')} </span>
-          <span className="font-semibold">
-            {nombre.trim() || t('planes.sinNombre')} · {formatearMonto(Number(precio) || 0, moneda)} · {vistaPrevia}
-          </span>
-        </p>
 
         {aviso === 'repetido' && <Aviso tipo="error">{t('planes.nombreRepetido')}</Aviso>}
         {aviso === 'error' && <Aviso tipo="error">{t('planes.error')}</Aviso>}
 
-        <BotonPrincipal type="submit" ocupado={ocupado} textoOcupado={t('auth.enviando')}>
-          {t(plan ? 'planes.guardarCambios' : 'planes.crear')}
-        </BotonPrincipal>
-        <Button type="button" variant="ghost" className="h-11 rounded-xl" onClick={alCancelar}>
-          {t('planes.cancelar')}
-        </Button>
+        <div className="flex flex-col gap-2 border-t pt-4">
+          <p className="text-sm">
+            <span className="text-muted-foreground">{t('planes.vistaPrevia')} </span>
+            <span className="font-semibold">
+              {nombre.trim() || t('planes.sinNombre')} · {formatearMonto(Number(precio) || 0, moneda)} · {vistaPrevia}
+            </span>
+          </p>
+          <BotonPrincipal type="submit" ocupado={ocupado} textoOcupado={t('auth.enviando')}>
+            {t(plan ? 'planes.guardarCambios' : 'planes.crear')}
+          </BotonPrincipal>
+          <Button type="button" variant="ghost" className="h-11 rounded-xl" onClick={alCancelar}>
+            {t('planes.cancelar')}
+          </Button>
+        </div>
       </form>
     </section>
   )

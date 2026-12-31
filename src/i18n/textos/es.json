@@ -391,7 +391,6 @@
     "editarTitulo": "Editar plan",
     "editarAyuda": "Los cambios aplican a las membresías nuevas. Las que ya están activas conservan sus condiciones.",
     "sinPlanes": "Todavía no hay planes activos.",
-    "desactivadosTitulo": "Desactivados",
     "desactivadosDetalle": "Nadie los ve ni se pueden asignar. Puedes reactivarlos.",
     "resumen": {
       "ilimitado": "Clases ilimitadas",
@@ -437,7 +436,7 @@
     "vigenciaAyuda": "En meses, vence el día anterior al mismo día del mes siguiente (del 29 de diciembre al 28 de enero), y las renovaciones conservan ese día. Los días sirven para la clase suelta.",
     "tiposPermitidos": "Tipos de clase",
     "tiposPermitidosAyuda": "Si no marcas ninguno, el plan sirve para todas las clases.",
-    "sinTiposClase": "El plan sirve para todas las clases. Si quieres limitarlo, crea tipos de clase abajo.",
+    "sinTiposClase": "El plan sirve para todas las clases. Si quieres limitarlo, primero crea los tipos de clase.",
     "vistaPrevia": "Así se verá:",
     "sinNombre": "Sin nombre",
     "crear": "Crear plan",
@@ -474,9 +473,21 @@
     "congelamientoMaxAyuda": "De 0 a 180 por atleta, por año calendario. 0 no permite congelar.",
     "guardarReglas": "Guardar reglas",
     "pase": "Pase",
-    "esPase": "Pase de visitante o clase suelta",
-    "esPaseAyuda": "Un paquete de clases que dura días, por ejemplo 1 clase por 1 día. Empieza el día del pago, aunque la persona tenga una mensualidad vencida, y no se avisa \"por vencer\".",
-    "esPaseFijo": "Se elige al crear el plan y no cambia después."
+    "esPaseFijo": "Se elige al crear el plan y no cambia después.",
+    "pestanas": {
+      "planes": "Planes",
+      "reglas": "Reglas"
+    },
+    "queEs": "¿Qué es?",
+    "tipoMembresia": "Membresía",
+    "tipoMembresiaAyuda": "Para atletas del gym: por mes o por clases.",
+    "tipoPase": "Pase de visita",
+    "tipoPaseAyuda": "Para quien viene unos días: un paquete de clases en días.",
+    "bloqueDatos": "Datos",
+    "bloqueIncluye": "Qué incluye",
+    "irATipos": "Crear tipos de clase en Clases → Ajustes",
+    "desactivadosTitulo_one": "Desactivado ({{count}})",
+    "desactivadosTitulo_other": "Desactivados ({{count}})"
   },
   "membresia": {
     "hasta": "hasta el {{fecha}}",

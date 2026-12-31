@@ -391,7 +391,6 @@
     "editarTitulo": "Edit plan",
     "editarAyuda": "Changes apply to new memberships. Active ones keep their terms.",
     "sinPlanes": "There are no active plans yet.",
-    "desactivadosTitulo": "Deactivated",
     "desactivadosDetalle": "Nobody sees them and they can't be assigned. You can reactivate them.",
     "resumen": {
       "ilimitado": "Unlimited classes",
@@ -437,7 +436,7 @@
     "vigenciaAyuda": "In months, it ends the day before the same date next month (December 29 to January 28), and renewals keep that day. Use days for a drop-in class.",
     "tiposPermitidos": "Class types",
     "tiposPermitidosAyuda": "If you don't check any, the plan works for every class.",
-    "sinTiposClase": "The plan works for every class. To limit it, create class types below.",
+    "sinTiposClase": "The plan works for every class. To limit it, first create class types.",
     "vistaPrevia": "It will look like:",
     "sinNombre": "No name",
     "crear": "Create plan",
@@ -474,9 +473,21 @@
     "congelamientoMaxAyuda": "From 0 to 180 per athlete, per calendar year. 0 means no freezing.",
     "guardarReglas": "Save rules",
     "pase": "Pass",
-    "esPase": "Drop-in pass or single class",
-    "esPaseAyuda": "A class pack that lasts days, for example 1 class for 1 day. It starts on the payment date, even if the person has an expired membership, and gets no \"about to expire\" warning.",
-    "esPaseFijo": "It's chosen when the plan is created and doesn't change later."
+    "esPaseFijo": "It's chosen when the plan is created and doesn't change later.",
+    "pestanas": {
+      "planes": "Plans",
+      "reglas": "Rules"
+    },
+    "queEs": "What is it?",
+    "tipoMembresia": "Membership",
+    "tipoMembresiaAyuda": "For gym athletes: monthly or by classes.",
+    "tipoPase": "Visitor pass",
+    "tipoPaseAyuda": "For someone visiting a few days: a class pack in days.",
+    "bloqueDatos": "Details",
+    "bloqueIncluye": "What it includes",
+    "irATipos": "Create class types in Classes → Settings",
+    "desactivadosTitulo_one": "Deactivated ({{count}})",
+    "desactivadosTitulo_other": "Deactivated ({{count}})"
   },
   "membresia": {
     "hasta": "until {{fecha}}",
