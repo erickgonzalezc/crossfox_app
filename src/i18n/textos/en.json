@@ -256,6 +256,7 @@
       "todos": "All",
       "por_vencer": "Expiring",
       "vencida": "Expired",
+      "sin_venir": "Not coming",
       "sin_plan": "No plan",
       "activa": "Active",
       "congelada": "Frozen"
@@ -266,10 +267,15 @@
       "vencida": "No plans have expired.",
       "sin_plan": "Everyone has a plan.",
       "activa": "No active plans.",
-      "congelada": "No frozen plans."
+      "congelada": "No frozen plans.",
+      "sin_venir": "Everyone with a plan came in the last 2 weeks."
     },
     "clases_one": "{{count}} class left",
-    "clases_other": "{{count}} classes left"
+    "clases_other": "{{count}} classes left",
+    "ultimaVez_one": "Last came on {{fecha}}, {{count}} day ago",
+    "ultimaVez_other": "Last came on {{fecha}}, {{count}} days ago",
+    "nuncaVino": "Has never come",
+    "yaReservo": "Already booked for {{fecha}}"
   },
   "equipo": {
     "soloAdmin": "This section is only for the gym admin.",
@@ -1112,11 +1118,36 @@
   },
   "gestion": {
     "pestanas": {
+      "resumen": "Summary",
       "pagos": "Payments",
       "anuncios": "Announcements",
       "penalizaciones": "Penalties",
       "datos": "Data",
       "registro": "Sign-up"
     }
+  },
+  "resumen": {
+    "mesAnterior": "Previous month",
+    "mesSiguiente": "Next month",
+    "error": "We couldn't load the summary. Reload the page.",
+    "ingresos": "Income",
+    "pagos_one": "{{count}} approved payment",
+    "pagos_other": "{{count}} approved payments",
+    "ocupacion": "Occupancy",
+    "clases_one": "of {{count}} class held",
+    "clases_other": "of {{count}} classes held",
+    "asistencias": "Attendance",
+    "noShows_one": "{{count}} no-show",
+    "noShows_other": "{{count}} no-shows",
+    "activos": "Athletes with a plan",
+    "vencieron_one": "{{count}} plan expired this month",
+    "vencieron_other": "{{count}} plans expired this month",
+    "hoyTitulo": "To follow up today",
+    "porVencer": "Plans about to expire",
+    "sinVenir": "With a plan, not seen in 2 weeks",
+    "porClase": "Occupancy by class",
+    "sinClases": "No classes held this month yet.",
+    "ocupados_one": "{{ocupados}} of {{cupos}} spots · {{count}} class",
+    "ocupados_other": "{{ocupados}} of {{cupos}} spots · {{count}} classes"
   }
 }

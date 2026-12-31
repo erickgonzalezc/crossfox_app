@@ -256,6 +256,7 @@
       "todos": "Todos",
       "por_vencer": "Por vencer",
       "vencida": "Vencidos",
+      "sin_venir": "Sin venir",
       "sin_plan": "Sin plan",
       "activa": "Activos",
       "congelada": "Congelados"
@@ -266,10 +267,15 @@
       "vencida": "Nadie tiene el plan vencido.",
       "sin_plan": "Todos tienen plan.",
       "activa": "Nadie tiene el plan activo.",
-      "congelada": "Nadie tiene el plan congelado."
+      "congelada": "Nadie tiene el plan congelado.",
+      "sin_venir": "Todos los que tienen plan vinieron en las últimas 2 semanas."
     },
     "clases_one": "queda {{count}} clase",
-    "clases_other": "quedan {{count}} clases"
+    "clases_other": "quedan {{count}} clases",
+    "ultimaVez_one": "Vino el {{fecha}}, hace {{count}} día",
+    "ultimaVez_other": "Vino el {{fecha}}, hace {{count}} días",
+    "nuncaVino": "Nunca ha venido",
+    "yaReservo": "Ya reservó para el {{fecha}}"
   },
   "equipo": {
     "soloAdmin": "Esta sección es solo para el admin del gym.",
@@ -1112,11 +1118,36 @@
   },
   "gestion": {
     "pestanas": {
+      "resumen": "Resumen",
       "pagos": "Pagos",
       "anuncios": "Anuncios",
       "penalizaciones": "Penalizaciones",
       "datos": "Datos",
       "registro": "Registro"
     }
+  },
+  "resumen": {
+    "mesAnterior": "Mes anterior",
+    "mesSiguiente": "Mes siguiente",
+    "error": "No pudimos cargar el resumen. Recarga la página.",
+    "ingresos": "Ingresos",
+    "pagos_one": "{{count}} pago aprobado",
+    "pagos_other": "{{count}} pagos aprobados",
+    "ocupacion": "Ocupación",
+    "clases_one": "de {{count}} clase dada",
+    "clases_other": "de {{count}} clases dadas",
+    "asistencias": "Asistencias",
+    "noShows_one": "{{count}} no vino",
+    "noShows_other": "{{count}} no vinieron",
+    "activos": "Atletas con plan",
+    "vencieron_one": "a {{count}} se le venció este mes",
+    "vencieron_other": "a {{count}} se les venció este mes",
+    "hoyTitulo": "Para atender hoy",
+    "porVencer": "Planes por vencer",
+    "sinVenir": "Con plan y sin venir hace 2 semanas",
+    "porClase": "Ocupación por clase",
+    "sinClases": "Todavía no hay clases dadas este mes.",
+    "ocupados_one": "{{ocupados}} de {{cupos}} lugares · {{count}} clase",
+    "ocupados_other": "{{ocupados}} de {{cupos}} lugares · {{count}} clases"
   }
 }
