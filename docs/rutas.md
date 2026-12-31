@@ -14,7 +14,8 @@ Toda la app vive en **un solo dominio**, y el gym va en la primera parte de la U
 | `/{gym}/signup` | Acceso | Crear cuenta con el enlace del gym (`?code=...`); sin código, la pantalla lo pide | F1-11 |
 | `/{gym}` | Atleta | Inicio; mientras el perfil no esté completo, bienvenida con lo que falta | F1-14 |
 | `/{gym}/bookings` | Atleta | Calendario y reservas | F3-07 |
-| `/{gym}/wod` | Atleta | WOD del día | F4-04 |
+| `/{gym}/wod` | Atleta | WOD del día; bajo cada WOD, "Mi resultado" | F4-04, F7-01 |
+| `/{gym}/wod/results` | Atleta | Historial de mis resultados | F7-03 |
 | `/{gym}/feed` | Atleta | Muro del gym | F7-07 |
 | `/{gym}/profile` | Atleta | Perfil: datos básicos y foto | F1-05 |
 | `/{gym}/profile/health` | Atleta | Ficha de salud | F1-06 |

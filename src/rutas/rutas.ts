@@ -9,6 +9,8 @@ export const rutasAtleta = {
   inicio: (gym: string) => `/${gym}`,
   reservas: (gym: string) => `/${gym}/bookings`,
   wod: (gym: string) => `/${gym}/wod`,
+  /** F7-03: el historial de resultados del atleta. */
+  resultados: (gym: string) => `/${gym}/wod/results`,
   muro: (gym: string) => `/${gym}/feed`,
   perfil: (gym: string) => `/${gym}/profile`,
   salud: (gym: string) => `/${gym}/profile/health`,
