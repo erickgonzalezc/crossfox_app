@@ -1,7 +1,7 @@
-import { Ban, CalendarX, ChevronDown, Pencil, Plus, Power, RotateCcw, Trash2 } from 'lucide-react'
+import { Ban, CalendarX, ChevronDown, Pencil, Plus, Power, RotateCcw, Trash2, Trophy } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 
 import { Aviso, Campo } from '@/components/formulario'
 import { Button } from '@/components/ui/button'
@@ -21,6 +21,8 @@ import {
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import { useAvisosCupos } from '@/reservas/en-vivo'
+import { useGym } from '@/rutas/contexto-gym'
+import { rutasAdmin } from '@/rutas/rutas'
 import { useMembresia } from '@/sesion/contexto-membresia'
 
 import { InscritosSesion } from './inscritos-sesion'
@@ -67,6 +69,7 @@ export function Clases() {
   const { t } = useTranslation()
   const { gymId, roles } = useMembresia()
   const admin = roles.includes('admin')
+  const { slug } = useGym()
   const [hoy] = useState(fechaHoy)
   const [datos, setDatos] = useState<{ plantillas: Plantilla[]; tipos: TipoClase[]; staff: Persona[] } | null>(null)
   const [errorCarga, setErrorCarga] = useState(false)
@@ -123,7 +126,17 @@ export function Clases() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-5">
-      <h1 className="titulo text-[34px]">{t('pantallas.clases')}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="titulo text-[34px]">{t('pantallas.clases')}</h1>
+        {/* F7-12: los resultados de los atletas, por día y WOD. */}
+        <Link
+          to={rutasAdmin.resultados(slug)}
+          className="flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold hover:bg-accent"
+        >
+          <Trophy aria-hidden className="size-4 text-primary" />
+          {t('resultadosDia.boton')}
+        </Link>
+      </div>
 
       <div className="grid grid-cols-3 gap-2" role="tablist" aria-label={t('pantallas.clases')}>
         {PESTANAS.map((p) => (

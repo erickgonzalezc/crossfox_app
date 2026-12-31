@@ -8,6 +8,7 @@ import { Movimientos } from '@/paginas/admin/movimientos'
 import { Biblioteca } from '@/paginas/admin/biblioteca'
 import { Ciclos, DetalleCiclo } from '@/paginas/admin/ciclos'
 import { Planes } from '@/paginas/admin/planes'
+import { ResultadosDelDia } from '@/paginas/admin/resultados-dia'
 import { PagosAdmin } from '@/paginas/admin/pagos'
 import { Atletas } from '@/paginas/admin/atletas'
 import { Gestion } from '@/paginas/admin/gestion'
@@ -83,6 +84,7 @@ export const router = createBrowserRouter([
                       { index: true, Component: PanelAdmin },
                       { path: 'management', Component: Gestion },
                       { path: 'classes', Component: Clases },
+                      { path: 'classes/results', Component: ResultadosDelDia },
                       { path: 'wod', Component: EditorWod },
                       { path: 'wod/movements', Component: Movimientos },
                       { path: 'wod/library', Component: Biblioteca },
