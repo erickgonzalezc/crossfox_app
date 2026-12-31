@@ -10,28 +10,25 @@ import { supabase } from '@/lib/supabase'
 import { useGym } from '@/rutas/contexto-gym'
 import { rutasAdmin } from '@/rutas/rutas'
 import { useMembresia } from '@/sesion/contexto-membresia'
-import { useUnidadBox } from '@/wod/unidad-box'
 import { VistaWod } from '@/wod/vista-wod'
 import { COLUMNAS_WOD, type Wod } from '@/wod/wod'
-
-import { FormularioWod } from './formulario-wod'
 
 /**
  * F4-07: la biblioteca de WOD del gym. Son WOD sin fecha, que el atleta no ve
  * (la política de wods), para usar en cualquier día con copiar_wod(): los
  * benchmarks, los favoritos del coach o los que se repiten en cada ciclo.
+ *
+ * Crear y editar se hacen en la página del formulario (EscribirWod).
  */
 export function Biblioteca() {
   const { t } = useTranslation()
-  const { gymId, roles } = useMembresia()
-  const admin = roles.includes('admin')
+  const { gymId } = useMembresia()
   const { slug } = useGym()
-  const unidadBox = useUnidadBox(gymId)
+  const navegar = useNavigate()
   const [wods, setWods] = useState<Wod[] | null>(null)
   const [error, setError] = useState(false)
-  const [recargas, setRecargas] = useState(0)
-  /** El id del WOD que se edita, el que se usa en una fecha ('usar:<id>'), 'nuevo' o nada. */
-  const [abierto, setAbierto] = useState<string | null>(null)
+  /** El WOD que se está usando en una fecha. */
+  const [usando, setUsando] = useState<string | null>(null)
 
   useEffect(() => {
     let vigente = true
@@ -49,12 +46,7 @@ export function Biblioteca() {
     return () => {
       vigente = false
     }
-  }, [gymId, recargas])
-
-  const alTerminar = (cambio: boolean) => {
-    setAbierto(null)
-    if (cambio) setRecargas((n) => n + 1)
-  }
+  }, [gymId])
 
   if (error) return <Aviso tipo="error">{t('biblioteca.errorCarga')}</Aviso>
 
@@ -72,62 +64,44 @@ export function Biblioteca() {
         <p className="text-sm text-muted-foreground">{t('biblioteca.detalle')}</p>
       </div>
 
-      {abierto === 'nuevo' ? (
-        <FormularioWod
-          biblioteca
-          fecha=""
-          tipos={[]}
-          usados={new Set()}
-          admin={admin}
-          unidadBox={unidadBox}
-          alTerminar={alTerminar}
-        />
-      ) : (
-        <Button className="h-11 self-start rounded-xl font-bold" onClick={() => setAbierto('nuevo')}>
-          <Plus aria-hidden />
-          {t('biblioteca.nuevo')}
-        </Button>
-      )}
+      <Button
+        className="h-11 self-start rounded-xl font-bold"
+        onClick={() => navegar(rutasAdmin.escribirWod(slug, { library: '1' }))}
+      >
+        <Plus aria-hidden />
+        {t('biblioteca.nuevo')}
+      </Button>
 
       {wods && wods.length === 0 && (
         <p className="rounded-2xl border border-dashed p-5 text-sm text-muted-foreground">{t('biblioteca.vacia')}</p>
       )}
 
       <ul className="flex flex-col gap-3">
-        {(wods ?? []).map((w) =>
-          abierto === w.id ? (
-            <li key={w.id}>
-              <FormularioWod
-                biblioteca
-                wod={w}
-                fecha=""
-                tipos={[]}
-                usados={new Set()}
-                admin={admin}
-                unidadBox={unidadBox}
-                alTerminar={alTerminar}
-              />
-            </li>
-          ) : (
-            <li key={w.id} className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
-              <VistaWod wod={w} paraQuien={t('editorWod.deBiblioteca')} />
-              {abierto === `usar:${w.id}` ? (
-                <UsarEnFecha wod={w} cancelar={() => setAbierto(null)} />
-              ) : (
-                <div className="flex flex-wrap gap-2">
-                  <Button className="h-10 rounded-xl" onClick={() => setAbierto(`usar:${w.id}`)}>
+        {(wods ?? []).map((w) => (
+          <li key={w.id} className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
+            <VistaWod
+              wod={w}
+              paraQuien={t('editorWod.deBiblioteca')}
+              acciones={
+                <>
+                  <Button className="h-9 rounded-lg" onClick={() => setUsando(usando === w.id ? null : w.id)}>
                     <CalendarPlus aria-hidden />
                     {t('biblioteca.usar')}
                   </Button>
-                  <Button variant="outline" className="h-10 rounded-xl" onClick={() => setAbierto(w.id)}>
+                  <Button
+                    variant="outline"
+                    className="h-9 rounded-lg"
+                    onClick={() => navegar(rutasAdmin.escribirWod(slug, { id: w.id }))}
+                  >
                     <Pencil aria-hidden />
                     {t('editorWod.editar')}
                   </Button>
-                </div>
-              )}
-            </li>
-          ),
-        )}
+                </>
+              }
+            />
+            {usando === w.id && <UsarEnFecha wod={w} cancelar={() => setUsando(null)} />}
+          </li>
+        ))}
       </ul>
     </section>
   )
