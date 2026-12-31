@@ -17,7 +17,7 @@ import { Resumen } from './resumen'
 import { SolicitudesDatos } from './solicitudes-datos'
 
 /**
- * /{gym}/admin/gestion (F6-13). Lo que el admin atiende fuera de las clases:
+ * /{gym}/admin/management (F6-13). Lo que el admin atiende fuera de las clases:
  * el resumen del mes (F6-01), los pagos por revisar, los anuncios (F6-08), las solicitudes de datos, las penalizaciones por
  * no-show (F6-14) y el enlace de registro, cada uno en su pestaña (F6-15).
  * El coach no la ve en el menú; si llega por la dirección, ve el aviso.

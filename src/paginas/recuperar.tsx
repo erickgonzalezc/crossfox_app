@@ -6,7 +6,7 @@ import { useGym } from '@/rutas/contexto-gym'
 import { rutasAtleta } from '@/rutas/rutas'
 
 /**
- * /{gym}/recuperar (F1-18): la versión de prueba no envía correos. Quien
+ * /{gym}/forgot-password (F1-18): la versión de prueba no envía correos. Quien
  * olvidó su contraseña le pide al admin del gym una temporal, y al entrar
  * con ella la app le pide poner la suya.
  */

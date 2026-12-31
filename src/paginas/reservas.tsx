@@ -52,7 +52,7 @@ const CORTE_POR_DEFECTO = 15
 const APERTURA_POR_DEFECTO = 0
 
 /**
- * /{gym}/reservas (F3-07): la semana del atleta, de lunes a domingo. Ve las
+ * /{gym}/bookings (F3-07): la semana del atleta, de lunes a domingo. Ve las
  * clases de cada día, los lugares que quedan, y reserva o cancela. Las reglas
  * las aplica la base (reservar_clase, cancelar_reserva); aquí solo se muestra
  * lo que va a pasar y, si la base dice que no, por qué.

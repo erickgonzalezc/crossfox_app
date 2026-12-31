@@ -13,9 +13,9 @@ import { guardarInvitacion, olvidarInvitacion, verInvitacion, type InvitacionPub
 type Carga = { estado: 'cargando' } | { estado: 'lista'; invitacion: InvitacionPublica } | { estado: 'no-sirve' }
 
 /**
- * /{gym}/invitacion?token=...: el enlace que el admin envía a un coach (F1-04).
+ * /{gym}/invite?token=...: el enlace que el admin envía a un coach (F1-04).
  * Sin sesión, guarda el token y ofrece crear la cuenta o entrar; al entrar,
- * /entrar acepta la invitación. Con sesión, se acepta aquí mismo.
+ * /login acepta la invitación. Con sesión, se acepta aquí mismo.
  */
 export function Invitacion() {
   const { t } = useTranslation()
@@ -76,7 +76,7 @@ export function Invitacion() {
       return
     }
     olvidarInvitacion(gym.slug)
-    // /entrar carga la membresía nueva y lleva a la sección que corresponde.
+    // /login carga la membresía nueva y lleva a la sección que corresponde.
     void navegar(rutasAtleta.entrar(gym.slug), { replace: true })
   }
 

@@ -12,7 +12,7 @@ import { useSesion } from '@/sesion/contexto-sesion'
 import { CLAVE_MINIMA, errorAuth, type ErrorAuth } from '@/sesion/errores-auth'
 
 /**
- * /{gym}/nueva-clave: pone una contraseña nueva. Llega aquí quien ya tiene
+ * /{gym}/new-password: pone una contraseña nueva. Llega aquí quien ya tiene
  * sesión y la quiere cambiar desde su perfil, y quien entró con una
  * contraseña temporal del admin (F1-18): a esa persona la app no la deja
  * usar nada más hasta que ponga la suya.

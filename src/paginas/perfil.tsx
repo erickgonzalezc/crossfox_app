@@ -21,7 +21,7 @@ type Carga =
   | { estado: 'listo'; datos: Datos; fotoPath: string | null }
   | { estado: 'error' }
 
-/** /{gym}/perfil: el atleta ve y edita sus datos básicos y su foto en este gym. */
+/** /{gym}/profile: el atleta ve y edita sus datos básicos y su foto en este gym. */
 export function Perfil() {
   const { t } = useTranslation()
   const gym = useGym()

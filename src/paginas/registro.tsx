@@ -20,7 +20,7 @@ type Codigo =
 const normalizar = (codigo: string) => codigo.replace(/\s/g, '').toUpperCase()
 
 /**
- * /{gym}/registro: crea la cuenta, solo con el código vigente del gym (F1-11).
+ * /{gym}/signup: crea la cuenta, solo con el código vigente del gym (F1-11).
  * El enlace que comparte el admin trae el código (?codigo=...); sin él, la
  * pantalla lo pide primero. Supabase envía un correo de confirmación (o, si
  * la confirmación está apagada, abre la sesión de una vez); al entrar por
@@ -30,7 +30,7 @@ export function Registro() {
   const gym = useGym()
   const sesion = useSesion()
   const [parametros] = useSearchParams()
-  const codigoEnlace = normalizar(parametros.get('codigo') ?? '')
+  const codigoEnlace = normalizar(parametros.get('code') ?? '')
   // Con una invitación de coach guardada (F1-04) no hace falta el código del gym.
   const [invitacion] = useState(() => leerInvitacion(gym.slug))
   const [codigo, setCodigo] = useState<Codigo>(

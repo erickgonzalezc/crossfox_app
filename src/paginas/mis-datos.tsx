@@ -14,7 +14,7 @@ import { useMembresia } from '@/sesion/contexto-membresia'
 type Solicitud = { estado: 'pendiente' | 'resuelta' | 'rechazada'; creada_en: string; motivo_rechazo: string | null }
 
 /**
- * /{gym}/perfil/datos (F1-17): el atleta descarga todos sus datos en este gym
+ * /{gym}/profile/personal-info (F1-17): el atleta descarga todos sus datos en este gym
  * y puede pedir que los borren. La eliminación la resuelve el admin.
  */
 export function MisDatos() {

@@ -25,7 +25,7 @@ const FECHA = /^\d{4}-\d{2}-\d{2}$/
  * distinto por tipo de clase. Los atletas lo ven desde ese día (F4-03, en la
  * base); el staff los ve todos. Solo el admin borra.
  *
- * F4-07: con ?fecha= abre ese día y con ?ciclo= los WOD nuevos de las fechas
+ * F4-07: con ?date= abre ese día y con ?cycle= los WOD nuevos de las fechas
  * del ciclo quedan en él (así llega desde la pantalla del ciclo).
  */
 export function EditorWod() {
@@ -36,10 +36,10 @@ export function EditorWod() {
   const [parametros] = useSearchParams()
   const [hoy] = useState(fechaHoy)
   const [dia, setDia] = useState(() => {
-    const f = parametros.get('fecha')
+    const f = parametros.get('date')
     return f && FECHA.test(f) ? f : hoy
   })
-  const cicloId = parametros.get('ciclo')
+  const cicloId = parametros.get('cycle')
   const [ciclo, setCiclo] = useState<CicloRango | null>(null)
   const [aviso, setAviso] = useState<'biblioteca' | 'error' | null>(null)
   const [wods, setWods] = useState<Wod[] | null>(null)
