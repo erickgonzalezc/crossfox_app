@@ -14,15 +14,16 @@ import { AnunciosAdmin } from './anuncios-admin'
 import { AvisoPagosPendientes } from './pagos'
 import { Penalizaciones } from './penalizaciones'
 import { Resumen } from './resumen'
+import { Retencion } from './retencion'
 import { SolicitudesDatos } from './solicitudes-datos'
 
 /**
  * /{gym}/admin/management (F6-13). Lo que el admin atiende fuera de las clases:
- * el resumen del mes (F6-01), los pagos por revisar, los anuncios (F6-08), las solicitudes de datos, las penalizaciones por
+ * el resumen del mes (F6-01), la retención por cohorte (F6-10), los pagos por revisar, los anuncios (F6-08), las solicitudes de datos, las penalizaciones por
  * no-show (F6-14) y el enlace de registro, cada uno en su pestaña (F6-15).
  * El coach no la ve en el menú; si llega por la dirección, ve el aviso.
  */
-const PESTANAS = ['resumen', 'pagos', 'anuncios', 'penalizaciones', 'datos', 'registro'] as const
+const PESTANAS = ['resumen', 'retencion', 'pagos', 'anuncios', 'penalizaciones', 'datos', 'registro'] as const
 type Pestana = (typeof PESTANAS)[number]
 
 export function Gestion() {
@@ -57,6 +58,7 @@ export function Gestion() {
       </div>
 
       {pestana === 'resumen' && <Resumen />}
+      {pestana === 'retencion' && <Retencion />}
       {pestana === 'pagos' && <AvisoPagosPendientes />}
       {pestana === 'anuncios' && <AnunciosAdmin />}
       {pestana === 'penalizaciones' && <Penalizaciones />}
