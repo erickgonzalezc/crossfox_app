@@ -331,22 +331,27 @@ export function EditorWod() {
                       />
                     </li>
                   ) : (
-                    <li key={w.id} className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
-                      <VistaWod wod={w} paraQuien={nombreTipo(w.tipo_clase_id)} />
-                      <div className="flex flex-wrap gap-2">
-                        <Button variant="outline" className="h-10 rounded-xl" onClick={() => setAbierto(w.id)}>
-                          <Pencil aria-hidden />
-                          {t('editorWod.editar')}
-                        </Button>
-                        <Button variant="outline" className="h-10 rounded-xl" onClick={() => duplicar(w)}>
-                          <Copy aria-hidden />
-                          {t('editorWod.duplicar')}
-                        </Button>
-                        <Button variant="ghost" className="h-10 rounded-xl" onClick={() => void aBiblioteca(w)}>
-                          <BookmarkPlus aria-hidden />
-                          {t('editorWod.aBiblioteca')}
-                        </Button>
-                      </div>
+                    <li key={w.id} className="rounded-2xl border bg-card p-4">
+                      <VistaWod
+                        wod={w}
+                        paraQuien={nombreTipo(w.tipo_clase_id)}
+                        acciones={
+                          <>
+                            <Button variant="outline" className="h-9 rounded-lg" onClick={() => setAbierto(w.id)}>
+                              <Pencil aria-hidden />
+                              {t('editorWod.editar')}
+                            </Button>
+                            <Button variant="outline" className="h-9 rounded-lg" onClick={() => duplicar(w)}>
+                              <Copy aria-hidden />
+                              {t('editorWod.duplicar')}
+                            </Button>
+                            <Button variant="ghost" className="h-9 rounded-lg" onClick={() => void aBiblioteca(w)}>
+                              <BookmarkPlus aria-hidden />
+                              {t('editorWod.aBiblioteca')}
+                            </Button>
+                          </>
+                        }
+                      />
                     </li>
                   ),
                 )}
@@ -493,18 +498,23 @@ export function EditorWod() {
                   alTerminar={alTerminar}
                 />
               ) : visto.wod ? (
-                <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
-                  <VistaWod wod={visto.wod} paraQuien={t('programa.de', { nombre: visto.atleta.nombre })} />
-                  <div className="flex flex-wrap gap-2">
-                    <Button variant="outline" className="h-10 rounded-xl" onClick={() => setAbierto(visto.wod!.id)}>
-                      <Pencil aria-hidden />
-                      {t('editorWod.editar')}
-                    </Button>
-                    <Button variant="outline" className="h-10 rounded-xl" onClick={() => duplicar(visto.wod!)}>
-                      <Copy aria-hidden />
-                      {t('editorWod.duplicar')}
-                    </Button>
-                  </div>
+                <div className="rounded-2xl border bg-card p-4">
+                  <VistaWod
+                    wod={visto.wod}
+                    paraQuien={t('programa.de', { nombre: visto.atleta.nombre })}
+                    acciones={
+                      <>
+                        <Button variant="outline" className="h-9 rounded-lg" onClick={() => setAbierto(visto.wod!.id)}>
+                          <Pencil aria-hidden />
+                          {t('editorWod.editar')}
+                        </Button>
+                        <Button variant="outline" className="h-9 rounded-lg" onClick={() => duplicar(visto.wod!)}>
+                          <Copy aria-hidden />
+                          {t('editorWod.duplicar')}
+                        </Button>
+                      </>
+                    }
+                  />
                 </div>
               ) : (
                 <div className="flex flex-col gap-3 rounded-2xl border border-dashed p-4">
