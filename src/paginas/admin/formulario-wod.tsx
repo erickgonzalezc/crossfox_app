@@ -41,7 +41,9 @@ const MAX_ANTERIORES = 60
  * El formulario del WOD (F4-02): crear, editar, duplicar (F4-05) o guardar en
  * la biblioteca (F4-07), con sus movimientos del catálogo (F4-06).
  *
- * F4-10: con atleta, es su WOD personal: sin tipo de clase ni ciclo.
+ * F4-10: con atleta, es su WOD personal: sin tipo de clase ni ciclo. Un WOD
+ * nuevo puede ser para las clases o para un atleta con programa personal: se
+ * elige en "Para", en el mismo lugar que el tipo de clase.
  */
 export function FormularioWod({
   wod,
@@ -53,7 +55,8 @@ export function FormularioWod({
   unidadBox,
   biblioteca = false,
   ciclo = null,
-  atleta = null,
+  atleta: atletaInicial = null,
+  atletasLibres = [],
   alTerminar,
 }: {
   /** El WOD que se edita. */
@@ -71,13 +74,23 @@ export function FormularioWod({
   biblioteca?: boolean
   /** F4-07: si la fecha cae en este ciclo, el WOD queda en él. */
   ciclo?: CicloRango | null
-  /** F4-10: el WOD personal de este atleta. */
+  /** F4-10: el WOD personal de este atleta (en uno nuevo, el elegido al abrir). */
   atleta?: AtletaPrograma | null
+  /** F4-10: los atletas con programa personal que todavía no tienen su WOD ese día. */
+  atletasLibres?: AtletaPrograma[]
   alTerminar: (cambio: boolean, fecha?: string) => void
 }) {
   const { t } = useTranslation()
   const { gymId } = useMembresia()
   const fuente = wod ?? base
+  // F4-10: solo un WOD nuevo elige para quién es; uno guardado o una copia no
+  // cambian de atleta (miembro_id no se edita).
+  const eligeAtleta = !wod && !base
+  const opcionesAtleta =
+    atletaInicial && !atletasLibres.some((a) => a.id === atletaInicial.id) ? [atletaInicial, ...atletasLibres] : atletasLibres
+  const [atletaId, setAtletaId] = useState(atletaInicial?.id ?? '')
+  const atleta = opcionesAtleta.find((a) => a.id === atletaId) ?? null
+  const atletaElegido = atleta?.id ?? null
   // Por defecto, "todas las clases" si está libre; si no, el primer tipo libre.
   const libre = (id: string | null) => !usados.has(id) || id === (wod?.tipo_clase_id ?? undefined)
   const tipoInicial =
@@ -133,14 +146,14 @@ export function FormularioWod({
       .from('wods')
       .select(COLUMNAS_WOD)
       .eq('gym_id', gymId)
-      .or(atleta ? `miembro_id.is.null,miembro_id.eq.${atleta.id}` : 'miembro_id.is.null')
+      .or(atletaElegido ? `miembro_id.is.null,miembro_id.eq.${atletaElegido}` : 'miembro_id.is.null')
       .order('fecha', { ascending: false })
       .limit(MAX_ANTERIORES)
       .then(({ data }) => vigente && setAnteriores(data ?? []))
     return () => {
       vigente = false
     }
-  }, [gymId, wod, base, atleta])
+  }, [gymId, wod, base, atletaElegido])
 
   const copiarDe = (id: string) => {
     const w = anteriores?.find((x) => x.id === id)
@@ -267,24 +280,40 @@ export function FormularioWod({
       {!biblioteca && (
       <div className="grid gap-3 sm:grid-cols-2">
         <Campo etiqueta={t('editorWod.fecha')} type="date" required value={fecha} onChange={(e) => setFecha(e.target.value)} />
-        {!atleta && (
+        {(eligeAtleta || !atleta) && (
         <label className="flex flex-col gap-1.5 text-sm font-semibold">
           {t('editorWod.para')}
           <select
-            value={tipoId}
-            onChange={(e) => setTipoId(e.target.value)}
+            value={atleta ? `atleta:${atleta.id}` : tipoId}
+            onChange={(e) => {
+              const v = e.target.value
+              if (v.startsWith('atleta:')) return setAtletaId(v.slice('atleta:'.length))
+              setAtletaId('')
+              setTipoId(v)
+            }}
             className="h-11 rounded-[10px] border bg-background px-3 text-[15px] font-normal"
           >
-            <option value="" disabled={!libre(null) && fecha === fechaInicial}>
-              {t('editorWod.todasLasClases')}
-            </option>
-            {tipos
-              .filter((x) => x.activo || x.id === wod?.tipo_clase_id)
-              .map((x) => (
-                <option key={x.id} value={x.id} disabled={!libre(x.id) && fecha === fechaInicial}>
-                  {x.nombre}
-                </option>
-              ))}
+            <optgroup label={t('programa.grupoClases')}>
+              <option value="" disabled={!libre(null) && fecha === fechaInicial}>
+                {t('editorWod.todasLasClases')}
+              </option>
+              {tipos
+                .filter((x) => x.activo || x.id === wod?.tipo_clase_id)
+                .map((x) => (
+                  <option key={x.id} value={x.id} disabled={!libre(x.id) && fecha === fechaInicial}>
+                    {x.nombre}
+                  </option>
+                ))}
+            </optgroup>
+            {eligeAtleta && opcionesAtleta.length > 0 && (
+              <optgroup label={t('programa.grupoProgramas')}>
+                {opcionesAtleta.map((a) => (
+                  <option key={a.id} value={`atleta:${a.id}`}>
+                    {a.nombre}
+                  </option>
+                ))}
+              </optgroup>
+            )}
           </select>
         </label>
         )}

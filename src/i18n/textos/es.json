@@ -1381,12 +1381,13 @@
     "tabClases": "Clases",
     "tabProgramas": "Programas",
     "queEditar": "Qué WOD editar",
-    "queVer": "Qué WOD ver",
-    "miPrograma": "Mi programa",
-    "clase": "Clase",
     "todos": "Todos los programas",
     "listo": "Listo",
     "falta": "Falta",
-    "listos": "{{listos}} de {{total}} programas listos para este día"
+    "listos": "{{listos}} de {{total}} programas listos para este día",
+    "grupoClases": "Clases",
+    "grupoProgramas": "Programa personal",
+    "nuevoWod": "Nuevo WOD",
+    "nuevo": "Nuevo programa personal"
   }
 }
