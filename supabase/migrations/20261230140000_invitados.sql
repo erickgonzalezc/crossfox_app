@@ -40,6 +40,7 @@ create index invitados_sesion_idx on public.invitados (sesion_id, estado);
 create index invitados_gym_idx on public.invitados (gym_id, creado_en desc);
 
 alter table public.invitados enable row level security;
+revoke all on public.invitados from public, anon, authenticated;
 grant select on public.invitados to authenticated;
 
 create policy "el staff ve a los invitados de su gym"
