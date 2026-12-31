@@ -1,25 +1,28 @@
-import { ChevronDown, ChevronUp } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+
+import { Pestanas } from '@/components/pestanas'
 
 import type { WodGuardado } from './sin-senal'
 import { MiResultado } from './mi-resultado'
 import { VistaWod } from './vista-wod'
 import type { Wod } from './wod'
 
+type Vista = 'programa' | 'clase'
+
 /**
  * Los WOD de un día para el atleta: primero el de la clase que reservó, luego
  * el de todas las clases y luego los de los demás tipos (F4-04).
  *
- * F4-10: si el atleta tiene programa personal ese día, va el suyo ("Tu
- * programa") y los de las clases quedan detrás de un botón, por si los quiere ver.
+ * F4-10: si el atleta tiene programa personal ese día, arriba elige entre "Mi
+ * programa" (abierto al entrar) y "Clase", y ve uno a la vez.
  *
  * Con conResultado, bajo cada WOD va "Mi resultado" (F7-01). La copia sin
  * señal no lo lleva: anotar necesita la base.
  */
 export function ListaWods({ datos, conResultado = false }: { datos: WodGuardado; conResultado?: boolean }) {
   const { t } = useTranslation()
-  const [verClases, setVerClases] = useState(false)
+  const [vista, setVista] = useState<Vista>('programa')
   const tipos = new Map(datos.tipos)
   const misTipos = new Set(datos.misTipos)
   const orden = (w: Wod) => (w.tipo_clase_id && misTipos.has(w.tipo_clase_id) ? 0 : w.tipo_clase_id ? 2 : 1)
@@ -36,24 +39,22 @@ export function ListaWods({ datos, conResultado = false }: { datos: WodGuardado;
   )
 
   if (personales.length === 0) return generales.map((w) => tarjeta(w, paraQuien(w)))
+  if (generales.length === 0) return personales.map((w) => tarjeta(w, t('programa.tuPrograma')))
 
   return (
     <>
-      {personales.map((w) => tarjeta(w, t('programa.tuPrograma')))}
-      {generales.length > 0 && (
-        <>
-          <button
-            type="button"
-            aria-expanded={verClases}
-            onClick={() => setVerClases((v) => !v)}
-            className="flex items-center gap-1.5 self-center text-sm font-semibold text-primary"
-          >
-            {verClases ? <ChevronUp aria-hidden className="size-4" /> : <ChevronDown aria-hidden className="size-4" />}
-            {t(verClases ? 'programa.ocultarClases' : 'programa.verClases')}
-          </button>
-          {verClases && generales.map((w) => tarjeta(w, paraQuien(w)))}
-        </>
-      )}
+      <Pestanas
+        etiqueta={t('programa.queVer')}
+        valor={vista}
+        alCambiar={setVista}
+        opciones={[
+          { valor: 'programa', texto: t('programa.miPrograma') },
+          { valor: 'clase', texto: t('programa.clase') },
+        ]}
+      />
+      {vista === 'programa'
+        ? personales.map((w) => tarjeta(w, t('programa.tuPrograma')))
+        : generales.map((w) => tarjeta(w, paraQuien(w)))}
     </>
   )
 }

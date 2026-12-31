@@ -1370,10 +1370,6 @@
   },
   "programa": {
     "tuPrograma": "Tu programa",
-    "verClases": "Ver el WOD de las clases",
-    "ocultarClases": "Ocultar el WOD de las clases",
-    "titulo": "Programas personales",
-    "detalle": "Atletas con un plan que incluye programa personal. Cada uno ve solo el suyo, en lugar del WOD de las clases.",
     "de": "Programa de {{nombre}}",
     "sinPlan": "Sin plan con programa este día",
     "sinWod": "Todavía no tiene su programa de este día.",
@@ -1382,10 +1378,15 @@
     "editarTitulo": "Editar el programa de {{nombre}}",
     "soloLoVe": "Solo {{nombre}} lo ve, desde ese día. Los demás atletas ven el WOD de las clases.",
     "repetido": "Ese día este atleta ya tiene su programa. Edita el que ya existe o elige otro día.",
-    "elegirAtleta_one": "Atleta ({{count}} con programa)",
-    "elegirAtleta_other": "Atleta ({{count}} con programa)",
-    "conWod": "listo",
-    "pendiente": "falta su programa",
-    "listos": "{{listos}} de {{total}} ya tienen su programa de este día."
+    "tabClases": "Clases",
+    "tabProgramas": "Programas",
+    "queEditar": "Qué WOD editar",
+    "queVer": "Qué WOD ver",
+    "miPrograma": "Mi programa",
+    "clase": "Clase",
+    "todos": "Todos los programas",
+    "listo": "Listo",
+    "falta": "Falta",
+    "listos": "{{listos}} de {{total}} programas listos para este día"
   }
 }
