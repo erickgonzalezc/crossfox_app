@@ -158,7 +158,7 @@ El `(select ...)` alrededor de cada función no es decorativo: hace que Postgres
 | `reacciones` | L, C, B propio | L, C, B propio | L, C, B |
 | `notas_coach` | — | L, C, E | L, C, E, B |
 
-- **Resultados (F7-01 a F7-03):** nadie escribe la tabla directo. El atleta guarda o corrige el suyo con `guardar_resultado()` (uno por WOD, solo de WOD de hoy o anteriores) y lo borra con `borrar_resultado()`; el admin también puede borrar uno de su gym, y eso queda en la auditoría. Coach y admin leen los resultados de su gym; un atleta nunca lee los de otro. Entran en "descargar mis datos" y se borran al aprobar la eliminación de la cuenta. F7-05: en la lista de cada clase ya empezada, el staff ve los resultados de sus atletas en el WOD de la clase, ordenados como en la pizarra (Rx primero). No hizo falta cambiar la base: es la misma lectura.
+- **Resultados (F7-01 a F7-03):** nadie escribe la tabla directo. El atleta guarda o corrige el suyo con `guardar_resultado()` (uno por WOD, solo de WOD de hoy o anteriores) y lo borra con `borrar_resultado()`; el admin también puede borrar uno de su gym, y eso queda en la auditoría. Coach y admin leen los resultados de su gym; un atleta nunca lee los de otro. Entran en "descargar mis datos" y se borran al aprobar la eliminación de la cuenta. F7-05 y F7-12: el staff ve los resultados en Clases → Resultados, por día y por cada WOD, ordenados como en la pizarra (Rx primero). No hizo falta cambiar la base: es la misma lectura.
 - **Publicar un resultado** exige el consentimiento `publicar_resultados` vigente del atleta. La política de `insert` lo comprueba.
 
 ### Auditoría

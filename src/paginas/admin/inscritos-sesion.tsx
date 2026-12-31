@@ -12,7 +12,6 @@ import { useMembresia } from '@/sesion/contexto-membresia'
 
 import { InvitadosSesion, type Invitado } from './invitados-sesion'
 import { NO_SHOW_HORAS_POR_DEFECTO } from './no-show'
-import { ResultadosClase } from './resultados-clase'
 
 /** F5-11: lo que el coach debe saber de un atleta en clase (alertas_sesion). */
 type Alerta = { alerta: string | null; tiene_lesiones: boolean; tiene_condiciones: boolean }
@@ -51,9 +50,6 @@ const normalizar = (texto: string) =>
  * F5-01: desde 15 minutos antes de la clase, el staff pasa lista: asistió o
  * no vino. Un no-show penaliza al atleta ese día (F5-03, en la base). Lo que
  * nadie marca pasa solo a no-show unas horas después del inicio (F5-02).
- *
- * F7-05: ya empezada la clase, debajo van los resultados que anotaron sus
- * atletas (los que no faltaron).
  */
 export function InscritosSesion({
   sesion,
@@ -336,16 +332,6 @@ export function InscritosSesion({
           alCambiar()
         }}
       />
-      {!cancelada && ahora >= inicio && ocupan.length > 0 && (
-        <ResultadosClase
-          sesionId={sesion.id}
-          nombres={
-            new Map(
-              ocupan.filter((r) => r.estado !== 'no_show').map((r) => [r.miembro_id, nombreCompleto(porId.get(r.miembro_id))]),
-            )
-          }
-        />
-      )}
       {pasaLista && ocupan.some((r) => r.estado === 'no_show') && (
         <p className="text-xs text-muted-foreground">{t('inscritos.noVinoAyuda')}</p>
       )}

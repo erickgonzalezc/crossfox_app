@@ -26,6 +26,7 @@ Toda la app vive en **un solo dominio**, y el gym va en la primera parte de la U
 | `/{gym}/admin` | Admin | Hoy: las clases del día, quién va, reservar para mí y a nombre de un atleta, invitados de prueba | F3-09, F6-11 |
 | `/{gym}/admin/management` | Admin (solo rol admin) | Gestión: resumen del mes, pagos por revisar, anuncios, penalizaciones, solicitudes de datos y enlace de registro | F6-13, F6-01 |
 | `/{gym}/admin/classes` | Admin | Plantillas y sesiones | F3-01 |
+| `/{gym}/admin/classes/results` | Coach, admin | Resultados de un día por WOD (`?date=...`) | F7-12 |
 | `/{gym}/admin/wod` | Admin | Editor de WOD (`?date=...&cycle=...`); también `/movements`, `/library` y `/cycles` | F4-02 |
 | `/{gym}/admin/equipment` | Admin | Equipamiento del box | F4-09 |
 | `/{gym}/admin/athletes` | Admin | Lista de atletas (`?filter=expiring`, `not-coming`...) | F6-02, F6-03 |

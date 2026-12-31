@@ -45,6 +45,8 @@ export const rutasAdmin = {
   gestion: (gym: string) => `/${gym}/admin/management`,
   /** F2-16: con 'ajustes' abre la pestaña de ajustes (?tab=settings), donde están los tipos de clase. */
   clases: (gym: string, pestana?: 'ajustes') => `/${gym}/admin/classes${pestana ? '?tab=settings' : ''}`,
+  /** F7-12: los resultados de un día, por WOD (?date=; sin fecha, hoy). */
+  resultados: (gym: string, fecha?: string) => `/${gym}/admin/classes/results${fecha ? `?date=${fecha}` : ''}`,
   wod: (gym: string) => `/${gym}/admin/wod`,
   equipamiento: (gym: string) => `/${gym}/admin/equipment`,
   movimientos: (gym: string) => `/${gym}/admin/wod/movements`,

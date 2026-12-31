@@ -1227,9 +1227,13 @@
     "historialVacio": "No results yet. Log one under the WOD of the day.",
     "errorCarga": "Couldn't load your results."
   },
-  "resultadosClase": {
-    "titulo": "Results · {{wod}}",
-    "anotaron": "{{n}} of {{total}} logged their result.",
-    "actualizar": "Refresh results"
+  "resultadosDia": {
+    "boton": "Results",
+    "titulo": "Results",
+    "actualizar": "Refresh results",
+    "errorCarga": "Couldn't load the results.",
+    "sinWod": "There was no WOD that day.",
+    "anotaron_one": "{{count}} result logged",
+    "anotaron_other": "{{count}} results logged"
   }
 }
