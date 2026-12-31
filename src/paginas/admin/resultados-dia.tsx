@@ -1,9 +1,9 @@
-import { CalendarDays, ChevronLeft, ChevronRight, RefreshCw, Trophy } from 'lucide-react'
+import { CalendarDays, Check, ChevronLeft, ChevronRight, Megaphone, RefreshCw, Trophy } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
 
-import { Aviso } from '@/components/formulario'
+import { AreaTexto, Aviso } from '@/components/formulario'
 import { Button } from '@/components/ui/button'
 import { fechaHoy, formatearDiaSemana, sumarDias } from '@/i18n/formato'
 import { supabase } from '@/lib/supabase'
@@ -15,7 +15,9 @@ import type { Formato } from '@/wod/wod'
 
 type WodDia = { id: string; titulo: string; formato: string; unidad_peso: string; tipo_clase_id: string | null }
 type Fila = Resultado & { miembros: { nombre: string; apellidos: string | null } | null }
-type Datos = { wods: WodDia[]; tipos: Map<string, string>; resultados: Fila[] }
+/** F7-07: si el atleta dio permiso para el muro y si ya está publicado. */
+type Publicable = { puede: boolean; publicacion_id: string | null }
+type Datos = { wods: WodDia[]; tipos: Map<string, string>; resultados: Fila[]; publicables: Map<string, Publicable> }
 
 const esFecha = (s: string | null): s is string => !!s && /^\d{4}-\d{2}-\d{2}$/.test(s)
 
@@ -47,7 +49,8 @@ export function ResultadosDelDia() {
         .eq('gym_id', gymId)
         .eq('fecha', dia),
       supabase.from('tipos_clase').select('id, nombre').eq('gym_id', gymId),
-    ]).then(async ([w, tc]) => {
+      supabase.rpc('resultados_publicables', { p_gym_id: gymId, p_fecha: dia }),
+    ]).then(async ([w, tc, pub]) => {
       if (!vigente) return
       if (w.error || tc.error) return setError(true)
       const wods = w.data ?? []
@@ -65,7 +68,13 @@ export function ResultadosDelDia() {
       setError(false)
       // El WOD de todas las clases primero; luego los de cada tipo.
       wods.sort((a, b) => Number(!!a.tipo_clase_id) - Number(!!b.tipo_clase_id))
-      setDatos({ dia, wods, tipos: new Map((tc.data ?? []).map((x) => [x.id, x.nombre])), resultados: r.data ?? [] })
+      setDatos({
+        dia,
+        wods,
+        tipos: new Map((tc.data ?? []).map((x) => [x.id, x.nombre])),
+        resultados: r.data ?? [],
+        publicables: new Map((pub.data ?? []).map((x) => [x.resultado_id, x])),
+      })
     })
     return () => {
       vigente = false
@@ -163,6 +172,8 @@ export function ResultadosDelDia() {
             wod={w}
             paraQuien={w.tipo_clase_id ? (listos.tipos.get(w.tipo_clase_id) ?? '—') : t('editorWod.todasLasClases')}
             resultados={listos.resultados.filter((r) => r.wod_id === w.id)}
+            publicables={listos.publicables}
+            alDestacar={() => setRecargas((n) => n + 1)}
           />
         ))
       )}
@@ -170,8 +181,21 @@ export function ResultadosDelDia() {
   )
 }
 
-function TarjetaWod({ wod, paraQuien, resultados }: { wod: WodDia; paraQuien: string; resultados: Fila[] }) {
+function TarjetaWod({
+  wod,
+  paraQuien,
+  resultados,
+  publicables,
+  alDestacar,
+}: {
+  wod: WodDia
+  paraQuien: string
+  resultados: Fila[]
+  publicables: Map<string, Publicable>
+  alDestacar: () => void
+}) {
   const { t } = useTranslation()
+  const [destacando, setDestacando] = useState<string | null>(null)
   const orden = [...resultados].sort(compararResultados(wod.formato))
 
   return (
@@ -198,10 +222,101 @@ function TarjetaWod({ wod, paraQuien, resultados }: { wod: WodDia; paraQuien: st
                 <span className="text-right">{textoResultado(r, wod.unidad_peso, t)}</span>
               </div>
               {r.notas && <p className="pl-8 text-xs whitespace-pre-line text-muted-foreground">{r.notas}</p>}
+              <EstadoMuro
+                publicable={publicables.get(r.id)}
+                abierto={destacando === r.id}
+                onAbrir={() => setDestacando(r.id)}
+                onCerrar={() => setDestacando(null)}
+                resultadoId={r.id}
+                alDestacar={() => {
+                  setDestacando(null)
+                  alDestacar()
+                }}
+              />
             </li>
           ))}
         </ol>
       )}
     </section>
+  )
+}
+
+/**
+ * F7-07: destacar un resultado en el muro. Solo si el atleta dio permiso
+ * (F7-06); si ya está publicado, se indica. La base vuelve a revisarlo todo.
+ */
+function EstadoMuro({
+  publicable,
+  resultadoId,
+  abierto,
+  onAbrir,
+  onCerrar,
+  alDestacar,
+}: {
+  publicable: Publicable | undefined
+  resultadoId: string
+  abierto: boolean
+  onAbrir: () => void
+  onCerrar: () => void
+  alDestacar: () => void
+}) {
+  const { t } = useTranslation()
+  const { gymId } = useMembresia()
+  const [comentario, setComentario] = useState('')
+  const [ocupado, setOcupado] = useState(false)
+  const [error, setError] = useState(false)
+
+  if (!publicable) return null
+  if (publicable.publicacion_id)
+    return (
+      <span className="flex items-center gap-1 pl-8 text-xs text-exito">
+        <Check aria-hidden className="size-3.5" />
+        {t('muro.enElMuro')}
+      </span>
+    )
+  if (!publicable.puede) return <span className="pl-8 text-xs text-muted-foreground">{t('muro.sinPermiso')}</span>
+
+  async function destacar() {
+    setOcupado(true)
+    setError(false)
+    const { error: e } = await supabase.rpc('publicar_en_muro', {
+      p_gym_id: gymId,
+      p_tipo: 'resultado',
+      p_cuerpo: comentario.trim(),
+      p_resultado_id: resultadoId,
+    })
+    setOcupado(false)
+    if (e) return setError(true)
+    setComentario('')
+    alDestacar()
+  }
+
+  if (!abierto)
+    return (
+      <button type="button" onClick={onAbrir} className="flex items-center gap-1 self-start pl-8 text-xs font-semibold text-primary">
+        <Megaphone aria-hidden className="size-3.5" />
+        {t('muro.destacar')}
+      </button>
+    )
+
+  return (
+    <div className="mt-1 flex flex-col gap-2 pl-8">
+      <AreaTexto
+        etiqueta={t('muro.comentario')}
+        maxLength={500}
+        rows={2}
+        value={comentario}
+        onChange={(e) => setComentario(e.target.value)}
+      />
+      {error && <Aviso tipo="error">{t('muro.errorDestacar')}</Aviso>}
+      <div className="flex gap-2">
+        <Button className="h-9 rounded-lg" disabled={ocupado} aria-busy={ocupado} onClick={() => void destacar()}>
+          {t('muro.destacar')}
+        </Button>
+        <Button variant="outline" className="h-9 rounded-lg" onClick={onCerrar}>
+          {t('muro.cancelar')}
+        </Button>
+      </div>
+    </div>
   )
 }

@@ -2101,6 +2101,18 @@ export type Database = {
         Returns: string
       }
       borrar_nota_coach: { Args: { p_nota_id: string }; Returns: undefined }
+      publicar_en_muro: {
+        Args: { p_cuerpo: string; p_fecha_evento?: string; p_gym_id: string; p_resultado_id?: string; p_tipo: string }
+        Returns: string
+      }
+      borrar_publicacion: { Args: { p_publicacion_id: string }; Returns: undefined }
+      ocultar_publicacion: { Args: { p_oculta: boolean; p_publicacion_id: string }; Returns: undefined }
+      reaccionar: { Args: { p_publicacion_id: string; p_tipo: string | null }; Returns: undefined }
+      muro: { Args: { p_antes?: string; p_gym_id: string; p_limite?: number }; Returns: Json }
+      resultados_publicables: {
+        Args: { p_fecha: string; p_gym_id: string }
+        Returns: { publicacion_id: string | null; puede: boolean; resultado_id: string }[]
+      }
       atletas_sin_venir: {
         Args: { p_dias?: number; p_gym_id: string }
         Returns: {

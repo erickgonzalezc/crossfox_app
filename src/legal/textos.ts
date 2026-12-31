@@ -5,7 +5,8 @@
 // Y en privado.version_vigente() con una migración: así todos lo vuelven a
 // aceptar y queda registrado qué versión aceptó cada quien.
 
-export type TipoConsentimiento = 'descargo' | 'datos_salud'
+/** publicar_resultados (F7-06) es opcional: sin él, el staff no destaca sus resultados en el muro. */
+export type TipoConsentimiento = 'descargo' | 'datos_salud' | 'publicar_resultados'
 
 type Idioma = 'es' | 'en'
 
@@ -72,6 +73,33 @@ export const TEXTOS_LEGALES: Record<TipoConsentimiento, Texto> = {
     acepto: {
       es: 'Doy permiso para que {{gym}} guarde y use mis datos de salud como se explica aquí.',
       en: 'I allow {{gym}} to store and use my health data as explained here.',
+    },
+  },
+
+  // F7-06: opcional; sin él, el staff no destaca sus resultados en el muro.
+  publicar_resultados: {
+    version: '2026-12-31',
+    titulo: {
+      es: 'Permiso para publicar tus resultados en el muro',
+      en: 'Permission to post your results on the feed',
+    },
+    parrafos: {
+      es: [
+        'El muro de {{gym}} es un espacio dentro de la app donde coaches y admin comparten noticias, eventos y resultados destacados. Lo ven todos los miembros del gym, y solo ellos.',
+        'Con este permiso, el staff puede destacar en el muro un resultado tuyo de un WOD. Se muestra tu nombre, el WOD, la fecha y tu resultado (tiempo, rondas, peso y si fue Rx o Scaled). Tus notas personales del resultado nunca se muestran. Los demás miembros pueden reaccionar a la publicación.',
+        'Sin este permiso nadie puede publicar tus resultados: siguen siendo privados, solo para ti y el staff.',
+        'Es voluntario y lo puedes retirar cuando quieras desde tu perfil. Al retirarlo se borran del muro los resultados tuyos que ya estaban publicados.',
+      ],
+      en: [
+        'The {{gym}} feed is a space in the app where coaches and admins share news, events and highlighted results. All gym members can see it, and only them.',
+        'With this permission, the staff can highlight one of your WOD results on the feed. It shows your name, the WOD, the date and your result (time, rounds, weight and whether it was Rx or Scaled). Your personal notes on the result are never shown. Other members can react to the post.',
+        'Without this permission nobody can post your results: they stay private, only for you and the staff.',
+        'It is voluntary and you can withdraw it at any time from your profile. Withdrawing it removes from the feed any of your results already posted.',
+      ],
+    },
+    acepto: {
+      es: 'Doy permiso para que {{gym}} publique mis resultados en el muro como se explica aquí.',
+      en: 'I allow {{gym}} to post my results on the feed as explained here.',
     },
   },
 }

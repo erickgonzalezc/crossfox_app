@@ -12,7 +12,7 @@ import { idiomaLegal, TEXTOS_LEGALES, type TipoConsentimiento } from '@/legal/te
 import { useRutasPerfil } from '@/rutas/rutas-perfil'
 import { useMembresia } from '@/sesion/contexto-membresia'
 
-const TIPOS: TipoConsentimiento[] = ['descargo', 'datos_salud']
+const TIPOS: TipoConsentimiento[] = ['descargo', 'datos_salud', 'publicar_resultados']
 
 type Carga = { estado: 'cargando' } | { estado: 'listo'; mios: MisConsentimientos } | { estado: 'error' }
 
@@ -81,7 +81,8 @@ function Aceptado({
     setOcupado(true)
     setError(false)
     try {
-      await revocarConsentimiento(membresia.gymId, 'datos_salud')
+      if (tipo === 'descargo') return
+      await revocarConsentimiento(membresia.gymId, tipo)
       alRevocar()
     } catch {
       setError(true)
@@ -100,7 +101,7 @@ function Aceptado({
         <Button variant="outline" className="h-11 rounded-xl" onClick={() => setVerTexto(!verTexto)}>
           {t(verTexto ? 'consentimientos.ocultarTexto' : 'consentimientos.verTexto')}
         </Button>
-        {tipo === 'datos_salud' && !confirmando && (
+        {tipo !== 'descargo' && !confirmando && (
           <Button variant="ghost" className="h-11 rounded-xl" onClick={() => setConfirmando(true)}>
             {t('consentimientos.revocar')}
           </Button>
@@ -108,7 +109,9 @@ function Aceptado({
       </div>
       {confirmando && (
         <div role="alertdialog" aria-label={t('consentimientos.revocar')} className="flex flex-col gap-3 rounded-xl border border-alerta p-4">
-          <p className="text-sm">{t('consentimientos.revocarConfirmar')}</p>
+          <p className="text-sm">
+            {t(tipo === 'publicar_resultados' ? 'consentimientos.revocarPublicarConfirmar' : 'consentimientos.revocarConfirmar')}
+          </p>
           <div className="flex gap-2">
             <Button variant="destructive" className="h-11 rounded-xl" onClick={() => void revocar()} disabled={ocupado}>
               {t('consentimientos.revocarSi')}

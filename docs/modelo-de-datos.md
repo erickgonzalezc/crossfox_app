@@ -524,8 +524,8 @@ erDiagram
         uuid autor_id FK "coach o admin"
         text tipo "resultado | noticia | evento"
         text cuerpo
-        text imagen_path
-        uuid resultado_id FK
+        date fecha_evento "solo en evento"
+        uuid resultado_id FK "solo en resultado; uno por resultado"
         bool oculta
         uuid oculta_por FK
     }
@@ -533,7 +533,7 @@ erDiagram
         uuid gym_id FK
         uuid publicacion_id PK
         uuid miembro_id PK
-        text tipo
+        text tipo "fuego | fuerza | aplauso"
     }
     notas_coach {
         uuid id PK

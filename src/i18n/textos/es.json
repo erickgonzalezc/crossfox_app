@@ -49,9 +49,6 @@
     "biblioteca": "Biblioteca de WOD",
     "ciclos": "Ciclos de programación"
   },
-  "pendiente": {
-    "detalle": "Gym: {{gym}} · Pantalla pendiente ({{ticket}})."
-  },
   "errores": {
     "noEncontradaTitulo": "Página no encontrada",
     "noEncontradaDetalle": "Revisa la dirección o pide el enlace de tu gym.",
@@ -199,7 +196,8 @@
     "revocarConfirmar": "Al retirar el permiso se borra tu ficha de salud y no podrás llenarla hasta que vuelvas a darlo. El gym puede pedirte esa información antes de entrenar.",
     "revocarSi": "Sí, retirar y borrar mi ficha",
     "error": "No se pudo completar. Revisa tu conexión y vuelve a probar.",
-    "errorCargar": "No pudimos cargar tus consentimientos. Recarga la página."
+    "errorCargar": "No pudimos cargar tus consentimientos. Recarga la página.",
+    "revocarPublicarConfirmar": "Al retirar el permiso se borran del muro tus resultados publicados, y el staff ya no podrá destacar otros hasta que vuelvas a darlo."
   },
   "contactos": {
     "titulo": "Contactos de emergencia",
@@ -1324,5 +1322,46 @@
     "guardarCambios": "Guardar cambios",
     "cancelar": "Cancelar",
     "error": "No se pudo guardar la nota. Intenta de nuevo."
+  },
+  "muro": {
+    "tipos": {
+      "noticia": "Noticia",
+      "evento": "Evento",
+      "resultado": "Resultado destacado"
+    },
+    "staff": "El staff",
+    "oculta": "Oculta",
+    "reacciones": "Reacciones",
+    "reaccion": {
+      "fuego_one": "Fuego, {{count}} reacción",
+      "fuego_other": "Fuego, {{count}} reacciones",
+      "fuerza_one": "Fuerza, {{count}} reacción",
+      "fuerza_other": "Fuerza, {{count}} reacciones",
+      "aplauso_one": "Aplauso, {{count}} reacción",
+      "aplauso_other": "Aplauso, {{count}} reacciones"
+    },
+    "ocultar": "Ocultar",
+    "mostrar": "Mostrar",
+    "borrar": "Borrar publicación",
+    "confirmarBorrar": "¿Borrar esta publicación? No se puede deshacer.",
+    "errorCarga": "No se pudo cargar el muro.",
+    "vacio": "Todavía no hay publicaciones. Aquí verás las noticias, eventos y resultados destacados del gym.",
+    "vacioStaff": "Todavía no hay publicaciones. Publica una noticia o un evento, o destaca un resultado desde Clases → Resultados.",
+    "verMas": "Ver más",
+    "publicar": "Publicar en el muro",
+    "publicado": "Publicado en el muro.",
+    "ayudaResultados": "Para destacar el resultado de un atleta, ve a Clases → Resultados. Solo se puede si el atleta dio permiso.",
+    "tipo": "Tipo de publicación",
+    "texto": "Texto",
+    "textoEvento": "Qué es el evento",
+    "fechaEvento": "Fecha del evento",
+    "faltaFecha": "El evento necesita una fecha.",
+    "errorPublicar": "No se pudo publicar. Intenta de nuevo.",
+    "cancelar": "Cancelar",
+    "destacar": "Destacar en el muro",
+    "enElMuro": "En el muro",
+    "sinPermiso": "Sin permiso para publicar",
+    "comentario": "Comentario del coach (opcional)",
+    "errorDestacar": "No se pudo destacar el resultado."
   }
 }
