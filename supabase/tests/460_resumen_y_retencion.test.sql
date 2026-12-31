@@ -48,11 +48,11 @@ from unnest(array['1', '2', '3', '4']) as n;
 -- Noviembre: dos CrossFit de las 6 (el 10 y el 17), una Halterofilia de las
 -- 5 de la tarde y una clase cancelada, que no cuenta. Además, una clase de
 -- hace dos días y otra de mañana.
-insert into public.sesiones (id, gym_id, tipo_clase_id, fecha_local, inicia_en, termina_en, cupo, estado, motivo_cancelacion)
+insert into public.sesiones (id, gym_id, tipo_clase_id, fecha_local, inicia_en, termina_en, cupo, estado, motivo_cancelacion, cancelada_en)
 select ('00000000-0000-0000-0000-00000000a0f' || x.n)::uuid, '00000000-0000-0000-0000-0000000000a0', x.tipo::uuid,
        x.inicio::date, x.inicio at time zone 'America/Costa_Rica',
        (x.inicio + interval '1 hour') at time zone 'America/Costa_Rica', x.cupo, x.estado,
-       case when x.estado = 'cancelada' then 'Lluvia' end
+       case when x.estado = 'cancelada' then 'Lluvia' end, case when x.estado = 'cancelada' then now() end
 from (values
   ('1', '00000000-0000-0000-0000-00000000a0c1', timestamp '2026-11-10 06:00', 10, 'programada'),
   ('2', '00000000-0000-0000-0000-00000000a0c1', timestamp '2026-11-17 06:00', 10, 'programada'),
