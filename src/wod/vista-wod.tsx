@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/lib/utils'
@@ -8,9 +9,20 @@ import { movimientosDe, type Formato, type MovimientoWod, type Wod } from './wod
  * El WOD como lo lee el atleta y el staff: encabezado con el tipo de clase,
  * el formato y el time cap; luego cada parte que tenga texto, respetando los
  * saltos de línea que escribió el coach. Lo usan el editor (F4-02) y la
- * pantalla del atleta (F4-04).
+ * pantalla del atleta (F4-04). En el editor, `acciones` (Editar, Duplicar...)
+ * va junto al título.
  */
-export function VistaWod({ wod, paraQuien, className }: { wod: Wod; paraQuien: string; className?: string }) {
+export function VistaWod({
+  wod,
+  paraQuien,
+  acciones,
+  className,
+}: {
+  wod: Wod
+  paraQuien: string
+  acciones?: ReactNode
+  className?: string
+}) {
   const { t } = useTranslation()
 
   return (
@@ -21,7 +33,10 @@ export function VistaWod({ wod, paraQuien, className }: { wod: Wod; paraQuien: s
           {wod.time_cap_min ? ` · ${t('wod.timeCap', { min: wod.time_cap_min })}` : ''}
           {` · ${t(wod.unidad_peso === 'lb' ? 'wod.pesosEnLb' : 'wod.pesosEnKg')}`}
         </span>
-        <h3 className="titulo text-2xl">{wod.titulo}</h3>
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <h3 className="titulo text-2xl">{wod.titulo}</h3>
+          {acciones && <div className="flex flex-wrap gap-1.5">{acciones}</div>}
+        </div>
       </header>
 
       <Parte titulo={t('wod.calentamiento')} texto={wod.calentamiento} movimientos={movimientosDe(wod, 'calentamiento')} />
