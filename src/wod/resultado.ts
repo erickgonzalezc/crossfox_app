@@ -61,3 +61,18 @@ export function textoResultado(r: Resultado, unidad: string, t: TFunction) {
   partes.push(t(r.escala === 'scaled' ? 'wod.scaled' : 'wod.rx'))
   return partes.join(' · ')
 }
+
+/** Rx va antes que Scaled; luego, mejor primero según el formato del WOD (la pizarra de la clase, F7-05). */
+export function compararResultados(formato: string) {
+  const menos = (a: number | null, b: number | null) => (a ?? Infinity) - (b ?? Infinity)
+  const mas = (a: number | null, b: number | null) => (b ?? -1) - (a ?? -1)
+  return (a: Resultado, b: Resultado) => {
+    if (a.escala !== b.escala) return a.escala === 'rx' ? -1 : 1
+    if (formato === 'for_time') {
+      // Los que terminaron, por tiempo; los del time cap, por rondas y reps.
+      return menos(a.tiempo_seg, b.tiempo_seg) || mas(a.rondas, b.rondas) || mas(a.reps, b.reps) || mas(a.peso, b.peso)
+    }
+    if (formato === 'amrap') return mas(a.rondas, b.rondas) || mas(a.reps, b.reps) || mas(a.peso, b.peso)
+    return mas(a.peso, b.peso)
+  }
+}
