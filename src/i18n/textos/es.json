@@ -1226,5 +1226,10 @@
     "historialTitulo": "Mis resultados",
     "historialVacio": "Todavía no anotas resultados. Hazlo bajo el WOD del día.",
     "errorCarga": "No se pudieron cargar tus resultados."
+  },
+  "resultadosClase": {
+    "titulo": "Resultados · {{wod}}",
+    "anotaron": "{{n}} de {{total}} anotaron su resultado.",
+    "actualizar": "Actualizar resultados"
   }
 }

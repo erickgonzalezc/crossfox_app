@@ -1226,5 +1226,10 @@
     "historialTitulo": "My results",
     "historialVacio": "No results yet. Log one under the WOD of the day.",
     "errorCarga": "Couldn't load your results."
+  },
+  "resultadosClase": {
+    "titulo": "Results · {{wod}}",
+    "anotaron": "{{n}} of {{total}} logged their result.",
+    "actualizar": "Refresh results"
   }
 }
