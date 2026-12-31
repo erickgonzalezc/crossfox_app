@@ -16,6 +16,7 @@ Toda la app vive en **un solo dominio**, y el gym va en la primera parte de la U
 | `/{gym}/bookings` | Atleta | Calendario y reservas | F3-07 |
 | `/{gym}/wod` | Atleta | WOD del día; bajo cada WOD, "Mi resultado" | F4-04, F7-01 |
 | `/{gym}/wod/results` | Atleta | Historial de mis resultados | F7-03 |
+| `/{gym}/records` | Atleta | Mis récords; con `?movement=...`, el progreso de un movimiento y la calculadora de porcentajes | F7-04, F7-09 |
 | `/{gym}/feed` | Atleta | Muro del gym | F7-07 |
 | `/{gym}/profile` | Atleta | Perfil: datos básicos y foto | F1-05 |
 | `/{gym}/profile/health` | Atleta | Ficha de salud | F1-06 |

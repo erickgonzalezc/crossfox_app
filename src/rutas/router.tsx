@@ -30,6 +30,7 @@ import { Recuperar } from '@/paginas/recuperar'
 import { Registro } from '@/paginas/registro'
 import { WodDelDia } from '@/paginas/wod'
 import { Reservas } from '@/paginas/reservas'
+import { MisRecords } from '@/paginas/records'
 import { MisResultados } from '@/paginas/resultados'
 import { GymRaiz } from './gym'
 import { LayoutAdmin, LayoutAtleta } from './layouts'
@@ -64,6 +65,7 @@ export const router = createBrowserRouter([
                   { path: 'bookings', element: <Reservas /> },
                   { path: 'wod', Component: WodDelDia },
                   { path: 'wod/results', Component: MisResultados },
+                  { path: 'records', Component: MisRecords },
                   { path: 'feed', element: <Pendiente pantalla="muro" ticket="F7-07" /> },
                   { path: 'profile', Component: Perfil },
                   { path: 'profile/health', Component: FichaSalud },
