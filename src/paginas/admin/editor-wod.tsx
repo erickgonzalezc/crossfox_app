@@ -159,6 +159,9 @@ export function EditorWod() {
   // Un programa a la vez. Si el atleta abierto no tiene programa ese día, se ve la lista.
   const visto = programas.find((p) => p.atleta.id === elegido)
   const listos = programas.filter((p) => p.wod).length
+  // F4-10: los atletas que se pueden elegir en "Para" de un WOD nuevo.
+  const atletasLibres = programas.filter((p) => !p.wod && p.plan).map((p) => p.atleta)
+  const claseLibre = !usados.has(null) || tipos.some((x) => x.activo && !usados.has(x.id))
   /** Abre el programa de un atleta; si todavía no lo tiene, de una vez el formulario. */
   const abrirPrograma = (id: string, tieneWod: boolean) => {
     setElegido(id)
@@ -369,13 +372,16 @@ export function EditorWod() {
                   admin={admin}
                   unidadBox={unidadBox}
                   ciclo={ciclo}
+                  // Si las clases ya tienen su WOD, arranca con el primer atleta que falta.
+                  atleta={claseLibre ? null : (atletasLibres[0] ?? null)}
+                  atletasLibres={atletasLibres}
                   alTerminar={alTerminar}
                 />
               ) : (
-                (!usados.has(null) || tipos.some((x) => x.activo && !usados.has(x.id))) && (
+                (claseLibre || atletasLibres.length > 0) && (
                   <Button className="h-11 self-start rounded-xl" onClick={() => setAbierto('nuevo')}>
                     <Plus aria-hidden />
-                    {t(delDia.length === 0 ? 'editorWod.nuevo' : 'editorWod.otroParaTipo')}
+                    {t(delDia.length === 0 ? 'editorWod.nuevo' : 'programa.nuevoWod')}
                   </Button>
                 )
               )}
@@ -383,6 +389,25 @@ export function EditorWod() {
           ) : !visto ? (
             // F4-10: una fila por atleta; al tocarla se abre solo su programa.
             <>
+              {abierto === 'nuevo-programa' && atletasLibres.length > 0 ? (
+                <FormularioWod
+                  fecha={dia}
+                  tipos={tipos}
+                  usados={usados}
+                  admin={admin}
+                  unidadBox={unidadBox}
+                  atleta={atletasLibres[0]}
+                  atletasLibres={atletasLibres}
+                  alTerminar={alTerminar}
+                />
+              ) : (
+                atletasLibres.length > 0 && (
+                  <Button className="h-11 self-start rounded-xl" onClick={() => setAbierto('nuevo-programa')}>
+                    <Plus aria-hidden />
+                    {t('programa.nuevo')}
+                  </Button>
+                )
+              )}
               <p className="text-sm text-muted-foreground">{t('programa.listos', { listos, total: programas.length })}</p>
               <ul className="flex flex-col divide-y overflow-hidden rounded-2xl border bg-card">
                 {programas.map(({ atleta, wod: w }) => (
@@ -460,10 +485,11 @@ export function EditorWod() {
                 <FormularioWod
                   fecha={dia}
                   tipos={tipos}
-                  usados={new Set()}
+                  usados={usados}
                   admin={admin}
                   unidadBox={unidadBox}
                   atleta={visto.atleta}
+                  atletasLibres={atletasLibres}
                   alTerminar={alTerminar}
                 />
               ) : visto.wod ? (
