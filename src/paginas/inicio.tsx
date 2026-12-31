@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import { Aviso } from '@/components/formulario'
+import { TarjetaConstancia } from '@/constancia/tarjeta-constancia'
 import { buttonVariants } from '@/components/ui/button'
 import type es from '@/i18n/textos/es.json'
 import { supabase } from '@/lib/supabase'
@@ -108,6 +109,9 @@ export function Inicio() {
       )}
 
       {miPlan.plan && <TarjetaMiPlan plan={miPlan.plan} />}
+
+      {/* F7-10: la racha y la meta del mes, para quien entrena (también el staff que es atleta). */}
+      {!pendiente && membresia.roles.includes('atleta') && <TarjetaConstancia />}
 
       {!completo && (
         <div className="flex flex-col gap-3 rounded-2xl border bg-card p-5">

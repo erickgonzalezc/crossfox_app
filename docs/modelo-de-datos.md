@@ -514,10 +514,9 @@ erDiagram
         text notas
     }
     metas {
-        uuid gym_id FK
         uuid miembro_id PK
-        date mes PK
-        int clases_meta
+        uuid gym_id FK
+        int clases_mes "1 a 31; vale hasta que la cambie"
     }
     publicaciones {
         uuid id PK
@@ -539,7 +538,7 @@ erDiagram
     notas_coach {
         uuid id PK
         uuid gym_id FK
-        uuid atleta_id FK
+        uuid miembro_id FK "el atleta"
         uuid autor_id FK
         text cuerpo
     }
@@ -549,7 +548,7 @@ erDiagram
 - **Pesos:** el resultado guarda el peso en la unidad del WOD (`wods.unidad_peso`, kg o lb), la misma en que el coach escribió las cargas. Los récords (F7-04) convierten cuando haga falta.
 - **Récords personales (F7-04):** cada fila es una marca; el récord no se guarda aparte, es la mejor marca (en tiempo, la menor; en lo demás, la mayor). La unidad sale de cómo se mide el movimiento; en peso, el atleta anota en kg o lb y la app convierte para comparar. Un movimiento con marcas no se borra: se desactiva.
 - **Un resultado por atleta y WOD (F7-01):** guardarlo otra vez lo corrige. Lleva al menos un dato: tiempo, rondas y reps, peso o un marcador libre.
-- **La racha de asistencia (F7-10)** no se guarda: se calcula a partir de `reservas` con estado `asistio`.
+- **La racha de asistencia (F7-10)** no se guarda: `mi_constancia()` la calcula a partir de `reservas` con estado `asistio`. Cuenta semanas seguidas (de lunes a domingo) con al menos una clase; la semana en curso no la rompe mientras no termine. La meta es una sola por atleta (clases al mes) y vale hasta que la cambie.
 
 ## 7. Auditoría
 

@@ -248,7 +248,7 @@
   },
   "atletas": {
     "detalleAdmin": "El estado del plan de cada atleta. Toca a alguien para renovarle el plan o registrar un pago.",
-    "detalleCoach": "El estado del plan de cada atleta. Solo el admin registra pagos y renueva planes.",
+    "detalleCoach": "El estado del plan de cada atleta. Toca a alguien para ver o escribir notas del staff; solo el admin registra pagos y renueva planes.",
     "errorCarga": "No pudimos cargar los atletas. Recarga la página.",
     "filtrar": "Filtrar por estado del plan",
     "buscarEjemplo": "Nombre",
@@ -1286,5 +1286,43 @@
     "carga": "Carga ({{unidad}})",
     "exacto": "Exacto",
     "redondeo": "La carga va redondeada a {{salto}} {{unidad}}, lo que se puede poner en la barra."
+  },
+  "constancia": {
+    "racha_one": "{{count}} semana seguida",
+    "racha_other": "{{count}} semanas seguidas",
+    "sinRacha": "Empieza tu racha",
+    "mantenla": "Ven esta semana para mantener tu racha.",
+    "empieza": "Cada semana que vengas al menos una vez suma a tu racha.",
+    "mejor_one": "Tu mejor racha: {{count}} semana.",
+    "mejor_other": "Tu mejor racha: {{count}} semanas.",
+    "esteMes_one": "{{count}} clase este mes",
+    "esteMes_other": "{{count}} clases este mes",
+    "deMeta": "Meta: {{meta}}",
+    "avanceAria": "{{hechas}} de {{meta}} clases de tu meta del mes",
+    "cumplida": "¡Cumpliste tu meta del mes!",
+    "faltan_one": "Te falta {{count}} clase · quedan {{dias}} días del mes",
+    "faltan_other": "Te faltan {{count}} clases · quedan {{dias}} días del mes",
+    "ponerMeta": "Ponerme una meta del mes",
+    "cambiarMeta": "Cambiar la meta",
+    "clasesAlMes": "clases al mes",
+    "guardarMeta": "Guardar meta",
+    "quitarMeta": "Quitar meta",
+    "cancelar": "Cancelar",
+    "metaInvalida": "La meta va de 1 a 31 clases al mes."
+  },
+  "notasCoach": {
+    "titulo": "Notas del staff",
+    "ayuda": "Solo las ven coaches y admin; el atleta nunca.",
+    "sinAutor": "Alguien que ya no está",
+    "editada": "editada",
+    "editar": "Corregir nota",
+    "borrar": "Borrar nota",
+    "confirmarBorrar": "¿Borrar esta nota?",
+    "nueva": "Nueva nota",
+    "corregir": "Corregir la nota",
+    "guardar": "Guardar nota",
+    "guardarCambios": "Guardar cambios",
+    "cancelar": "Cancelar",
+    "error": "No se pudo guardar la nota. Intenta de nuevo."
   }
 }

@@ -248,7 +248,7 @@
   },
   "atletas": {
     "detalleAdmin": "Each athlete's plan status. Tap someone to renew their plan or record a payment.",
-    "detalleCoach": "Each athlete's plan status. Only the admin records payments and renews plans.",
+    "detalleCoach": "Each athlete's plan status. Tap someone to read or write staff notes; only the admin records payments and renews plans.",
     "errorCarga": "We couldn't load the athletes. Reload the page.",
     "filtrar": "Filter by plan status",
     "buscarEjemplo": "Name",
@@ -1286,5 +1286,43 @@
     "carga": "Load ({{unidad}})",
     "exacto": "Exact",
     "redondeo": "Loads are rounded to {{salto}} {{unidad}}, what you can put on the bar."
+  },
+  "constancia": {
+    "racha_one": "{{count}} week in a row",
+    "racha_other": "{{count}} weeks in a row",
+    "sinRacha": "Start your streak",
+    "mantenla": "Come this week to keep your streak.",
+    "empieza": "Every week you come at least once adds to your streak.",
+    "mejor_one": "Your best streak: {{count}} week.",
+    "mejor_other": "Your best streak: {{count}} weeks.",
+    "esteMes_one": "{{count}} class this month",
+    "esteMes_other": "{{count}} classes this month",
+    "deMeta": "Goal: {{meta}}",
+    "avanceAria": "{{hechas}} of {{meta}} classes of your monthly goal",
+    "cumplida": "You reached your goal for the month!",
+    "faltan_one": "{{count}} class to go · {{dias}} days left this month",
+    "faltan_other": "{{count}} classes to go · {{dias}} days left this month",
+    "ponerMeta": "Set a monthly goal",
+    "cambiarMeta": "Change the goal",
+    "clasesAlMes": "classes per month",
+    "guardarMeta": "Save goal",
+    "quitarMeta": "Remove goal",
+    "cancelar": "Cancel",
+    "metaInvalida": "The goal goes from 1 to 31 classes per month."
+  },
+  "notasCoach": {
+    "titulo": "Staff notes",
+    "ayuda": "Only coaches and admins see them; the athlete never does.",
+    "sinAutor": "Someone no longer here",
+    "editada": "edited",
+    "editar": "Edit note",
+    "borrar": "Delete note",
+    "confirmarBorrar": "Delete this note?",
+    "nueva": "New note",
+    "corregir": "Edit the note",
+    "guardar": "Save note",
+    "guardarCambios": "Save changes",
+    "cancelar": "Cancel",
+    "error": "Couldn't save the note. Please try again."
   }
 }
