@@ -1381,6 +1381,11 @@
     "nuevoTitulo": "{{nombre}}’s program",
     "editarTitulo": "Edit {{nombre}}’s program",
     "soloLoVe": "Only {{nombre}} sees it, starting that day. Other athletes see the class WOD.",
-    "repetido": "This athlete already has a program on that day. Edit the existing one or pick another day."
+    "repetido": "This athlete already has a program on that day. Edit the existing one or pick another day.",
+    "elegirAtleta_one": "Athlete ({{count}} with a program)",
+    "elegirAtleta_other": "Athlete ({{count}} with a program)",
+    "conWod": "ready",
+    "pendiente": "program missing",
+    "listos": "{{listos}} of {{total}} already have their program for this day."
   }
 }

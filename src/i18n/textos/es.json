@@ -1381,6 +1381,11 @@
     "nuevoTitulo": "Programa de {{nombre}}",
     "editarTitulo": "Editar el programa de {{nombre}}",
     "soloLoVe": "Solo {{nombre}} lo ve, desde ese día. Los demás atletas ven el WOD de las clases.",
-    "repetido": "Ese día este atleta ya tiene su programa. Edita el que ya existe o elige otro día."
+    "repetido": "Ese día este atleta ya tiene su programa. Edita el que ya existe o elige otro día.",
+    "elegirAtleta_one": "Atleta ({{count}} con programa)",
+    "elegirAtleta_other": "Atleta ({{count}} con programa)",
+    "conWod": "listo",
+    "pendiente": "falta su programa",
+    "listos": "{{listos}} de {{total}} ya tienen su programa de este día."
   }
 }

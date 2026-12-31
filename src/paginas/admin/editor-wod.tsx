@@ -54,6 +54,8 @@ export function EditorWod() {
   const [aviso, setAviso] = useState<'biblioteca' | 'error' | null>(null)
   const [wods, setWods] = useState<WodEditor[] | null>(null)
   const [conPrograma, setConPrograma] = useState<ConPrograma[]>([])
+  /** F4-10: el atleta cuyo programa se muestra; null = el primero de la lista. */
+  const [elegido, setElegido] = useState<string | null>(null)
   const [tipos, setTipos] = useState<Tipo[]>([])
   const [error, setError] = useState(false)
   const [recargas, setRecargas] = useState(0)
@@ -150,6 +152,14 @@ export function EditorWod() {
         wod: w as WodEditor | undefined,
       })),
   ]
+  // Uno a la vez: los demás se eligen en la lista. Si el elegido no tiene
+  // programa ese día, se muestra el primero.
+  const programaVisto = programas.find((p) => p.atleta.id === elegido) ?? programas[0]
+  const elegirAtleta = (id: string) => {
+    setElegido(id)
+    // Cierra el formulario de un programa que estuviera abierto.
+    if (abierto?.startsWith('programa:') || personales.some((w) => w.id === abierto)) setAbierto(null)
+  }
   const atletaDe = (w: WodEditor): AtletaPrograma | null =>
     w.miembro_id ? { id: w.miembro_id, nombre: w.atleta ? nombreCompleto(w.atleta) : '—' } : null
   const nombreTipo = (id: string | null) =>
@@ -353,8 +363,30 @@ export function EditorWod() {
                 </h2>
                 <p className="text-sm text-muted-foreground">{t('programa.detalle')}</p>
               </div>
+              {programas.length > 1 && (
+                <label className="flex flex-col gap-1.5 text-sm font-semibold">
+                  {t('programa.elegirAtleta', { count: programas.length })}
+                  <select
+                    value={programaVisto.atleta.id}
+                    onChange={(e) => elegirAtleta(e.target.value)}
+                    className="h-11 rounded-[10px] border bg-background px-3 text-[15px] font-normal"
+                  >
+                    {programas.map(({ atleta, wod: w }) => (
+                      <option key={atleta.id} value={atleta.id}>
+                        {atleta.nombre} · {t(w ? 'programa.conWod' : 'programa.pendiente')}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="text-xs font-normal text-muted-foreground">
+                    {t('programa.listos', {
+                      listos: programas.filter((p) => p.wod).length,
+                      total: programas.length,
+                    })}
+                  </span>
+                </label>
+              )}
               <ul className="flex flex-col gap-3">
-                {programas.map(({ atleta, plan, wod: w }) =>
+                {[programaVisto].map(({ atleta, plan, wod: w }) =>
                   w && abierto === w.id ? (
                     <li key={atleta.id}>
                       <FormularioWod
