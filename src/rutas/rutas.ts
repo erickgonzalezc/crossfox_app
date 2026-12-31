@@ -55,6 +55,14 @@ export const rutasAdmin = {
   biblioteca: (gym: string) => `/${gym}/admin/wod/library`,
   ciclos: (gym: string) => `/${gym}/admin/wod/cycles`,
   ciclo: (gym: string, id: string) => `/${gym}/admin/wod/cycles/${id}`,
+  /**
+   * El formulario del WOD en su propia página: nuevo (date, athlete para un
+   * programa personal), editar (id) o duplicar (copy). cycle: programando un ciclo.
+   */
+  escribirWod: (gym: string, p: { date?: string; id?: string; copy?: string; athlete?: string; cycle?: string }) => {
+    const q = new URLSearchParams(Object.entries(p).filter((e): e is [string, string] => !!e[1]))
+    return `/${gym}/admin/wod/edit?${q.toString()}`
+  },
   /** El editor en un día, programando un ciclo (F4-07). */
   wodEnFecha: (gym: string, fecha: string, ciclo?: string) =>
     `/${gym}/admin/wod?date=${fecha}${ciclo ? `&cycle=${ciclo}` : ''}`,

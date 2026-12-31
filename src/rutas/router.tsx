@@ -3,6 +3,7 @@ import { createBrowserRouter } from 'react-router'
 import { Equipo } from '@/paginas/admin/equipo'
 import { Clases } from '@/paginas/admin/clases'
 import { EditorWod } from '@/paginas/admin/editor-wod'
+import { EscribirWod } from '@/paginas/admin/escribir-wod'
 import { Equipamiento } from '@/paginas/admin/equipamiento'
 import { Movimientos } from '@/paginas/admin/movimientos'
 import { Biblioteca } from '@/paginas/admin/biblioteca'
@@ -88,6 +89,7 @@ export const router = createBrowserRouter([
                       { path: 'classes', Component: Clases },
                       { path: 'classes/results', Component: ResultadosDelDia },
                       { path: 'wod', Component: EditorWod },
+                      { path: 'wod/edit', Component: EscribirWod },
                       { path: 'wod/movements', Component: Movimientos },
                       { path: 'wod/library', Component: Biblioteca },
                       { path: 'wod/cycles', Component: Ciclos },

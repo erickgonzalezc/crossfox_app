@@ -28,7 +28,8 @@ Toda la app vive en **un solo dominio**, y el gym va en la primera parte de la U
 | `/{gym}/admin/management` | Admin (solo rol admin) | Gestión: resumen del mes, pagos por revisar, anuncios, penalizaciones, solicitudes de datos y enlace de registro | F6-13, F6-01 |
 | `/{gym}/admin/classes` | Admin | Plantillas y sesiones | F3-01 |
 | `/{gym}/admin/classes/results` | Coach, admin | Resultados de un día por WOD (`?date=...`) | F7-12 |
-| `/{gym}/admin/wod` | Admin | Editor de WOD (`?date=...&cycle=...`); también `/movements`, `/library` y `/cycles` | F4-02 |
+| `/{gym}/admin/wod` | Admin | Editor de WOD (`?date=...&cycle=...`; `?view=programs&athlete=...` abre un programa personal); también `/movements`, `/library` y `/cycles` | F4-02, F4-10 |
+| `/{gym}/admin/wod/edit` | Coach, admin | Formulario del WOD en su página: nuevo (`?date=`, `&athlete=` para un programa personal), editar (`?id=`) o duplicar (`?copy=`) | F4-02, F4-05, F4-10 |
 | `/{gym}/admin/equipment` | Admin | Equipamiento del box | F4-09 |
 | `/{gym}/admin/athletes` | Admin | Lista de atletas (`?filter=expiring`, `not-coming`...) | F6-02, F6-03 |
 | `/{gym}/admin/payments` | Admin (solo rol admin) | Bandeja de pagos: ver el comprobante, aprobar (con la fecha de inicio) o rechazar con motivo; los revisados hace poco | F2-07 |

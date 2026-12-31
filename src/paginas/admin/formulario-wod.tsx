@@ -78,7 +78,8 @@ export function FormularioWod({
   atleta?: AtletaPrograma | null
   /** F4-10: los atletas con programa personal que todavía no tienen su WOD ese día. */
   atletasLibres?: AtletaPrograma[]
-  alTerminar: (cambio: boolean, fecha?: string) => void
+  /** Al guardar: la fecha del WOD y, si es personal, el id de su atleta. */
+  alTerminar: (cambio: boolean, fecha?: string, atletaId?: string) => void
 }) {
   const { t } = useTranslation()
   const { gymId } = useMembresia()
@@ -215,7 +216,7 @@ export function FormularioWod({
       })
       setOcupado(false)
       if (errMovs) return setError(t('editorWod.errorMovimientos'))
-      alTerminar(true, biblioteca ? undefined : fecha)
+      alTerminar(true, biblioteca ? undefined : fecha, atleta?.id)
     })
   }
 
