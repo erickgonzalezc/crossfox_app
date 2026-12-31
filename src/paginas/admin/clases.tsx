@@ -54,7 +54,7 @@ type Pestana = 'calendario' | 'horario' | 'ajustes'
 const PESTANAS: Pestana[] = ['calendario', 'horario', 'ajustes']
 
 /**
- * /{gym}/admin/clases (F3-01): el horario de la semana. Cada clase es una
+ * /{gym}/admin/classes (F3-01): el horario de la semana. Cada clase es una
  * plantilla que se repite cada semana; las sesiones de cada fecha se generan
  * desde aquí (F3-02). El admin crea, edita y desactiva; el coach lo ve.
  *

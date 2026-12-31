@@ -31,9 +31,11 @@ import { WodDelDia } from '@/paginas/wod'
 import { Reservas } from '@/paginas/reservas'
 import { GymRaiz } from './gym'
 import { LayoutAdmin, LayoutAtleta } from './layouts'
+import { Redirigir } from './redirecciones'
 import { RequiereSesion, RequiereStaff } from './requiere-sesion'
+import { RUTAS_VIEJAS } from './rutas'
 
-// Mapa de URL (docs/rutas.md). Las pantallas pendientes indican el ticket que las construye.
+// Mapa de URL (docs/rutas.md), en inglés desde F0-15. Las pantallas pendientes indican el ticket que las construye.
 export const router = createBrowserRouter([
   {
     ErrorBoundary: ErrorDeRuta,
@@ -44,11 +46,11 @@ export const router = createBrowserRouter([
         Component: GymRaiz,
         children: [
           // Sin sesión: entrar, crear cuenta, recuperar la contraseña y abrir una invitación.
-          { path: 'entrar', Component: Entrar },
-          { path: 'registro', Component: Registro },
-          { path: 'recuperar', Component: Recuperar },
-          { path: 'nueva-clave', Component: NuevaClave },
-          { path: 'invitacion', Component: Invitacion },
+          { path: 'login', Component: Entrar },
+          { path: 'signup', Component: Registro },
+          { path: 'forgot-password', Component: Recuperar },
+          { path: 'new-password', Component: NuevaClave },
+          { path: 'invite', Component: Invitacion },
           {
             // Con sesión: las secciones de atleta y admin.
             Component: RequiereSesion,
@@ -57,15 +59,15 @@ export const router = createBrowserRouter([
                 Component: LayoutAtleta,
                 children: [
                   { index: true, Component: Inicio },
-                  { path: 'reservas', element: <Reservas /> },
+                  { path: 'bookings', element: <Reservas /> },
                   { path: 'wod', Component: WodDelDia },
-                  { path: 'muro', element: <Pendiente pantalla="muro" ticket="F7-07" /> },
-                  { path: 'perfil', Component: Perfil },
-                  { path: 'perfil/salud', Component: FichaSalud },
-                  { path: 'perfil/contactos', Component: ContactosEmergencia },
-                  { path: 'perfil/datos', Component: MisDatos },
-                  { path: 'perfil/consentimientos', Component: Consentimientos },
-                  { path: 'pagos', Component: Pagos },
+                  { path: 'feed', element: <Pendiente pantalla="muro" ticket="F7-07" /> },
+                  { path: 'profile', Component: Perfil },
+                  { path: 'profile/health', Component: FichaSalud },
+                  { path: 'profile/emergency-contacts', Component: ContactosEmergencia },
+                  { path: 'profile/personal-info', Component: MisDatos },
+                  { path: 'profile/consents', Component: Consentimientos },
+                  { path: 'payments', Component: Pagos },
                 ],
               },
               {
@@ -77,31 +79,33 @@ export const router = createBrowserRouter([
                     Component: LayoutAdmin,
                     children: [
                       { index: true, Component: PanelAdmin },
-                      { path: 'gestion', Component: Gestion },
-                      { path: 'clases', Component: Clases },
+                      { path: 'management', Component: Gestion },
+                      { path: 'classes', Component: Clases },
                       { path: 'wod', Component: EditorWod },
-                      { path: 'wod/movimientos', Component: Movimientos },
-                      { path: 'wod/biblioteca', Component: Biblioteca },
-                      { path: 'wod/ciclos', Component: Ciclos },
-                      { path: 'wod/ciclos/:id', Component: DetalleCiclo },
-                      { path: 'equipamiento', Component: Equipamiento },
-                      { path: 'atletas', Component: Atletas },
-                      { path: 'pagos', Component: PagosAdmin },
-                      { path: 'planes', Component: Planes },
-                      { path: 'muro', element: <Pendiente pantalla="muroAdmin" ticket="F7-07" /> },
-                      { path: 'equipo', Component: Equipo },
+                      { path: 'wod/movements', Component: Movimientos },
+                      { path: 'wod/library', Component: Biblioteca },
+                      { path: 'wod/cycles', Component: Ciclos },
+                      { path: 'wod/cycles/:id', Component: DetalleCiclo },
+                      { path: 'equipment', Component: Equipamiento },
+                      { path: 'athletes', Component: Atletas },
+                      { path: 'payments', Component: PagosAdmin },
+                      { path: 'plans', Component: Planes },
+                      { path: 'feed', element: <Pendiente pantalla="muroAdmin" ticket="F7-07" /> },
+                      { path: 'team', Component: Equipo },
                       // Mi perfil del staff: las mismas pantallas que el atleta.
-                      { path: 'perfil', Component: Perfil },
-                      { path: 'perfil/salud', Component: FichaSalud },
-                      { path: 'perfil/contactos', Component: ContactosEmergencia },
-                      { path: 'perfil/datos', Component: MisDatos },
-                      { path: 'perfil/consentimientos', Component: Consentimientos },
+                      { path: 'profile', Component: Perfil },
+                      { path: 'profile/health', Component: FichaSalud },
+                      { path: 'profile/emergency-contacts', Component: ContactosEmergencia },
+                      { path: 'profile/personal-info', Component: MisDatos },
+                      { path: 'profile/consents', Component: Consentimientos },
                     ],
                   },
                 ],
               },
             ],
           },
+          // F0-15: las direcciones viejas en español llevan a las nuevas.
+          ...Object.entries(RUTAS_VIEJAS).map(([vieja, nueva]) => ({ path: vieja, element: <Redirigir a={nueva} /> })),
           { path: '*', Component: NoEncontrado },
         ],
       },

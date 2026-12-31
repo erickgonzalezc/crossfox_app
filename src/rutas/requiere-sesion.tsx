@@ -17,9 +17,9 @@ import { rutasAtleta } from './rutas'
 
 /**
  * Las secciones de atleta y admin piden la sesión iniciada y ser miembro del
- * gym. Sin sesión, o sin membresía activa o pendiente, llevan a /{gym}/entrar,
+ * gym. Sin sesión, o sin membresía activa o pendiente, llevan a /{gym}/login,
  * que explica qué pasa. Con una contraseña temporal (F1-18), a
- * /{gym}/nueva-clave. Es experiencia, no seguridad: los datos los protege RLS.
+ * /{gym}/new-password. Es experiencia, no seguridad: los datos los protege RLS.
  */
 export function RequiereSesion() {
   const sesion = useSesion()

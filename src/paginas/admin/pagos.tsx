@@ -39,7 +39,7 @@ const COLUMNAS =
 const nombreDe = (p: PagoFila) => `${p.miembro?.nombre ?? ''} ${p.miembro?.apellidos ?? ''}`.trim()
 
 /**
- * /{gym}/admin/pagos (F2-07): la bandeja de pagos que reportaron los atletas.
+ * /{gym}/admin/payments (F2-07): la bandeja de pagos que reportaron los atletas.
  * Aprobar crea o extiende la membresía (una sola vez aunque se toque dos
  * veces, F2-11); rechazar pide un motivo que el atleta ve. Solo el admin.
  */

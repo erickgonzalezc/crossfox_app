@@ -13,7 +13,7 @@ import { aceptarInvitacionGuardada, leerInvitacion } from '@/sesion/invitacion'
 import { cargarMiMembresia, esStaff, type MiMembresia } from '@/sesion/membresia'
 
 /**
- * /{gym}/entrar: correo y contraseña. Sin enlace mágico: la versión de prueba
+ * /{gym}/login: correo y contraseña. Sin enlace mágico: la versión de prueba
  * no envía correos (F1-18).
  */
 export function Entrar() {

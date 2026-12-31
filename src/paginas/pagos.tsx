@@ -20,7 +20,7 @@ const DIAS_ATRAS = 60
 type PlanOferta = { id: string; nombre: string; precio: number; moneda: 'CRC' | 'USD' }
 
 /**
- * /{gym}/pagos (F2-05, F2-09): el atleta ve su plan, reporta su pago con la
+ * /{gym}/payments (F2-05, F2-09): el atleta ve su plan, reporta su pago con la
  * foto del comprobante y ve el historial de sus pagos.
  */
 export function Pagos() {

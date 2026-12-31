@@ -27,7 +27,7 @@ type Carga =
   | { estado: 'error' }
 
 /**
- * /{gym}/perfil/salud: el atleta llena y edita su ficha de salud. Solo la leen
+ * /{gym}/profile/health: el atleta llena y edita su ficha de salud. Solo la leen
  * él, el admin y los coaches de sus clases; cada lectura de ellos y cada
  * cambio quedan en la auditoría (docs/reglas-de-acceso.md).
  */

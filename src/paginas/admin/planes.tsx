@@ -44,7 +44,7 @@ const COLUMNAS_PLAN =
   'id, nombre, descripcion, precio, moneda, tipo_limite, clases_por_semana, clases_paquete, vigencia, vigencia_unidad, activo, es_pase, planes_tipos_clase(tipo_clase_id)'
 
 /**
- * /{gym}/admin/planes (F2-02): el admin crea, edita, desactiva y reactiva
+ * /{gym}/admin/plans (F2-02): el admin crea, edita, desactiva y reactiva
  * planes, y maneja los tipos de clase. El coach ve la lista sin editar.
  * Un plan desactivado ya no lo ve el atleta ni se puede asignar.
  */

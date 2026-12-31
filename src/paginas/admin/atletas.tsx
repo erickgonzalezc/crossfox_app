@@ -7,6 +7,7 @@ import { Aviso, Campo } from '@/components/formulario'
 import { formatearDia } from '@/i18n/formato'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
+import { filtrosAtletas, type FiltroAtletas } from '@/rutas/rutas'
 import { useMembresia } from '@/sesion/contexto-membresia'
 
 import { ChipEstado, MembresiaMiembro } from './membresia-miembro'
@@ -21,9 +22,11 @@ type Atleta = {
   correo?: string
 }
 
-type Filtro = 'todos' | 'por_vencer' | 'vencida' | 'sin_venir' | 'sin_plan' | 'activa' | 'congelada'
+type Filtro = FiltroAtletas
 const FILTROS: Filtro[] = ['todos', 'por_vencer', 'vencida', 'sin_venir', 'sin_plan', 'activa', 'congelada']
-const esFiltro = (valor: string | null): valor is Filtro => FILTROS.includes(valor as Filtro)
+/** ?filter=not-coming → 'sin_venir' (F0-15: la URL va en inglés). */
+const filtroDeUrl = (valor: string | null): Filtro =>
+  FILTROS.find((f) => filtrosAtletas[f] === valor) ?? 'todos'
 
 /** F6-03: cuántos días sin venir cuentan como "dejó de venir" (el resumen usa los mismos). */
 const DIAS_SIN_VENIR = 14
@@ -40,12 +43,12 @@ const normalizar = (texto: string) =>
     .toLowerCase()
 
 /**
- * /{gym}/admin/atletas (F6-02): los atletas del gym con el estado de su plan
+ * /{gym}/admin/athletes (F6-02): los atletas del gym con el estado de su plan
  * (estado_membresias, F2-08) y filtros para encontrar a quién se le venció o
  * está por vencer. El admin abre una fila para renovar o registrar un pago;
  * el coach solo ve la lista, sin correos (RLS y miembros_con_correo).
  * El filtro "Sin venir" (F6-03) da quién tiene plan y no viene hace dos
- * semanas (atletas_sin_venir); el resumen de Gestión enlaza aquí con ?filtro=.
+ * semanas (atletas_sin_venir); el resumen de Gestión enlaza aquí con ?filter=.
  */
 export function Atletas() {
   const { t } = useTranslation()
@@ -54,10 +57,7 @@ export function Atletas() {
   const [atletas, setAtletas] = useState<Atleta[] | null>(null)
   const [error, setError] = useState(false)
   const [parametros] = useSearchParams()
-  const [filtro, setFiltro] = useState<Filtro>(() => {
-    const inicial = parametros.get('filtro')
-    return esFiltro(inicial) ? inicial : 'todos'
-  })
+  const [filtro, setFiltro] = useState<Filtro>(() => filtroDeUrl(parametros.get('filter')))
   const [sinVenir, setSinVenir] = useState<Record<string, SinVenir>>({})
   const [busqueda, setBusqueda] = useState('')
   const [abierto, setAbierto] = useState<string | null>(null)

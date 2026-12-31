@@ -106,7 +106,7 @@ export function Resumen() {
           <div className="flex flex-col gap-2 rounded-2xl border bg-card p-4">
             <h3 className="text-sm font-semibold text-muted-foreground">{t('resumen.hoyTitulo')}</h3>
             <Link
-              to={`${rutasAdmin.atletas(gym.slug)}?filtro=por_vencer`}
+              to={rutasAdmin.atletas(gym.slug, 'por_vencer')}
               className="flex items-center justify-between gap-3 py-1 text-sm"
             >
               <span>{t('resumen.porVencer')}</span>
@@ -116,7 +116,7 @@ export function Resumen() {
               </span>
             </Link>
             <Link
-              to={`${rutasAdmin.atletas(gym.slug)}?filtro=sin_venir`}
+              to={rutasAdmin.atletas(gym.slug, 'sin_venir')}
               className="flex items-center justify-between gap-3 py-1 text-sm"
             >
               <span>{t('resumen.sinVenir')}</span>

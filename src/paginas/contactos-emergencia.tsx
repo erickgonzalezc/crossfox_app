@@ -20,7 +20,7 @@ const VACIO: Datos = { nombre: '', parentesco: '', telefono: '' }
 type Carga = { estado: 'cargando' } | { estado: 'listo'; contactos: Contacto[] } | { estado: 'error' }
 
 /**
- * /{gym}/perfil/contactos: los contactos de emergencia del atleta, de 1 a 3.
+ * /{gym}/profile/emergency-contacts: los contactos de emergencia del atleta, de 1 a 3.
  * Sin al menos uno el perfil no queda completo (F1-07).
  */
 export function ContactosEmergencia() {

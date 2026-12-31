@@ -7,30 +7,34 @@ Toda la app vive en **un solo dominio**, y el gym va en la primera parte de la U
 | URL | Sección | Pantalla | Ticket |
 |---|---|---|---|
 | `/` | — | Lleva al último gym abierto en el celular (es donde arranca la app instalada, F0-09); si no hay, pide entrar con el enlace del gym | — |
-| `/{gym}/entrar` | Acceso | Iniciar sesión | F1-01 |
-| `/{gym}/recuperar` | Acceso | Pedir el enlace para poner una contraseña nueva | F1-09 |
-| `/{gym}/nueva-clave` | Acceso | Poner la contraseña nueva: llega el enlace del correo, o desde el perfil | F1-09 |
-| `/{gym}/invitacion` | Acceso | Abrir la invitación de un coach (`?token=...`) y aceptarla | F1-04 |
-| `/{gym}/registro` | Acceso | Crear cuenta con el enlace del gym (`?codigo=...`); sin código, la pantalla lo pide | F1-11 |
+| `/{gym}/login` | Acceso | Iniciar sesión | F1-01 |
+| `/{gym}/forgot-password` | Acceso | Pedir el enlace para poner una contraseña nueva | F1-09 |
+| `/{gym}/new-password` | Acceso | Poner la contraseña nueva: llega el enlace del correo, o desde el perfil | F1-09 |
+| `/{gym}/invite` | Acceso | Abrir la invitación de un coach (`?token=...`) y aceptarla | F1-04 |
+| `/{gym}/signup` | Acceso | Crear cuenta con el enlace del gym (`?code=...`); sin código, la pantalla lo pide | F1-11 |
 | `/{gym}` | Atleta | Inicio; mientras el perfil no esté completo, bienvenida con lo que falta | F1-14 |
-| `/{gym}/reservas` | Atleta | Calendario y reservas | F3-07 |
+| `/{gym}/bookings` | Atleta | Calendario y reservas | F3-07 |
 | `/{gym}/wod` | Atleta | WOD del día | F4-04 |
-| `/{gym}/muro` | Atleta | Muro del gym | F7-07 |
-| `/{gym}/perfil` | Atleta | Perfil: datos básicos y foto | F1-05 |
-| `/{gym}/perfil/salud` | Atleta | Ficha de salud | F1-06 |
-| `/{gym}/perfil/contactos` | Atleta | Contactos de emergencia | F1-07 |
-| `/{gym}/perfil/consentimientos` | Atleta | Descargo y permiso de datos de salud | F1-08 |
-| `/{gym}/perfil/datos` | Atleta | Descargar sus datos o pedir que los borren | F1-17 |
-| `/{gym}/pagos` | Atleta | Mi plan, reportar un pago con su comprobante e historial de pagos. Se llega desde Inicio y Perfil | F2-05, F2-09 |
-| `/{gym}/admin` | Admin | Hoy: las clases del día, quién va, reservar para mí y a nombre de un atleta; al admin, además, pagos por revisar y enlace de registro. El resumen del gym llega después | F3-09, F6-01 |
-| `/{gym}/admin/clases` | Admin | Plantillas y sesiones | F3-01 |
-| `/{gym}/admin/wod` | Admin | Editor de WOD | F4-02 |
-| `/{gym}/admin/atletas` | Admin | Lista de atletas | F6-02 |
-| `/{gym}/admin/pagos` | Admin (solo rol admin) | Bandeja de pagos: ver el comprobante, aprobar (con la fecha de inicio) o rechazar con motivo; los revisados hace poco | F2-07 |
-| `/{gym}/admin/planes` | Coach (solo ver) y admin | Crear, editar, desactivar y reactivar planes; tipos de clase | F2-02 |
-| `/{gym}/admin/muro` | Admin | Publicar en el muro | F7-07 |
-| `/{gym}/admin/equipo` | Admin (solo rol admin) | Invitar coaches, asignar roles y estado, y asignar o renovar el plan | F1-04, F2-04 |
-| `/{gym}/admin/perfil` (y `/salud`, `/contactos`, `/consentimientos`, `/datos`) | Coach y admin | Mi perfil: las mismas pantallas del perfil del atleta, sin salir de la administración | F1-05 |
+| `/{gym}/feed` | Atleta | Muro del gym | F7-07 |
+| `/{gym}/profile` | Atleta | Perfil: datos básicos y foto | F1-05 |
+| `/{gym}/profile/health` | Atleta | Ficha de salud | F1-06 |
+| `/{gym}/profile/emergency-contacts` | Atleta | Contactos de emergencia | F1-07 |
+| `/{gym}/profile/consents` | Atleta | Descargo y permiso de datos de salud | F1-08 |
+| `/{gym}/profile/personal-info` | Atleta | Descargar sus datos o pedir que los borren | F1-17 |
+| `/{gym}/payments` | Atleta | Mi plan, reportar un pago con su comprobante e historial de pagos. Se llega desde Inicio y Perfil | F2-05, F2-09 |
+| `/{gym}/admin` | Admin | Hoy: las clases del día, quién va, reservar para mí y a nombre de un atleta, invitados de prueba | F3-09, F6-11 |
+| `/{gym}/admin/management` | Admin (solo rol admin) | Gestión: resumen del mes, pagos por revisar, anuncios, penalizaciones, solicitudes de datos y enlace de registro | F6-13, F6-01 |
+| `/{gym}/admin/classes` | Admin | Plantillas y sesiones | F3-01 |
+| `/{gym}/admin/wod` | Admin | Editor de WOD (`?date=...&cycle=...`); también `/movements`, `/library` y `/cycles` | F4-02 |
+| `/{gym}/admin/equipment` | Admin | Equipamiento del box | F4-09 |
+| `/{gym}/admin/athletes` | Admin | Lista de atletas (`?filter=expiring`, `not-coming`...) | F6-02, F6-03 |
+| `/{gym}/admin/payments` | Admin (solo rol admin) | Bandeja de pagos: ver el comprobante, aprobar (con la fecha de inicio) o rechazar con motivo; los revisados hace poco | F2-07 |
+| `/{gym}/admin/plans` | Coach (solo ver) y admin | Crear, editar, desactivar y reactivar planes; tipos de clase | F2-02 |
+| `/{gym}/admin/feed` | Admin | Publicar en el muro | F7-07 |
+| `/{gym}/admin/team` | Admin (solo rol admin) | Invitar coaches, asignar roles y estado, y asignar o renovar el plan | F1-04, F2-04 |
+| `/{gym}/admin/profile` (y `/health`, `/emergency-contacts`, `/consents`, `/personal-info`) | Coach y admin | Mi perfil: las mismas pantallas del perfil del atleta, sin salir de la administración | F1-05 |
+
+**En inglés (F0-15).** Las URL van en inglés, como es el estándar; los textos de la pantalla siguen en el idioma que elija cada persona. Las direcciones viejas en español (`/entrar`, `/registro?codigo=...`, `/admin/atletas?filtro=...`, etc.) llevan solas a las nuevas, con sus parámetros traducidos, para que no se rompan los enlaces ya compartidos. La lista está en `RUTAS_VIEJAS`, en [src/rutas/rutas.ts](../src/rutas/rutas.ts).
 
 Las pantallas que todavía no existen son un marcador que indica el ticket que las construye. Las rutas están en [src/rutas/router.tsx](../src/rutas/router.tsx), y las pantallas arman los enlaces con [src/rutas/rutas.ts](../src/rutas/rutas.ts), nunca escribiendo la URL a mano.
 
@@ -38,7 +42,7 @@ Las pantallas que todavía no existen son un marcador que indica el ticket que l
 
 `/{gym}/admin` es la sección de coaches y admin, pero la URL solo cambia lo que se ve. Quién puede leer o cambiar cada dato lo deciden el rol y RLS en la base de datos ([reglas-de-acceso.md](reglas-de-acceso.md)). La app lo refleja como ayuda, no como protección:
 
-- Las secciones con sesión cargan la membresía del gym una vez. Si no hay sesión, si no soy miembro o si estoy inactivo, llevan a `/{gym}/entrar`, que explica cada caso.
+- Las secciones con sesión cargan la membresía del gym una vez. Si no hay sesión, si no soy miembro o si estoy inactivo, llevan a `/{gym}/login`, que explica cada caso.
 - `/{gym}/admin` muestra "Sin acceso" a quien no tenga el rol coach o admin, con un botón a su inicio.
 - Coach y admin tienen en el encabezado un botón para pasar de la vista de atleta a la de admin y al revés.
 

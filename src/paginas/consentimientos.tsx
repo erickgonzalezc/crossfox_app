@@ -16,7 +16,7 @@ const TIPOS: TipoConsentimiento[] = ['descargo', 'datos_salud']
 
 type Carga = { estado: 'cargando' } | { estado: 'listo'; mios: MisConsentimientos } | { estado: 'error' }
 
-/** /{gym}/perfil/consentimientos: qué aceptó el atleta, cuándo y qué versión. */
+/** /{gym}/profile/consents: qué aceptó el atleta, cuándo y qué versión. */
 export function Consentimientos() {
   const { t } = useTranslation()
   const rutasPerfil = useRutasPerfil()

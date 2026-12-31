@@ -60,7 +60,7 @@ type InvitacionFila = {
 }
 
 /**
- * /{gym}/admin/equipo (F1-04): el admin invita coaches por enlace y cambia
+ * /{gym}/admin/team (F1-04): el admin invita coaches por enlace y cambia
  * los roles y el estado de los miembros. Solo para el rol admin.
  * F6-14: los miembros van primero; invitar se abre con un botón y las
  * penalizaciones viven en Gestión.
