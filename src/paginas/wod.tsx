@@ -1,11 +1,13 @@
-import { CalendarDays, ChevronLeft, ChevronRight, WifiOff } from 'lucide-react'
+import { CalendarDays, ChevronLeft, ChevronRight, History, WifiOff } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
 import { Aviso } from '@/components/formulario'
 import { Button } from '@/components/ui/button'
 import { fechaHoy, formatearDiaSemana, sumarDias } from '@/i18n/formato'
 import { useGym } from '@/rutas/contexto-gym'
+import { rutasAtleta } from '@/rutas/rutas'
 import { useMembresia } from '@/sesion/contexto-membresia'
 import { ListaWods } from '@/wod/lista-wods'
 import { esFallaDeRed, guardarWod, leerWod, type WodGuardado } from '@/wod/sin-senal'
@@ -26,6 +28,9 @@ type Datos = WodGuardado & { guardado: boolean }
  *
  * F4-08: el WOD de hoy se guarda en el celular cada vez que carga; sin señal
  * se muestra esa copia.
+ *
+ * F7-01: bajo cada WOD, el atleta anota su resultado; F7-03: el enlace a su
+ * historial.
  */
 export function WodDelDia() {
   const { t } = useTranslation()
@@ -147,6 +152,14 @@ export function WodDelDia() {
         </div>
       )}
 
+      <Link
+        to={rutasAtleta.resultados(slug)}
+        className="flex items-center gap-1.5 self-center text-sm font-semibold text-primary"
+      >
+        <History aria-hidden className="size-4" />
+        {t('resultado.verHistorial')}
+      </Link>
+
       {datos?.guardado && <AvisoCopia guardadoEn={datos.guardadoEn} />}
       {!datos ? (
         !error && <div className="h-96" aria-busy="true" />
@@ -155,7 +168,7 @@ export function WodDelDia() {
           {t(dia === hoy ? 'wod.sinWodHoy' : 'wod.sinWod')}
         </p>
       ) : (
-        <ListaWods datos={datos} />
+        <ListaWods datos={datos} conResultado={!datos.guardado} />
       )}
     </section>
   )

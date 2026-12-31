@@ -494,12 +494,12 @@ erDiagram
         uuid gym_id FK
         uuid miembro_id FK
         uuid wod_id FK
-        uuid sesion_id FK
+        text escala "rx | scaled"
         int tiempo_seg
         int rondas
         int reps
-        numeric peso_kg
-        text escala "rx | scaled"
+        numeric peso "en la unidad del WOD"
+        text marcador "EMOM u otro"
         text notas
     }
     records_personales {
@@ -545,7 +545,8 @@ erDiagram
 ```
 
 - **Publicar un resultado en el muro (F7-06)** exige un consentimiento `publicar_resultados` vigente del atleta. Se valida en la base de datos al insertar la publicación.
-- **Pesos siempre en kg:** si el atleta prefiere libras, se convierten en la pantalla.
+- **Pesos:** el resultado guarda el peso en la unidad del WOD (`wods.unidad_peso`, kg o lb), la misma en que el coach escribió las cargas. Los récords (F7-04) convierten cuando haga falta.
+- **Un resultado por atleta y WOD (F7-01):** guardarlo otra vez lo corrige. Lleva al menos un dato: tiempo, rondas y reps, peso o un marcador libre.
 - **La racha de asistencia (F7-10)** no se guarda: se calcula a partir de `reservas` con estado `asistio`.
 
 ## 7. Auditoría

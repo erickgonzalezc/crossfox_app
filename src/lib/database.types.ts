@@ -1220,6 +1220,77 @@ export type Database = {
           },
         ]
       }
+      resultados: {
+        Row: {
+          actualizado_en: string
+          creado_en: string
+          escala: string
+          gym_id: string
+          id: string
+          marcador: string | null
+          miembro_id: string
+          notas: string
+          peso: number | null
+          reps: number | null
+          rondas: number | null
+          tiempo_seg: number | null
+          wod_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actualizado_en?: string
+          creado_en?: string
+          escala?: string
+          gym_id: string
+          id?: string
+          marcador?: string | null
+          miembro_id: string
+          notas?: string
+          peso?: number | null
+          reps?: number | null
+          rondas?: number | null
+          tiempo_seg?: number | null
+          wod_id: string
+        }
+        Update: {
+          actualizado_en?: string
+          creado_en?: string
+          escala?: string
+          gym_id?: string
+          id?: string
+          marcador?: string | null
+          miembro_id?: string
+          notas?: string
+          peso?: number | null
+          reps?: number | null
+          rondas?: number | null
+          tiempo_seg?: number | null
+          wod_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resultados_gym_id_fkey"
+            columns: ["gym_id"]
+            isOneToOne: false
+            referencedRelation: "gyms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resultados_gym_id_miembro_id_fkey"
+            columns: ["gym_id", "miembro_id"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
+          },
+          {
+            foreignKeyName: "resultados_gym_id_wod_id_fkey"
+            columns: ["gym_id", "wod_id"]
+            isOneToOne: false
+            referencedRelation: "wods"
+            referencedColumns: ["gym_id", "id"]
+          },
+        ]
+      }
       sesiones: {
         Row: {
           cancelada_en: string | null
@@ -1844,6 +1915,20 @@ export type Database = {
       }
       marcar_invitado: { Args: { p_invitado_id: string; p_vino: boolean }; Returns: string }
       quitar_invitado: { Args: { p_invitado_id: string }; Returns: undefined }
+      guardar_resultado: {
+        Args: {
+          p_escala: string
+          p_marcador: string | null
+          p_notas: string
+          p_peso: number | null
+          p_reps: number | null
+          p_rondas: number | null
+          p_tiempo_seg: number | null
+          p_wod_id: string
+        }
+        Returns: string
+      }
+      borrar_resultado: { Args: { p_resultado_id: string }; Returns: undefined }
       atletas_sin_venir: {
         Args: { p_dias?: number; p_gym_id: string }
         Returns: {
