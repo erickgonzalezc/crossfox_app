@@ -12,6 +12,7 @@ import { useMembresia } from '@/sesion/contexto-membresia'
 
 import { ChipEstado, MembresiaMiembro } from './membresia-miembro'
 import { useMembresiasDelGym, type EstadoMembresia } from './membresias-del-gym'
+import { NotasCoach } from './notas-coach'
 
 type Atleta = {
   id: string
@@ -163,7 +164,7 @@ export function Atletas() {
         <ul className="flex flex-col divide-y">
           {visibles.map((a) => {
             const estado = datos.estados[a.id]
-            const abierta = admin && abierto === a.id
+            const abierta = abierto === a.id
             const fila = (
               <>
                 <span className="flex min-w-0 flex-1 flex-col">
@@ -186,31 +187,31 @@ export function Atletas() {
             )
             return (
               <li key={a.id} className="flex flex-col gap-2 py-2">
-                {admin ? (
-                  <button
-                    type="button"
-                    aria-expanded={abierta}
-                    onClick={() => setAbierto(abierta ? null : a.id)}
-                    className="flex w-full items-center gap-3 py-1.5 text-left"
-                  >
-                    {fila}
-                    <ChevronDown
-                      aria-hidden
-                      className={cn('size-5 shrink-0 text-muted-foreground transition-transform', abierta && 'rotate-180')}
-                    />
-                  </button>
-                ) : (
-                  <div className="flex items-center gap-3 py-1.5">{fila}</div>
-                )}
+                {/* Coach y admin abren al atleta: el admin ve su plan; los dos, las notas (F7-11). */}
+                <button
+                  type="button"
+                  aria-expanded={abierta}
+                  onClick={() => setAbierto(abierta ? null : a.id)}
+                  className="flex w-full items-center gap-3 py-1.5 text-left"
+                >
+                  {fila}
+                  <ChevronDown
+                    aria-hidden
+                    className={cn('size-5 shrink-0 text-muted-foreground transition-transform', abierta && 'rotate-180')}
+                  />
+                </button>
                 {abierta && (
                   <div className="flex flex-col gap-2 pb-2">
-                    {a.correo && <span className="text-sm break-all text-muted-foreground">{a.correo}</span>}
-                    <MembresiaMiembro
-                      miembroId={a.id}
-                      inactivo={false}
-                      datos={datos}
-                      alCambiar={() => setRecargas((r) => r + 1)}
-                    />
+                    {admin && a.correo && <span className="text-sm break-all text-muted-foreground">{a.correo}</span>}
+                    {admin && (
+                      <MembresiaMiembro
+                        miembroId={a.id}
+                        inactivo={false}
+                        datos={datos}
+                        alCambiar={() => setRecargas((r) => r + 1)}
+                      />
+                    )}
+                    <NotasCoach miembroId={a.id} />
                   </div>
                 )}
               </li>

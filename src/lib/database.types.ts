@@ -685,6 +685,43 @@ export type Database = {
           },
         ]
       }
+      metas: {
+        Row: {
+          actualizado_en: string
+          clases_mes: number
+          gym_id: string
+          miembro_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actualizado_en?: string
+          clases_mes: number
+          gym_id: string
+          miembro_id: string
+        }
+        Update: {
+          actualizado_en?: string
+          clases_mes?: number
+          gym_id?: string
+          miembro_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "metas_gym_id_fkey"
+            columns: ["gym_id"]
+            isOneToOne: false
+            referencedRelation: "gyms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "metas_gym_id_miembro_id_fkey"
+            columns: ["gym_id", "miembro_id"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
+          },
+        ]
+      }
       miembros: {
         Row: {
           actualizado_en: string
@@ -778,6 +815,59 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "gyms"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      notas_coach: {
+        Row: {
+          actualizado_en: string
+          autor_id: string | null
+          creado_en: string
+          cuerpo: string
+          gym_id: string
+          id: string
+          miembro_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actualizado_en?: string
+          autor_id?: string | null
+          creado_en?: string
+          cuerpo: string
+          gym_id: string
+          id?: string
+          miembro_id: string
+        }
+        Update: {
+          actualizado_en?: string
+          autor_id?: string | null
+          creado_en?: string
+          cuerpo?: string
+          gym_id?: string
+          id?: string
+          miembro_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notas_coach_gym_id_autor_id_fkey"
+            columns: ["gym_id", "autor_id"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
+          },
+          {
+            foreignKeyName: "notas_coach_gym_id_fkey"
+            columns: ["gym_id"]
+            isOneToOne: false
+            referencedRelation: "gyms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notas_coach_gym_id_miembro_id_fkey"
+            columns: ["gym_id", "miembro_id"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
           },
         ]
       }
@@ -2004,6 +2094,13 @@ export type Database = {
         Returns: string
       }
       borrar_marca: { Args: { p_id: string }; Returns: undefined }
+      fijar_meta: { Args: { p_clases_mes: number | null; p_gym_id: string }; Returns: undefined }
+      mi_constancia: { Args: { p_gym_id: string }; Returns: Json }
+      guardar_nota_coach: {
+        Args: { p_cuerpo: string; p_miembro_id: string; p_nota_id?: string }
+        Returns: string
+      }
+      borrar_nota_coach: { Args: { p_nota_id: string }; Returns: undefined }
       atletas_sin_venir: {
         Args: { p_dias?: number; p_gym_id: string }
         Returns: {
