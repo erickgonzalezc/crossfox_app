@@ -1149,5 +1149,28 @@
     "sinClases": "Todavía no hay clases dadas este mes.",
     "ocupados_one": "{{ocupados}} de {{cupos}} lugares · {{count}} clase",
     "ocupados_other": "{{ocupados}} de {{cupos}} lugares · {{count}} clases"
+  },
+  "invitados": {
+    "titulo_one": "Invitados de prueba ({{count}})",
+    "titulo_other": "Invitados de prueba ({{count}})",
+    "etiqueta": "Prueba",
+    "estado": {
+      "asistio": "Vino",
+      "no_vino": "No vino"
+    },
+    "agregar": "Agregar invitado de prueba",
+    "nombre": "Nombre del invitado",
+    "telefono": "Teléfono (opcional)",
+    "nota": "Nota (opcional)",
+    "notaEjemplo": "Ej.: escribió por WhatsApp, viene con una amiga",
+    "ayuda": "Ocupa un lugar de la clase. No necesita cuenta ni plan, y si no viene no se le penaliza.",
+    "guardar": "Agregar a la clase",
+    "cancelar": "Cancelar",
+    "agregado": "Listo: {{nombre}} quedó como invitado en la clase.",
+    "quitar": "Quitar",
+    "confirmarQuitar": "¿Quitar a {{nombre}} de la clase?",
+    "siQuitar": "Sí, quitar",
+    "quitado": "Quitaste a {{nombre}}; su lugar quedó libre.",
+    "yaPaso": "La clase ya terminó."
   }
 }

@@ -141,11 +141,11 @@ El `(select ...)` alrededor de cada función no es decorativo: hace que Postgres
 | `anuncios` | L (vigentes) | L (vigentes) | L (todos), C y B por función |
 | `notificaciones` | L propio | — | L |
 | `preferencias_notificacion`, `suscripciones_push` | L, C, E, B propio | igual, lo propio | igual, lo propio |
-| `prospectos` | — | L | L, E |
+| `invitados` | — | L | L |
 
 - **Anuncios (F6-08):** solo el admin publica (`publicar_anuncio()`) y quita (`quitar_anuncio()`); las dos quedan en la auditoría y nadie escribe la tabla directo. Atletas y coaches, también con la cuenta pendiente, leen solo los vigentes (sin último día o con el último día desde hoy, en la zona del gym); el admin lee también los vencidos. Ocultar un anuncio es solo en ese celular (`localStorage`), no toca la base.
 - **Las notificaciones solo las crean las funciones del sistema**, nunca un usuario directamente.
-- **El formulario público de clase de prueba (F6-11)** crea el prospecto con una función protegida por Turnstile, sin abrir la tabla a `anon`.
+- **Invitados a una clase de prueba (F6-11):** no hay formulario público (decisión del dueño del gym, 2026-12-30): el interesado escribe por WhatsApp y el staff lo agrega con `agregar_invitado()`. Solo el staff ve la tabla; nadie la escribe directo. `quitar_invitado()` y `marcar_invitado()` son del staff, y las tres quedan en la auditoría. El invitado ocupa un lugar del cupo (`privado.ocupados()`, que también usan reservar, la lista de espera y `cupos_sesiones`); el atleta solo ve que el lugar está ocupado, nunca quién es. Si no viene, no hay penalización.
 
 ### Resultados y muro
 

@@ -550,6 +550,49 @@ export type Database = {
           },
         ]
       }
+      invitados: {
+        Row: {
+          agregado_por: string | null
+          creado_en: string
+          estado: string
+          gym_id: string
+          id: string
+          marcado_por: string | null
+          nombre: string
+          nota: string
+          quitado_en: string | null
+          sesion_id: string
+          telefono: string
+        }
+        ComputedFields: never
+        Insert: {
+          agregado_por?: string | null
+          creado_en?: string
+          estado?: string
+          gym_id: string
+          id?: string
+          marcado_por?: string | null
+          nombre: string
+          nota?: string
+          quitado_en?: string | null
+          sesion_id: string
+          telefono?: string
+        }
+        Update: {
+          agregado_por?: string | null
+          creado_en?: string
+          estado?: string
+          gym_id?: string
+          id?: string
+          marcado_por?: string | null
+          nombre?: string
+          nota?: string
+          quitado_en?: string | null
+          sesion_id?: string
+          telefono?: string
+        }
+        Relationships: []
+      }
       membresias: {
         Row: {
           actualizado_en: string
@@ -1795,6 +1838,12 @@ export type Database = {
         Returns: string
       }
       quitar_anuncio: { Args: { p_anuncio_id: string }; Returns: undefined }
+      agregar_invitado: {
+        Args: { p_nombre: string; p_nota?: string; p_sesion_id: string; p_telefono?: string }
+        Returns: string
+      }
+      marcar_invitado: { Args: { p_invitado_id: string; p_vino: boolean }; Returns: string }
+      quitar_invitado: { Args: { p_invitado_id: string }; Returns: undefined }
       atletas_sin_venir: {
         Args: { p_dias?: number; p_gym_id: string }
         Returns: {

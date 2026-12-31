@@ -10,11 +10,12 @@ import { cn } from '@/lib/utils'
 import { explicarError } from '@/reservas/errores'
 import { useMembresia } from '@/sesion/contexto-membresia'
 
+import { InvitadosSesion, type Invitado } from './invitados-sesion'
 import { NO_SHOW_HORAS_POR_DEFECTO } from './no-show'
 
 /** F5-11: lo que el coach debe saber de un atleta en clase (alertas_sesion). */
 type Alerta = { alerta: string | null; tiene_lesiones: boolean; tiene_condiciones: boolean }
-type SesionBasica = { id: string; inicia_en: string; cupo: number; estado: string }
+type SesionBasica = { id: string; inicia_en: string; termina_en: string; cupo: number; estado: string }
 type Persona = { id: string; nombre: string; apellidos: string | null; estado: string }
 type Inscrito = {
   id: string
@@ -69,6 +70,7 @@ export function InscritosSesion({
   const [corte, setCorte] = useState(CORTE_POR_DEFECTO)
   const [horasNoShow, setHorasNoShow] = useState(NO_SHOW_HORAS_POR_DEFECTO)
   const [inscritos, setInscritos] = useState<Inscrito[] | null>(null)
+  const [invitados, setInvitados] = useState<Invitado[] | null>(null)
   const [alertas, setAlertas] = useState<Map<string, Alerta>>(new Map())
   const [recargas, setRecargas] = useState(0)
   const [busqueda, setBusqueda] = useState('')
@@ -103,6 +105,13 @@ export function InscritosSesion({
       .neq('estado', 'cancelada')
       .order('creado_en')
       .then(({ data }) => vigente && setInscritos(data ?? []))
+    supabase
+      .from('invitados')
+      .select('id, nombre, telefono, nota, estado')
+      .eq('sesion_id', sesion.id)
+      .neq('estado', 'quitado')
+      .order('creado_en')
+      .then(({ data }) => vigente && setInvitados(data ?? []))
     supabase.rpc('alertas_sesion', { p_sesion_id: sesion.id }).then(({ data }) => {
       if (vigente) setAlertas(new Map((data ?? []).map((a) => [a.miembro_id, a])))
     })
@@ -111,7 +120,7 @@ export function InscritosSesion({
     }
   }, [sesion.id, recargas, avisos])
 
-  if (!personas || !inscritos) return <div className="h-24" aria-busy="true" />
+  if (!personas || !inscritos || !invitados) return <div className="h-24" aria-busy="true" />
 
   const porId = new Map(personas.map((p) => [p.id, p]))
   const ocupan = inscritos.filter((r) => r.estado !== 'en_espera')
@@ -278,7 +287,7 @@ export function InscritosSesion({
     <section className={cn('flex flex-col gap-3', !compacto && 'rounded-2xl border bg-card p-4')}>
       <div className="flex flex-col gap-0.5">
         <h3 className={cn('titulo', compacto ? 'text-lg' : 'text-xl')}>
-          {t('inscritos.titulo', { n: ocupan.length, cupo: sesion.cupo })}
+          {t('inscritos.titulo', { n: ocupan.length + invitados.length, cupo: sesion.cupo })}
         </h3>
         {!compacto && (
           <p className="text-sm text-muted-foreground first-letter:uppercase">
@@ -308,11 +317,21 @@ export function InscritosSesion({
         </div>
       )}
 
-      {ocupan.length === 0 ? (
+      {ocupan.length === 0 && invitados.length === 0 && (
         <p className="text-sm text-muted-foreground">{t('inscritos.nadie')}</p>
-      ) : (
-        <ol className="flex flex-col">{ocupan.map(fila)}</ol>
       )}
+      {ocupan.length > 0 && <ol className="flex flex-col">{ocupan.map(fila)}</ol>}
+      <InvitadosSesion
+        sesionId={sesion.id}
+        invitados={invitados}
+        pasaLista={pasaLista}
+        abierta={!cancelada && ahora < Date.parse(sesion.termina_en)}
+        corte={corte}
+        alCambiar={() => {
+          setRecargas((n) => n + 1)
+          alCambiar()
+        }}
+      />
       {pasaLista && ocupan.some((r) => r.estado === 'no_show') && (
         <p className="text-xs text-muted-foreground">{t('inscritos.noVinoAyuda')}</p>
       )}
