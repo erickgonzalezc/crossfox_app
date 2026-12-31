@@ -1119,6 +1119,7 @@
   "gestion": {
     "pestanas": {
       "resumen": "Resumen",
+      "retencion": "Retención",
       "pagos": "Pagos",
       "anuncios": "Anuncios",
       "penalizaciones": "Penalizaciones",
@@ -1172,5 +1173,17 @@
     "siQuitar": "Sí, quitar",
     "quitado": "Quitaste a {{nombre}}; su lugar quedó libre.",
     "yaPaso": "La clase ya terminó."
+  },
+  "retencion": {
+    "titulo": "Retención por cohorte",
+    "detalle": "Cada fila son los atletas que entraron en un mes (su primera membresía). Cada columna dice qué parte sigue con plan uno, dos o más meses después. Más color es más gente que se quedó.",
+    "entraron": "Entraron en",
+    "atletas": "Atletas",
+    "mesEntrada": "Entrada",
+    "mesN": "+{{n}}",
+    "celda": "{{activos}} de {{atletas}} ({{p}}%)",
+    "sinDatos": "Todavía no hay atletas con plan en los últimos 12 meses.",
+    "comoSeCuenta": "Sigue en un mes quien tiene una membresía que cubre al menos un día de ese mes. No cuentan los pases de visita ni las membresías canceladas. El mes actual todavía no termina.",
+    "error": "No pudimos cargar la retención. Recarga la página."
   }
 }

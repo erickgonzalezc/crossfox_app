@@ -1855,6 +1855,10 @@ export type Database = {
           ultima_asistencia: string | null
         }[]
       }
+      retencion_cohortes: {
+        Args: { p_gym_id: string; p_meses?: number }
+        Returns: { activos: number; atletas: number; cohorte: string; mes: number }[]
+      }
       resumen_mes: { Args: { p_gym_id: string; p_mes: string }; Returns: Json }
       rotar_codigo_registro: { Args: { p_gym_id: string }; Returns: string }
       unirme_al_gym: {

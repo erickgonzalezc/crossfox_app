@@ -1119,6 +1119,7 @@
   "gestion": {
     "pestanas": {
       "resumen": "Summary",
+      "retencion": "Retention",
       "pagos": "Payments",
       "anuncios": "Announcements",
       "penalizaciones": "Penalties",
@@ -1172,5 +1173,17 @@
     "siQuitar": "Yes, remove",
     "quitado": "You removed {{nombre}}; their spot is free again.",
     "yaPaso": "The class is over."
+  },
+  "retencion": {
+    "titulo": "Retention by cohort",
+    "detalle": "Each row is the athletes who joined in a month (their first membership). Each column shows how many still have a plan one, two or more months later. More color means more people stayed.",
+    "entraron": "Joined in",
+    "atletas": "Athletes",
+    "mesEntrada": "Joined",
+    "mesN": "+{{n}}",
+    "celda": "{{activos}} of {{atletas}} ({{p}}%)",
+    "sinDatos": "No athletes with a plan in the last 12 months yet.",
+    "comoSeCuenta": "Someone stays in a month if they have a membership covering at least one day of it. Day passes and cancelled memberships don't count. The current month isn't over yet.",
+    "error": "We couldn't load retention. Reload the page."
   }
 }
