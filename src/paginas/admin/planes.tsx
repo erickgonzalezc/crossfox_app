@@ -39,12 +39,14 @@ type Plan = {
   activo: boolean
   /** Pase de visitante o clase suelta (F2-13): paquete en días; no cambia después de crearlo. */
   es_pase: boolean
+  /** F4-10: incluye programación propia del atleta (Strong program); no cambia después de crearlo. */
+  programa_personal: boolean
   /** Tipos de clase permitidos; vacío = todos. */
   tipos: string[]
 }
 
 const COLUMNAS_PLAN =
-  'id, nombre, descripcion, precio, moneda, tipo_limite, clases_por_semana, clases_paquete, vigencia, vigencia_unidad, activo, es_pase, planes_tipos_clase(tipo_clase_id)'
+  'id, nombre, descripcion, precio, moneda, tipo_limite, clases_por_semana, clases_paquete, vigencia, vigencia_unidad, activo, es_pase, programa_personal, planes_tipos_clase(tipo_clase_id)'
 
 /**
  * /{gym}/admin/plans (F2-02): el admin crea, edita, desactiva y reactiva
@@ -255,6 +257,11 @@ function FilaPlan({
                 {t('planes.pase')}
               </span>
             )}
+            {plan.programa_personal && (
+              <span className="rounded-full border border-primary px-2 py-0.5 text-xs font-semibold text-primary">
+                {t('planes.programaPersonal')}
+              </span>
+            )}
           </span>
           <span className="truncate text-sm text-muted-foreground">{resumen(plan)}</span>
         </span>
@@ -327,6 +334,7 @@ function FormularioPlan({
   const [unidad, setUnidad] = useState<Unidad>(plan?.vigencia_unidad ?? 'meses')
   const [permitidos, setPermitidos] = useState<string[]>(plan?.tipos ?? [])
   const [esPase, setEsPase] = useState(plan?.es_pase ?? false)
+  const [programa, setPrograma] = useState(plan?.programa_personal ?? false)
   const [ocupado, setOcupado] = useState(false)
   const [aviso, setAviso] = useState<'repetido' | 'error' | null>(null)
 
@@ -367,7 +375,7 @@ function FormularioPlan({
     } else {
       const { data, error } = await supabase
         .from('planes')
-        .insert({ ...datos, gym_id: gymId, es_pase: esPase })
+        .insert({ ...datos, gym_id: gymId, es_pase: esPase, programa_personal: !esPase && programa })
         .select('id')
         .single()
       if (error) return fallo(error.code)
@@ -487,6 +495,24 @@ function FormularioPlan({
 
         <fieldset className="flex flex-col gap-3">
           <legend className="mb-1 titulo text-lg">{t('planes.bloqueIncluye')}</legend>
+          {/* F4-10: como el pase, se elige al crear y no cambia después. */}
+          {!esPase && (
+            <label className="flex items-start gap-3 text-sm">
+              <input
+                type="checkbox"
+                checked={programa}
+                disabled={plan !== null}
+                onChange={(e) => setPrograma(e.target.checked)}
+                className="mt-0.5 size-5 shrink-0 accent-primary disabled:opacity-50"
+              />
+              <span>
+                <span className="font-semibold">{t('planes.programaPersonalIncluye')}</span>
+                <span className="block text-muted-foreground">
+                  {t(plan ? 'planes.programaPersonalFijo' : 'planes.programaPersonalAyuda')}
+                </span>
+              </span>
+            </label>
+          )}
           {!esPase && (
             <div className="flex flex-col gap-2" role="radiogroup" aria-label={t('planes.limite')}>
               <span className="text-sm font-semibold">{t('planes.limite')}</span>

@@ -148,6 +148,7 @@ erDiagram
         int vigencia
         text vigencia_unidad "meses | dias"
         boolean es_pase "drop-in o clase suelta"
+        boolean programa_personal "F4-10: WOD propio por atleta"
         bool activo
     }
     planes_tipos_clase {
@@ -370,6 +371,7 @@ erDiagram
         uuid gym_id FK
         uuid ciclo_id FK
         uuid tipo_clase_id FK "null = aplica a todas"
+        uuid miembro_id FK "F4-10: null = el de las clases"
         date fecha "null = biblioteca"
         text titulo
         text calentamiento
@@ -412,6 +414,7 @@ erDiagram
 - **Equipamiento del box (F4-09):** `equipos` lista lo que tiene el box (barras de 45 o 35 lb, mancuernas, discos, kettlebells...) con su peso, unidad y cantidad. Cada equipo guarda su propia unidad, porque un box puede tener barras en libras y discos en kilos. Lo que ya no se usa se desactiva.
 - **Biblioteca (F4-07):** un WOD sin `fecha` es de la biblioteca. No le toca a ningún día, así que el atleta no lo ve (la política compara la fecha con hoy). El índice de un WOD por día solo cuenta los que tienen fecha. `copiar_wod(wod, fecha, ciclo)` lo copia con sus movimientos a un día, o un WOD con fecha a la biblioteca (`fecha` nula).
 - **Ciclos (F4-07):** `ciclos_programacion` es un bloque de varias semanas que empieza un lunes. Los WOD de esas fechas que se crean desde el ciclo llevan su `ciclo_id`; un WOD de la biblioteca nunca lo lleva. Repetir una semana en las siguientes es copiar cada WOD del ciclo 7, 14, 21... días después; un día que ya tiene WOD no se toca. Al borrar el ciclo sus WOD se quedan, sin ciclo.
+- **Programa personal (F4-10):** un plan con `programa_personal` (por ejemplo, Strong program) da al atleta su propio WOD de cada día: un WOD con `miembro_id`, con fecha, sin tipo de clase ni ciclo. Convive con el WOD de las clases: el índice de un WOD por día es `(gym_id, fecha, tipo_clase_id, miembro_id) nulls not distinct`. `miembro_id` no se edita, y la copia a otra fecha sigue siendo del mismo atleta (a la biblioteca va sin atleta). La marca del plan se elige al crearlo y no cambia, como `es_pase`. Se exporta con sus datos (hasta hoy) y se borra al aprobar la eliminación de la cuenta.
 - **Duplicar o reutilizar (F4-05):** no hay tabla aparte: la app copia los campos de un WOD anterior a uno nuevo, que se guarda como cualquier otro.
 - **El catálogo de movimientos es de cada gym (F4-06).** Al crear un gym, un trigger carga el catálogo inicial (54 movimientos: halterofilia, fuerza, gimnásticos, cardio y pesas) con `privado.cargar_movimientos()`, que el staff amplía. El nombre no se repite en un gym, sin importar mayúsculas. `medida` dice cómo se mide cada uno, para los récords personales de la fase 6. Un movimiento que algún WOD usa no se borra: se desactiva.
 - **Movimientos del WOD (F4-06):** `wod_movimientos` guarda qué movimientos lleva cada parte (calentamiento, fuerza o el WOD), en orden y con su prescripción ("5x5 al 75%"). El editor los guarda todos juntos con `guardar_movimientos_wod()`, que reemplaza la lista del WOD en una sola transacción. Al borrar el WOD se borran sus movimientos.

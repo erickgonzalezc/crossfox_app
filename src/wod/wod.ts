@@ -13,6 +13,8 @@ export type Wod = {
   fecha: string | null
   tipo_clase_id: string | null
   ciclo_id: string | null
+  /** F4-10: el atleta de un WOD personal (plan con programa personal); null = el de las clases. */
+  miembro_id: string | null
   titulo: string
   calentamiento: string
   fuerza_skill: string
@@ -27,7 +29,7 @@ export type Wod = {
 }
 // Un solo literal: así supabase-js deduce el tipo de la consulta.
 export const COLUMNAS_WOD =
-  'id, fecha, tipo_clase_id, ciclo_id, titulo, calentamiento, fuerza_skill, formato, descripcion, rx, scaled, time_cap_min, notas, unidad_peso, wod_movimientos(movimiento_id, parte, orden, prescripcion, movimientos(nombre))'
+  'id, fecha, tipo_clase_id, ciclo_id, miembro_id, titulo, calentamiento, fuerza_skill, formato, descripcion, rx, scaled, time_cap_min, notas, unidad_peso, wod_movimientos(movimiento_id, parte, orden, prescripcion, movimientos(nombre))'
 
 /** F4-06: las partes del WOD que llevan movimientos del catálogo. */
 export const PARTES = ['calentamiento', 'fuerza', 'wod'] as const

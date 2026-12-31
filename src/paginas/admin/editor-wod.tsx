@@ -1,4 +1,4 @@
-import { BookmarkPlus, ChevronLeft, ChevronRight, Copy, Pencil, Plus } from 'lucide-react'
+import { BookmarkPlus, ChevronLeft, ChevronRight, Copy, Dumbbell, Pencil, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
@@ -15,9 +15,16 @@ import { useUnidadBox } from '@/wod/unidad-box'
 import { VistaWod } from '@/wod/vista-wod'
 import { COLUMNAS_WOD, type Wod } from '@/wod/wod'
 
-import { FormularioWod, type CicloRango, type Tipo } from './formulario-wod'
+import { FormularioWod, type AtletaPrograma, type CicloRango, type Tipo } from './formulario-wod'
 
 const FECHA = /^\d{4}-\d{2}-\d{2}$/
+
+/** F4-10: el WOD con el nombre de su atleta, si es personal. */
+type WodEditor = Wod & { atleta: { nombre: string; apellidos: string } | null }
+/** F4-10: un atleta con programa personal ese día. */
+type ConPrograma = { miembro_id: string; nombre: string; apellidos: string; plan_nombre: string }
+
+const nombreCompleto = (m: { nombre: string; apellidos: string }) => [m.nombre, m.apellidos].filter(Boolean).join(' ')
 
 /**
  * /{gym}/admin/wod (F4-02): el coach y el admin escriben el WOD de cada día,
@@ -27,6 +34,9 @@ const FECHA = /^\d{4}-\d{2}-\d{2}$/
  *
  * F4-07: con ?date= abre ese día y con ?cycle= los WOD nuevos de las fechas
  * del ciclo quedan en él (así llega desde la pantalla del ciclo).
+ *
+ * F4-10: debajo, el programa personal de cada atleta cuyo plan lo incluye ese
+ * día. Solo lo ve ese atleta.
  */
 export function EditorWod() {
   const { t } = useTranslation()
@@ -42,14 +52,15 @@ export function EditorWod() {
   const cicloId = parametros.get('cycle')
   const [ciclo, setCiclo] = useState<CicloRango | null>(null)
   const [aviso, setAviso] = useState<'biblioteca' | 'error' | null>(null)
-  const [wods, setWods] = useState<Wod[] | null>(null)
+  const [wods, setWods] = useState<WodEditor[] | null>(null)
+  const [conPrograma, setConPrograma] = useState<ConPrograma[]>([])
   const [tipos, setTipos] = useState<Tipo[]>([])
   const [error, setError] = useState(false)
   const [recargas, setRecargas] = useState(0)
   /** Qué formulario está abierto: el id de un WOD, 'nuevo', una copia o nada. */
   const [abierto, setAbierto] = useState<string | null>(null)
   /** F4-05: el WOD que se está duplicando. */
-  const [copia, setCopia] = useState<Wod | null>(null)
+  const [copia, setCopia] = useState<WodEditor | null>(null)
   const unidadBox = useUnidadBox(gymId)
 
   const lunes = sumarDias(dia, 1 - diaDeLaSemana(dia))
@@ -89,7 +100,7 @@ export function EditorWod() {
     let vigente = true
     supabase
       .from('wods')
-      .select(COLUMNAS_WOD)
+      .select(`${COLUMNAS_WOD}, atleta:miembros!wods_gym_id_miembro_id_fkey(nombre, apellidos)`)
       .eq('gym_id', gymId)
       .gte('fecha', lunes)
       .lte('fecha', domingo)
@@ -104,13 +115,43 @@ export function EditorWod() {
     }
   }, [gymId, lunes, domingo, recargas])
 
+  // F4-10: quién tiene programa personal ese día.
+  useEffect(() => {
+    let vigente = true
+    supabase
+      .rpc('atletas_con_programa', { p_gym_id: gymId, p_fecha: dia })
+      .then(({ data }) => vigente && setConPrograma((data ?? []).sort((a, b) => nombreCompleto(a).localeCompare(nombreCompleto(b)))))
+    return () => {
+      vigente = false
+    }
+  }, [gymId, dia, recargas])
+
   if (error) return <Aviso tipo="error">{t('editorWod.errorCarga')}</Aviso>
 
   const delDia = (wods ?? [])
-    .filter((w) => w.fecha === dia)
+    .filter((w) => w.fecha === dia && !w.miembro_id)
     .sort((a, b) => (a.tipo_clase_id ? 1 : 0) - (b.tipo_clase_id ? 1 : 0))
   const usados = new Set(delDia.map((w) => w.tipo_clase_id))
   const dias = Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i))
+  // F4-10: los atletas con programa ese día y los que ya tienen WOD personal
+  // (aunque su plan haya vencido), cada uno con su WOD si ya lo tiene.
+  const personales = (wods ?? []).filter((w) => w.fecha === dia && w.miembro_id)
+  const programas = [
+    ...conPrograma.map((a) => ({
+      atleta: { id: a.miembro_id, nombre: nombreCompleto(a) },
+      plan: a.plan_nombre as string | null,
+      wod: personales.find((w) => w.miembro_id === a.miembro_id),
+    })),
+    ...personales
+      .filter((w) => !conPrograma.some((a) => a.miembro_id === w.miembro_id))
+      .map((w) => ({
+        atleta: { id: w.miembro_id as string, nombre: w.atleta ? nombreCompleto(w.atleta) : '—' },
+        plan: null,
+        wod: w as WodEditor | undefined,
+      })),
+  ]
+  const atletaDe = (w: WodEditor): AtletaPrograma | null =>
+    w.miembro_id ? { id: w.miembro_id, nombre: w.atleta ? nombreCompleto(w.atleta) : '—' } : null
   const nombreTipo = (id: string | null) =>
     id ? (tipos.find((x) => x.id === id)?.nombre ?? '—') : t('editorWod.todasLasClases')
 
@@ -135,7 +176,7 @@ export function EditorWod() {
     const { error: err } = await supabase.rpc('copiar_wod', { p_wod_id: w.id, p_fecha: null as unknown as string })
     setAviso(err ? 'error' : 'biblioteca')
   }
-  const duplicar = (w: Wod) => {
+  const duplicar = (w: WodEditor) => {
     setCopia(w)
     setAbierto('copia')
   }
@@ -281,6 +322,7 @@ export function EditorWod() {
               admin={admin}
               unidadBox={unidadBox}
               ciclo={ciclo}
+              atleta={atletaDe(copia)}
               alTerminar={alTerminar}
             />
           ) : abierto === 'nuevo' ? (
@@ -300,6 +342,82 @@ export function EditorWod() {
                 {t(delDia.length === 0 ? 'editorWod.nuevo' : 'editorWod.otroParaTipo')}
               </Button>
             )
+          )}
+
+          {programas.length > 0 && (
+            <section className="mt-2 flex flex-col gap-3" aria-labelledby="programas-personales">
+              <div className="flex flex-col gap-0.5">
+                <h2 id="programas-personales" className="titulo flex items-center gap-2 text-xl">
+                  <Dumbbell aria-hidden className="size-5 text-primary" />
+                  {t('programa.titulo')}
+                </h2>
+                <p className="text-sm text-muted-foreground">{t('programa.detalle')}</p>
+              </div>
+              <ul className="flex flex-col gap-3">
+                {programas.map(({ atleta, plan, wod: w }) =>
+                  w && abierto === w.id ? (
+                    <li key={atleta.id}>
+                      <FormularioWod
+                        wod={w}
+                        fecha={dia}
+                        tipos={tipos}
+                        usados={new Set()}
+                        admin={admin}
+                        unidadBox={unidadBox}
+                        atleta={atleta}
+                        alTerminar={alTerminar}
+                      />
+                    </li>
+                  ) : !w && abierto === `programa:${atleta.id}` ? (
+                    <li key={atleta.id}>
+                      <FormularioWod
+                        fecha={dia}
+                        tipos={tipos}
+                        usados={new Set()}
+                        admin={admin}
+                        unidadBox={unidadBox}
+                        atleta={atleta}
+                        alTerminar={alTerminar}
+                      />
+                    </li>
+                  ) : (
+                    <li key={atleta.id} className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                        <span className="font-semibold">{atleta.nombre}</span>
+                        <span className="text-xs text-muted-foreground">{plan ?? t('programa.sinPlan')}</span>
+                      </div>
+                      {w ? (
+                        <>
+                          <VistaWod wod={w} paraQuien={t('programa.de', { nombre: atleta.nombre })} />
+                          <div className="flex flex-wrap gap-2">
+                            <Button variant="outline" className="h-10 rounded-xl" onClick={() => setAbierto(w.id)}>
+                              <Pencil aria-hidden />
+                              {t('editorWod.editar')}
+                            </Button>
+                            <Button variant="outline" className="h-10 rounded-xl" onClick={() => duplicar(w)}>
+                              <Copy aria-hidden />
+                              {t('editorWod.duplicar')}
+                            </Button>
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <p className="text-sm text-muted-foreground">{t('programa.sinWod')}</p>
+                          <Button
+                            variant="outline"
+                            className="h-10 self-start rounded-xl"
+                            onClick={() => setAbierto(`programa:${atleta.id}`)}
+                          >
+                            <Plus aria-hidden />
+                            {t('programa.escribir')}
+                          </Button>
+                        </>
+                      )}
+                    </li>
+                  ),
+                )}
+              </ul>
+            </section>
           )}
         </>
       )}

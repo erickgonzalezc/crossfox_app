@@ -10,7 +10,14 @@ import { COLUMNAS_WOD } from './wod'
  */
 export async function cargarWodDelDia(gymId: string, miembroId: string, dia: string): Promise<WodGuardado> {
   const [w, tc, r, s] = await Promise.all([
-    supabase.from('wods').select(COLUMNAS_WOD).eq('gym_id', gymId).eq('fecha', dia),
+    // F4-10: el general y el personal propio. La base ya esconde los personales
+    // de los demás atletas, pero no al staff que también entrena.
+    supabase
+      .from('wods')
+      .select(COLUMNAS_WOD)
+      .eq('gym_id', gymId)
+      .eq('fecha', dia)
+      .or(`miembro_id.is.null,miembro_id.eq.${miembroId}`),
     supabase.from('tipos_clase').select('id, nombre').eq('gym_id', gymId),
     supabase.from('reservas').select('sesion_id').eq('miembro_id', miembroId).eq('fecha_local', dia).neq('estado', 'cancelada'),
     supabase.from('sesiones').select('id, tipo_clase_id').eq('gym_id', gymId).eq('fecha_local', dia),

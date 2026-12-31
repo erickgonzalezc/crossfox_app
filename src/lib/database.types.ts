@@ -1043,6 +1043,7 @@ export type Database = {
           creado_en: string
           descripcion: string
           es_pase: boolean
+          programa_personal: boolean
           gym_id: string
           id: string
           moneda: string
@@ -1061,6 +1062,7 @@ export type Database = {
           creado_en?: string
           descripcion?: string
           es_pase?: boolean
+          programa_personal?: boolean
           gym_id: string
           id?: string
           moneda?: string
@@ -1078,6 +1080,7 @@ export type Database = {
           creado_en?: string
           descripcion?: string
           es_pase?: boolean
+          programa_personal?: boolean
           gym_id?: string
           id?: string
           moneda?: string
@@ -1702,6 +1705,7 @@ export type Database = {
           fuerza_skill: string
           gym_id: string
           id: string
+          miembro_id: string | null
           notas: string
           rx: string
           scaled: string
@@ -1724,6 +1728,7 @@ export type Database = {
           fuerza_skill?: string
           gym_id: string
           id?: string
+          miembro_id?: string | null
           notas?: string
           rx?: string
           scaled?: string
@@ -1745,6 +1750,7 @@ export type Database = {
           fuerza_skill?: string
           gym_id?: string
           id?: string
+          miembro_id?: string | null
           notas?: string
           rx?: string
           scaled?: string
@@ -1781,6 +1787,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "gyms"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wods_gym_id_miembro_id_fkey"
+            columns: ["gym_id", "miembro_id"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
           },
           {
             foreignKeyName: "wods_gym_id_tipo_clase_id_fkey"
@@ -1824,6 +1837,15 @@ export type Database = {
       aprobar_pago: {
         Args: { p_inicio?: string; p_pago_id: string }
         Returns: string
+      }
+      atletas_con_programa: {
+        Args: { p_fecha: string; p_gym_id: string }
+        Returns: {
+          apellidos: string
+          miembro_id: string
+          nombre: string
+          plan_nombre: string
+        }[]
       }
       asignar_plan: {
         Args: { p_inicio?: string; p_miembro_id: string; p_plan_id: string }
