@@ -90,7 +90,7 @@ select is(
   ),
   'anuncios:select, auditoria:select, ciclos_programacion:delete, ciclos_programacion:insert, ciclos_programacion:select, congelamientos:select, consentimientos:select, contactos_emergencia:delete, '
   'contactos_emergencia:insert, contactos_emergencia:select, equipos:delete, equipos:insert, equipos:select, feriados:select, fichas_salud:insert, '
-  'fichas_salud:select, membresias:select, miembros:select, movimientos:delete, movimientos:insert, movimientos:select, pagos:select, penalizaciones:select, planes:select, planes_tipos_clase:delete, '
+  'fichas_salud:select, invitados:select, membresias:select, miembros:select, movimientos:delete, movimientos:insert, movimientos:select, pagos:select, penalizaciones:select, planes:select, planes_tipos_clase:delete, '
   'planes_tipos_clase:insert, planes_tipos_clase:select, plantillas_clase:select, reservas:select, sesiones:select, solicitudes_datos:select, '
   'tipos_clase:select, wod_movimientos:delete, wod_movimientos:insert, wod_movimientos:select, wods:delete, wods:insert, wods:select',
   'authenticated solo tiene los permisos de tabla de la matriz'
