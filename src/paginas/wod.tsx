@@ -1,4 +1,4 @@
-import { CalendarDays, ChevronLeft, ChevronRight, History, WifiOff } from 'lucide-react'
+import { CalendarDays, ChevronLeft, ChevronRight, History, Medal, WifiOff } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -152,13 +152,17 @@ export function WodDelDia() {
         </div>
       )}
 
-      <Link
-        to={rutasAtleta.resultados(slug)}
-        className="flex items-center gap-1.5 self-center text-sm font-semibold text-primary"
-      >
-        <History aria-hidden className="size-4" />
-        {t('resultado.verHistorial')}
-      </Link>
+      <div className="flex items-center justify-center gap-5">
+        <Link to={rutasAtleta.resultados(slug)} className="flex items-center gap-1.5 text-sm font-semibold text-primary">
+          <History aria-hidden className="size-4" />
+          {t('resultado.verHistorial')}
+        </Link>
+        {/* F7-04: los récords personales y la calculadora de porcentajes (F7-09). */}
+        <Link to={rutasAtleta.records(slug)} className="flex items-center gap-1.5 text-sm font-semibold text-primary">
+          <Medal aria-hidden className="size-4" />
+          {t('records.titulo')}
+        </Link>
+      </div>
 
       {datos?.guardado && <AvisoCopia guardadoEn={datos.guardadoEn} />}
       {!datos ? (

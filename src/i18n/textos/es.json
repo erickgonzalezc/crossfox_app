@@ -1007,7 +1007,7 @@
     "confirmarBorrar": "¿Borrar \"{{nombre}}\"? No se puede deshacer.",
     "avisos": {
       "repetido": "Ya hay un movimiento con ese nombre.",
-      "enUso": "Hay WOD que usan este movimiento: desactívalo en vez de borrarlo.",
+      "enUso": "Hay WOD o récords de atletas con este movimiento: desactívalo en vez de borrarlo.",
       "error": "No se pudo guardar. Intenta de nuevo."
     },
     "categorias": {
@@ -1235,5 +1235,56 @@
     "sinWod": "Ese día no hubo WOD.",
     "anotaron_one": "{{count}} resultado anotado",
     "anotaron_other": "{{count}} resultados anotados"
+  },
+  "records": {
+    "titulo": "Mis récords",
+    "anotar": "Anotar",
+    "anotarTitulo": "Anotar una marca",
+    "editarTitulo": "Corregir la marca",
+    "editar": "Corregir marca",
+    "borrar": "Borrar marca",
+    "confirmarBorrar": "¿Borrar esta marca?",
+    "errorCarga": "No se pudieron cargar tus récords.",
+    "vacio": "Todavía no anotas marcas. Toca «Anotar» para guardar tu primer récord: un 1RM, tus pull-ups o tu tiempo en remo.",
+    "sinMarcasMovimiento": "Todavía no tienes marcas en este movimiento.",
+    "marcas_one": "{{count}} marca",
+    "marcas_other": "{{count}} marcas",
+    "pr": "PR",
+    "prDe": "PR de {{reps}}",
+    "progreso": "Progreso",
+    "historial": "Marcas",
+    "graficoAria": "Gráfico de progreso con {{n}} marcas; la lista de abajo tiene los mismos datos.",
+    "movimiento": "Movimiento",
+    "elegirMovimiento": "Elige un movimiento",
+    "repeticiones": "Repeticiones",
+    "otrasRepeticiones": "Otras repeticiones",
+    "otras": "Otras",
+    "unidad": "Unidad",
+    "valorPeso": "Peso ({{unidad}})",
+    "valor": {
+      "reps": "Repeticiones",
+      "tiempo": "Tiempo",
+      "distancia": "Distancia (m)",
+      "calorias": "Calorías"
+    },
+    "fecha": "Fecha",
+    "notas": "Notas",
+    "guardar": "Guardar marca",
+    "guardando": "Guardando…",
+    "cancelar": "Cancelar",
+    "aviso": {
+      "movimiento": "Elige un movimiento.",
+      "fecha": "La fecha no puede ser futura.",
+      "valor": "Revisa el valor: tiene que ser mayor que cero (el tiempo, como 7:45).",
+      "reps": "Las repeticiones van de 1 a 50.",
+      "error": "No se pudo guardar la marca. Intenta de nuevo."
+    },
+    "calculadora": "Calculadora de porcentajes",
+    "unoRm": "Tu 1RM ({{unidad}})",
+    "unoRmAyuda": "Es tu mejor 1RM anotado; puedes cambiarlo para calcular.",
+    "unoRmSinMarca": "Escribe tu 1RM para calcular las cargas.",
+    "carga": "Carga ({{unidad}})",
+    "exacto": "Exacto",
+    "redondeo": "La carga va redondeada a {{salto}} {{unidad}}, lo que se puede poner en la barra."
   }
 }

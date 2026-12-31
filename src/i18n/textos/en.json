@@ -1007,7 +1007,7 @@
     "confirmarBorrar": "Delete \"{{nombre}}\"? This can't be undone.",
     "avisos": {
       "repetido": "There's already a movement with that name.",
-      "enUso": "Some WODs use this movement: deactivate it instead of deleting it.",
+      "enUso": "Some WODs or athlete records use this movement: deactivate it instead of deleting it.",
       "error": "It couldn't be saved. Try again."
     },
     "categorias": {
@@ -1235,5 +1235,56 @@
     "sinWod": "There was no WOD that day.",
     "anotaron_one": "{{count}} result logged",
     "anotaron_other": "{{count}} results logged"
+  },
+  "records": {
+    "titulo": "My records",
+    "anotar": "Log",
+    "anotarTitulo": "Log a mark",
+    "editarTitulo": "Edit the mark",
+    "editar": "Edit mark",
+    "borrar": "Delete mark",
+    "confirmarBorrar": "Delete this mark?",
+    "errorCarga": "Couldn't load your records.",
+    "vacio": "No marks yet. Tap “Log” to save your first record: a 1RM, your pull-ups or your row time.",
+    "sinMarcasMovimiento": "You have no marks for this movement yet.",
+    "marcas_one": "{{count}} mark",
+    "marcas_other": "{{count}} marks",
+    "pr": "PR",
+    "prDe": "{{reps}} PR",
+    "progreso": "Progress",
+    "historial": "Marks",
+    "graficoAria": "Progress chart with {{n}} marks; the list below has the same data.",
+    "movimiento": "Movement",
+    "elegirMovimiento": "Choose a movement",
+    "repeticiones": "Reps",
+    "otrasRepeticiones": "Other reps",
+    "otras": "Other",
+    "unidad": "Unit",
+    "valorPeso": "Weight ({{unidad}})",
+    "valor": {
+      "reps": "Reps",
+      "tiempo": "Time",
+      "distancia": "Distance (m)",
+      "calorias": "Calories"
+    },
+    "fecha": "Date",
+    "notas": "Notes",
+    "guardar": "Save mark",
+    "guardando": "Saving…",
+    "cancelar": "Cancel",
+    "aviso": {
+      "movimiento": "Choose a movement.",
+      "fecha": "The date can't be in the future.",
+      "valor": "Check the value: it must be greater than zero (time like 7:45).",
+      "reps": "Reps go from 1 to 50.",
+      "error": "Couldn't save the mark. Please try again."
+    },
+    "calculadora": "Percentage calculator",
+    "unoRm": "Your 1RM ({{unidad}})",
+    "unoRmAyuda": "It's your best logged 1RM; change it to calculate.",
+    "unoRmSinMarca": "Enter your 1RM to calculate the loads.",
+    "carga": "Load ({{unidad}})",
+    "exacto": "Exact",
+    "redondeo": "Loads are rounded to {{salto}} {{unidad}}, what you can put on the bar."
   }
 }

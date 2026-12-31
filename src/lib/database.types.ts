@@ -1112,6 +1112,68 @@ export type Database = {
           },
         ]
       }
+      records_personales: {
+        Row: {
+          creado_en: string
+          fecha: string
+          gym_id: string
+          id: string
+          miembro_id: string
+          movimiento_id: string
+          notas: string
+          repeticiones: number | null
+          unidad: string
+          valor: number
+        }
+        ComputedFields: never
+        Insert: {
+          creado_en?: string
+          fecha: string
+          gym_id: string
+          id?: string
+          miembro_id: string
+          movimiento_id: string
+          notas?: string
+          repeticiones?: number | null
+          unidad: string
+          valor: number
+        }
+        Update: {
+          creado_en?: string
+          fecha?: string
+          gym_id?: string
+          id?: string
+          miembro_id?: string
+          movimiento_id?: string
+          notas?: string
+          repeticiones?: number | null
+          unidad?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "records_personales_gym_id_fkey"
+            columns: ["gym_id"]
+            isOneToOne: false
+            referencedRelation: "gyms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "records_personales_gym_id_miembro_id_fkey"
+            columns: ["gym_id", "miembro_id"]
+            isOneToOne: false
+            referencedRelation: "miembros"
+            referencedColumns: ["gym_id", "id"]
+          },
+          {
+            foreignKeyName: "records_personales_gym_id_movimiento_id_fkey"
+            columns: ["gym_id", "movimiento_id"]
+            isOneToOne: false
+            referencedRelation: "movimientos"
+            referencedColumns: ["gym_id", "id"]
+          },
+        ]
+      }
       reservas: {
         Row: {
           asistencia_marcada_por: string | null
@@ -1929,6 +1991,19 @@ export type Database = {
         Returns: string
       }
       borrar_resultado: { Args: { p_resultado_id: string }; Returns: undefined }
+      guardar_marca: {
+        Args: {
+          p_fecha: string
+          p_id?: string
+          p_movimiento_id: string
+          p_notas: string
+          p_repeticiones: number | null
+          p_unidad: string
+          p_valor: number
+        }
+        Returns: string
+      }
+      borrar_marca: { Args: { p_id: string }; Returns: undefined }
       atletas_sin_venir: {
         Args: { p_dias?: number; p_gym_id: string }
         Returns: {

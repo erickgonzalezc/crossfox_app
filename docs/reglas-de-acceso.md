@@ -153,12 +153,14 @@ El `(select ...)` alrededor de cada función no es decorativo: hace que Postgres
 | Tabla | Atleta | Coach | Admin |
 |---|---|---|---|
 | `resultados` | L propio; C, E, B propio por función | L de su gym | L de su gym; B por función |
-| `records_personales`, `metas` | L, C, E, B propio | L de sus atletas | L |
+| `records_personales` | L propio; C, E, B propio por función | L de su gym | L de su gym |
+| `metas` | L, C, E, B propio | L de sus atletas | L |
 | `publicaciones` | L (no ocultas) | L, C, E propio | L, C, E; ocultar |
 | `reacciones` | L, C, B propio | L, C, B propio | L, C, B |
 | `notas_coach` | — | L, C, E | L, C, E, B |
 
 - **Resultados (F7-01 a F7-03):** nadie escribe la tabla directo. El atleta guarda o corrige el suyo con `guardar_resultado()` (uno por WOD, solo de WOD de hoy o anteriores) y lo borra con `borrar_resultado()`; el admin también puede borrar uno de su gym, y eso queda en la auditoría. Coach y admin leen los resultados de su gym; un atleta nunca lee los de otro. Entran en "descargar mis datos" y se borran al aprobar la eliminación de la cuenta. F7-05 y F7-12: el staff ve los resultados en Clases → Resultados, por día y por cada WOD, ordenados como en la pizarra (Rx primero). No hizo falta cambiar la base: es la misma lectura.
+- **Récords personales (F7-04):** nadie escribe la tabla directo. El atleta anota, corrige y borra sus marcas con `guardar_marca()` y `borrar_marca()` (la unidad tiene que corresponder al movimiento; la fecha, hasta hoy). Coach y admin las leen. Entran en "descargar mis datos" y se borran al aprobar la eliminación de la cuenta.
 - **Publicar un resultado** exige el consentimiento `publicar_resultados` vigente del atleta. La política de `insert` lo comprueba.
 
 ### Auditoría

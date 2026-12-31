@@ -11,6 +11,8 @@ export const rutasAtleta = {
   wod: (gym: string) => `/${gym}/wod`,
   /** F7-03: el historial de resultados del atleta. */
   resultados: (gym: string) => `/${gym}/wod/results`,
+  /** F7-04: los récords personales; con un movimiento, su detalle (?movement=). */
+  records: (gym: string, movimiento?: string) => `/${gym}/records${movimiento ? `?movement=${movimiento}` : ''}`,
   muro: (gym: string) => `/${gym}/feed`,
   perfil: (gym: string) => `/${gym}/profile`,
   salud: (gym: string) => `/${gym}/profile/health`,

@@ -507,10 +507,11 @@ erDiagram
         uuid gym_id FK
         uuid miembro_id FK
         uuid movimiento_id FK
-        int repeticiones "1 = 1RM, 3 = 3RM, ..."
+        int repeticiones "solo en peso: 1 = 1RM, 3 = 3RM, ..."
         numeric valor
+        text unidad "kg | lb | reps | seg | m | cal"
         date fecha
-        uuid resultado_id FK
+        text notas
     }
     metas {
         uuid gym_id FK
@@ -546,6 +547,7 @@ erDiagram
 
 - **Publicar un resultado en el muro (F7-06)** exige un consentimiento `publicar_resultados` vigente del atleta. Se valida en la base de datos al insertar la publicación.
 - **Pesos:** el resultado guarda el peso en la unidad del WOD (`wods.unidad_peso`, kg o lb), la misma en que el coach escribió las cargas. Los récords (F7-04) convierten cuando haga falta.
+- **Récords personales (F7-04):** cada fila es una marca; el récord no se guarda aparte, es la mejor marca (en tiempo, la menor; en lo demás, la mayor). La unidad sale de cómo se mide el movimiento; en peso, el atleta anota en kg o lb y la app convierte para comparar. Un movimiento con marcas no se borra: se desactiva.
 - **Un resultado por atleta y WOD (F7-01):** guardarlo otra vez lo corrige. Lleva al menos un dato: tiempo, rondas y reps, peso o un marcador libre.
 - **La racha de asistencia (F7-10)** no se guarda: se calcula a partir de `reservas` con estado `asistio`.
 
