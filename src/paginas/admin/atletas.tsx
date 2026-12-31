@@ -1,6 +1,7 @@
 import { ChevronDown } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router'
 
 import { Aviso, Campo } from '@/components/formulario'
 import { formatearDia } from '@/i18n/formato'
@@ -20,8 +21,14 @@ type Atleta = {
   correo?: string
 }
 
-type Filtro = 'todos' | 'por_vencer' | 'vencida' | 'sin_plan' | 'activa' | 'congelada'
-const FILTROS: Filtro[] = ['todos', 'por_vencer', 'vencida', 'sin_plan', 'activa', 'congelada']
+type Filtro = 'todos' | 'por_vencer' | 'vencida' | 'sin_venir' | 'sin_plan' | 'activa' | 'congelada'
+const FILTROS: Filtro[] = ['todos', 'por_vencer', 'vencida', 'sin_venir', 'sin_plan', 'activa', 'congelada']
+const esFiltro = (valor: string | null): valor is Filtro => FILTROS.includes(valor as Filtro)
+
+/** F6-03: cuántos días sin venir cuentan como "dejó de venir" (el resumen usa los mismos). */
+const DIAS_SIN_VENIR = 14
+
+type SinVenir = { ultima_asistencia: string | null; dias_sin_venir: number; proxima_reserva: string | null }
 
 const nombreCompleto = (a: Atleta) => `${a.nombre} ${a.apellidos}`.trim()
 
@@ -37,6 +44,8 @@ const normalizar = (texto: string) =>
  * (estado_membresias, F2-08) y filtros para encontrar a quién se le venció o
  * está por vencer. El admin abre una fila para renovar o registrar un pago;
  * el coach solo ve la lista, sin correos (RLS y miembros_con_correo).
+ * El filtro "Sin venir" (F6-03) da quién tiene plan y no viene hace dos
+ * semanas (atletas_sin_venir); el resumen de Gestión enlaza aquí con ?filtro=.
  */
 export function Atletas() {
   const { t } = useTranslation()
@@ -44,7 +53,12 @@ export function Atletas() {
   const admin = roles.includes('admin')
   const [atletas, setAtletas] = useState<Atleta[] | null>(null)
   const [error, setError] = useState(false)
-  const [filtro, setFiltro] = useState<Filtro>('todos')
+  const [parametros] = useSearchParams()
+  const [filtro, setFiltro] = useState<Filtro>(() => {
+    const inicial = parametros.get('filtro')
+    return esFiltro(inicial) ? inicial : 'todos'
+  })
+  const [sinVenir, setSinVenir] = useState<Record<string, SinVenir>>({})
   const [busqueda, setBusqueda] = useState('')
   const [abierto, setAbierto] = useState<string | null>(null)
   const [recargas, setRecargas] = useState(0)
@@ -74,6 +88,16 @@ export function Atletas() {
     }
   }, [gymId, admin, recargas])
 
+  useEffect(() => {
+    let vigente = true
+    supabase.rpc('atletas_sin_venir', { p_gym_id: gymId, p_dias: DIAS_SIN_VENIR }).then(({ data }) => {
+      if (vigente) setSinVenir(Object.fromEntries((data ?? []).map((fila) => [fila.miembro_id, fila])))
+    })
+    return () => {
+      vigente = false
+    }
+  }, [gymId, recargas])
+
   if (error) return <Aviso tipo="error">{t('atletas.errorCarga')}</Aviso>
 
   const estadoDe = (a: Atleta): Exclude<Filtro, 'todos'> =>
@@ -82,15 +106,17 @@ export function Atletas() {
   const coinciden = (atletas ?? []).filter(
     (a) => !termino || normalizar(`${nombreCompleto(a)} ${a.correo ?? ''}`).includes(termino),
   )
-  const cuenta = (f: Filtro) => (f === 'todos' ? coinciden.length : coinciden.filter((a) => estadoDe(a) === f).length)
+  const entra = (a: Atleta, f: Filtro) => f === 'todos' || (f === 'sin_venir' ? a.id in sinVenir : estadoDe(a) === f)
+  const cuenta = (f: Filtro) => coinciden.filter((a) => entra(a, f)).length
   const visibles = coinciden
-    .filter((a) => filtro === 'todos' || estadoDe(a) === filtro)
+    .filter((a) => entra(a, filtro))
     .sort((a, b) => {
       const ea = datos.estados[a.id]
       const eb = datos.estados[b.id]
       // Lo más urgente primero: el que vence antes, el que se venció hace menos.
       if (filtro === 'por_vencer') return (ea?.dias_restantes ?? 0) - (eb?.dias_restantes ?? 0)
       if (filtro === 'vencida') return (eb?.vencio_el ?? '').localeCompare(ea?.vencio_el ?? '')
+      if (filtro === 'sin_venir') return sinVenir[b.id].dias_sin_venir - sinVenir[a.id].dias_sin_venir
       return nombreCompleto(a).localeCompare(nombreCompleto(b), 'es')
     })
 
@@ -148,7 +174,11 @@ export function Atletas() {
                     )}
                   </span>
                   <span className="truncate text-sm text-muted-foreground">
-                    <ResumenEstado estado={estado} />
+                    {filtro === 'sin_venir' ? (
+                      <ResumenSinVenir fila={sinVenir[a.id]} />
+                    ) : (
+                      <ResumenEstado estado={estado} />
+                    )}
                   </span>
                 </span>
                 {estado && <ChipEstado estado={estado} />}
@@ -190,6 +220,18 @@ export function Atletas() {
       </section>
     </div>
   )
+}
+
+/** F6-03: cuándo vino por última vez y, si ya reservó, para cuándo. */
+function ResumenSinVenir({ fila }: { fila: SinVenir }) {
+  const { t } = useTranslation()
+  const partes = [
+    fila.ultima_asistencia
+      ? t('atletas.ultimaVez', { fecha: formatearDia(fila.ultima_asistencia), count: fila.dias_sin_venir })
+      : t('atletas.nuncaVino'),
+  ]
+  if (fila.proxima_reserva) partes.push(t('atletas.yaReservo', { fecha: formatearDia(fila.proxima_reserva) }))
+  return partes.join(' · ')
 }
 
 /** El plan en una línea: nombre, hasta cuándo y clases que quedan; cuándo venció; o "sin plan". */

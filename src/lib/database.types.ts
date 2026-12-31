@@ -1795,6 +1795,18 @@ export type Database = {
         Returns: string
       }
       quitar_anuncio: { Args: { p_anuncio_id: string }; Returns: undefined }
+      atletas_sin_venir: {
+        Args: { p_dias?: number; p_gym_id: string }
+        Returns: {
+          apellidos: string
+          dias_sin_venir: number
+          miembro_id: string
+          nombre: string
+          proxima_reserva: string | null
+          ultima_asistencia: string | null
+        }[]
+      }
+      resumen_mes: { Args: { p_gym_id: string; p_mes: string }; Returns: Json }
       rotar_codigo_registro: { Args: { p_gym_id: string }; Returns: string }
       unirme_al_gym: {
         Args: {

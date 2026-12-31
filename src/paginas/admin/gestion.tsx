@@ -13,21 +13,22 @@ import { useMembresia } from '@/sesion/contexto-membresia'
 import { AnunciosAdmin } from './anuncios-admin'
 import { AvisoPagosPendientes } from './pagos'
 import { Penalizaciones } from './penalizaciones'
+import { Resumen } from './resumen'
 import { SolicitudesDatos } from './solicitudes-datos'
 
 /**
  * /{gym}/admin/gestion (F6-13). Lo que el admin atiende fuera de las clases:
- * los pagos por revisar, los anuncios (F6-08), las solicitudes de datos, las penalizaciones por
+ * el resumen del mes (F6-01), los pagos por revisar, los anuncios (F6-08), las solicitudes de datos, las penalizaciones por
  * no-show (F6-14) y el enlace de registro, cada uno en su pestaña (F6-15).
  * El coach no la ve en el menú; si llega por la dirección, ve el aviso.
  */
-const PESTANAS = ['pagos', 'anuncios', 'penalizaciones', 'datos', 'registro'] as const
+const PESTANAS = ['resumen', 'pagos', 'anuncios', 'penalizaciones', 'datos', 'registro'] as const
 type Pestana = (typeof PESTANAS)[number]
 
 export function Gestion() {
   const { t } = useTranslation()
   const membresia = useMembresia()
-  const [pestana, setPestana] = useState<Pestana>('pagos')
+  const [pestana, setPestana] = useState<Pestana>('resumen')
 
   if (!membresia.roles.includes('admin')) {
     return <Aviso tipo="error">{t('equipo.soloAdmin')}</Aviso>
@@ -55,6 +56,7 @@ export function Gestion() {
         ))}
       </div>
 
+      {pestana === 'resumen' && <Resumen />}
       {pestana === 'pagos' && <AvisoPagosPendientes />}
       {pestana === 'anuncios' && <AnunciosAdmin />}
       {pestana === 'penalizaciones' && <Penalizaciones />}

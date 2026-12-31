@@ -52,6 +52,21 @@ export function formatearDia(fecha: string): string {
   }).format(new Date(Date.UTC(a, m - 1, d)))
 }
 
+/** "diciembre de 2026" para cualquier fecha de calendario "AAAA-MM-DD" de ese mes. */
+export function formatearMes(fecha: string): string {
+  const [a, m] = fecha.split('-').map(Number)
+  return new Intl.DateTimeFormat(locale(), { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(Date.UTC(a, m - 1, 1)),
+  )
+}
+
+/** El primer día del mes, "AAAA-MM-01", movido n meses. */
+export function sumarMeses(fecha: string, n: number): string {
+  const [a, m] = fecha.split('-').map(Number)
+  const d = new Date(Date.UTC(a, m - 1 + n, 1))
+  return d.toISOString().slice(0, 10)
+}
+
 /** "lunes" para 1, "domingo" para 7 (dia_semana de las plantillas, F3-01). */
 export function nombreDia(dia: number): string {
   // El 1 de enero de 2024 fue lunes.
