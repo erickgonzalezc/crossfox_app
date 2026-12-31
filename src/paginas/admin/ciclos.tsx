@@ -257,6 +257,7 @@ export function DetalleCiclo() {
       .from('wods')
       .select('id, fecha, tipo_clase_id, ciclo_id, titulo')
       .eq('gym_id', gymId)
+      .is('miembro_id', null) // F4-10: los programas personales no son del ciclo
       .gte('fecha', ciclo.inicio)
       .lte('fecha', finDe(ciclo))
       .then(({ data }) => vigente && setWods(data ?? []))

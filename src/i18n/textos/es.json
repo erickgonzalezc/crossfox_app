@@ -485,7 +485,11 @@
     "bloqueIncluye": "Qué incluye",
     "irATipos": "Crear tipos de clase en Clases → Ajustes",
     "desactivadosTitulo_one": "Desactivado ({{count}})",
-    "desactivadosTitulo_other": "Desactivados ({{count}})"
+    "desactivadosTitulo_other": "Desactivados ({{count}})",
+    "programaPersonal": "Programa personal",
+    "programaPersonalIncluye": "Incluye programa personal",
+    "programaPersonalAyuda": "El coach le escribe a cada atleta con este plan su propio WOD de cada día (por ejemplo, Strong program). Va a las mismas clases.",
+    "programaPersonalFijo": "Se elige al crear el plan y no cambia después."
   },
   "membresia": {
     "hasta": "hasta el {{fecha}}",
@@ -1363,5 +1367,20 @@
     "sinPermiso": "Sin permiso para publicar",
     "comentario": "Comentario del coach (opcional)",
     "errorDestacar": "No se pudo destacar el resultado."
+  },
+  "programa": {
+    "tuPrograma": "Tu programa",
+    "verClases": "Ver el WOD de las clases",
+    "ocultarClases": "Ocultar el WOD de las clases",
+    "titulo": "Programas personales",
+    "detalle": "Atletas con un plan que incluye programa personal. Cada uno ve solo el suyo, en lugar del WOD de las clases.",
+    "de": "Programa de {{nombre}}",
+    "sinPlan": "Sin plan con programa este día",
+    "sinWod": "Todavía no tiene su programa de este día.",
+    "escribir": "Escribir su programa",
+    "nuevoTitulo": "Programa de {{nombre}}",
+    "editarTitulo": "Editar el programa de {{nombre}}",
+    "soloLoVe": "Solo {{nombre}} lo ve, desde ese día. Los demás atletas ven el WOD de las clases.",
+    "repetido": "Ese día este atleta ya tiene su programa. Edita el que ya existe o elige otro día."
   }
 }

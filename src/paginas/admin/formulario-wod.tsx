@@ -28,6 +28,9 @@ export type Tipo = { id: string; nombre: string; color: string; activo: boolean 
 /** F4-07: el ciclo que se está programando, con su primer y último día. */
 export type CicloRango = { id: string; nombre: string; inicio: string; fin: string }
 
+/** F4-10: el atleta de un WOD personal. */
+export type AtletaPrograma = { id: string; nombre: string }
+
 /** Topes de la base (migración 20261229220000_wods). */
 const LARGO = { titulo: 120, texto: 4000, escala: 2000 }
 const TIME_CAP = { min: 1, max: 180 }
@@ -37,6 +40,8 @@ const MAX_ANTERIORES = 60
 /**
  * El formulario del WOD (F4-02): crear, editar, duplicar (F4-05) o guardar en
  * la biblioteca (F4-07), con sus movimientos del catálogo (F4-06).
+ *
+ * F4-10: con atleta, es su WOD personal: sin tipo de clase ni ciclo.
  */
 export function FormularioWod({
   wod,
@@ -48,6 +53,7 @@ export function FormularioWod({
   unidadBox,
   biblioteca = false,
   ciclo = null,
+  atleta = null,
   alTerminar,
 }: {
   /** El WOD que se edita. */
@@ -65,6 +71,8 @@ export function FormularioWod({
   biblioteca?: boolean
   /** F4-07: si la fecha cae en este ciclo, el WOD queda en él. */
   ciclo?: CicloRango | null
+  /** F4-10: el WOD personal de este atleta. */
+  atleta?: AtletaPrograma | null
   alTerminar: (cambio: boolean, fecha?: string) => void
 }) {
   const { t } = useTranslation()
@@ -120,17 +128,19 @@ export function FormularioWod({
   useEffect(() => {
     if (wod || base) return
     let vigente = true
+    // F4-10: los generales y, para un WOD personal, también los del mismo atleta.
     supabase
       .from('wods')
       .select(COLUMNAS_WOD)
       .eq('gym_id', gymId)
+      .or(atleta ? `miembro_id.is.null,miembro_id.eq.${atleta.id}` : 'miembro_id.is.null')
       .order('fecha', { ascending: false })
       .limit(MAX_ANTERIORES)
       .then(({ data }) => vigente && setAnteriores(data ?? []))
     return () => {
       vigente = false
     }
-  }, [gymId, wod, base])
+  }, [gymId, wod, base, atleta])
 
   const copiarDe = (id: string) => {
     const w = anteriores?.find((x) => x.id === id)
@@ -155,10 +165,10 @@ export function FormularioWod({
     e.preventDefault()
     setOcupado(true)
     setError(null)
-    const enCiclo = !biblioteca && ciclo && fecha >= ciclo.inicio && fecha <= ciclo.fin
+    const enCiclo = !biblioteca && !atleta && ciclo && fecha >= ciclo.inicio && fecha <= ciclo.fin
     const datos = {
       fecha: biblioteca ? null : fecha,
-      tipo_clase_id: biblioteca ? null : tipoId || null,
+      tipo_clase_id: biblioteca || atleta ? null : tipoId || null,
       ...(enCiclo ? { ciclo_id: ciclo.id } : {}),
       titulo: titulo.trim(),
       formato,
@@ -175,13 +185,13 @@ export function FormularioWod({
       ? supabase.from('wods').update(datos).eq('id', wod.id).select('id').single()
       : supabase
           .from('wods')
-          .insert({ ...datos, gym_id: gymId })
+          .insert({ ...datos, gym_id: gymId, miembro_id: atleta?.id ?? null })
           .select('id')
           .single()
     peticion.then(async ({ data, error: err }) => {
       if (err || !data) {
         setOcupado(false)
-        return setError(t(err?.code === '23505' ? 'editorWod.repetido' : 'editorWod.error'))
+        return setError(t(err?.code === '23505' ? (atleta ? 'programa.repetido' : 'editorWod.repetido') : 'editorWod.error'))
       }
       // F4-06: los movimientos se guardan aparte, todos juntos.
       const { error: errMovs } = await supabase.rpc('guardar_movimientos_wod', {
@@ -213,7 +223,9 @@ export function FormularioWod({
   return (
     <form onSubmit={guardar} className="flex flex-col gap-4 rounded-2xl border bg-card p-4">
       <h3 className="titulo text-xl">
-        {t(
+        {atleta
+          ? t(wod ? 'programa.editarTitulo' : 'programa.nuevoTitulo', { nombre: atleta.nombre })
+          : t(
           biblioteca
             ? wod
               ? 'editorWod.editarBiblioteca'
@@ -225,6 +237,7 @@ export function FormularioWod({
                 : 'editorWod.nuevoTitulo',
         )}
       </h3>
+      {atleta && <p className="text-sm text-muted-foreground">{t('programa.soloLoVe', { nombre: atleta.nombre })}</p>}
       {base && <p className="text-sm text-muted-foreground">{t('editorWod.copiaAyuda', { titulo: base.titulo })}</p>}
 
       {anteriores && anteriores.length > 0 && (
@@ -248,12 +261,13 @@ export function FormularioWod({
         </label>
       )}
 
-      {ciclo && !biblioteca && fecha >= ciclo.inicio && fecha <= ciclo.fin && (
+      {ciclo && !biblioteca && !atleta && fecha >= ciclo.inicio && fecha <= ciclo.fin && (
         <p className="text-sm text-muted-foreground">{t('editorWod.enCiclo', { nombre: ciclo.nombre })}</p>
       )}
       {!biblioteca && (
       <div className="grid gap-3 sm:grid-cols-2">
         <Campo etiqueta={t('editorWod.fecha')} type="date" required value={fecha} onChange={(e) => setFecha(e.target.value)} />
+        {!atleta && (
         <label className="flex flex-col gap-1.5 text-sm font-semibold">
           {t('editorWod.para')}
           <select
@@ -273,6 +287,7 @@ export function FormularioWod({
               ))}
           </select>
         </label>
+        )}
       </div>
       )}
 

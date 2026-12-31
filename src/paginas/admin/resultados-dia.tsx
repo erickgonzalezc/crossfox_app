@@ -13,7 +13,16 @@ import { useMembresia } from '@/sesion/contexto-membresia'
 import { COLUMNAS_RESULTADO, compararResultados, textoResultado, type Resultado } from '@/wod/resultado'
 import type { Formato } from '@/wod/wod'
 
-type WodDia = { id: string; titulo: string; formato: string; unidad_peso: string; tipo_clase_id: string | null }
+type WodDia = {
+  id: string
+  titulo: string
+  formato: string
+  unidad_peso: string
+  tipo_clase_id: string | null
+  /** F4-10: el atleta de un programa personal. */
+  miembro_id: string | null
+  atleta: { nombre: string; apellidos: string } | null
+}
 type Fila = Resultado & { miembros: { nombre: string; apellidos: string | null } | null }
 /** F7-07: si el atleta dio permiso para el muro y si ya está publicado. */
 type Publicable = { puede: boolean; publicacion_id: string | null }
@@ -26,6 +35,8 @@ const esFecha = (s: string | null): s is string => !!s && /^\d{4}-\d{2}-\d{2}$/.
  * la lista de inscritos): el staff elige un día y ve, por cada WOD de ese
  * día, los resultados de todos los atletas, ordenados como en la pizarra (Rx
  * primero). La base ya le deja leer los resultados de su gym (F7-02).
+ *
+ * F4-10: los programas personales van al final, con el nombre del atleta.
  */
 export function ResultadosDelDia() {
   const { t } = useTranslation()
@@ -45,7 +56,7 @@ export function ResultadosDelDia() {
     Promise.all([
       supabase
         .from('wods')
-        .select('id, titulo, formato, unidad_peso, tipo_clase_id')
+        .select('id, titulo, formato, unidad_peso, tipo_clase_id, miembro_id, atleta:miembros!wods_gym_id_miembro_id_fkey(nombre, apellidos)')
         .eq('gym_id', gymId)
         .eq('fecha', dia),
       supabase.from('tipos_clase').select('id, nombre').eq('gym_id', gymId),
@@ -66,8 +77,9 @@ export function ResultadosDelDia() {
       if (!vigente) return
       if (r.error) return setError(true)
       setError(false)
-      // El WOD de todas las clases primero; luego los de cada tipo.
-      wods.sort((a, b) => Number(!!a.tipo_clase_id) - Number(!!b.tipo_clase_id))
+      // El WOD de todas las clases primero; luego los de cada tipo y al final los personales.
+      const peso = (x: WodDia) => (x.miembro_id ? 2 : x.tipo_clase_id ? 1 : 0)
+      wods.sort((a, b) => peso(a) - peso(b))
       setDatos({
         dia,
         wods,
@@ -170,7 +182,13 @@ export function ResultadosDelDia() {
           <TarjetaWod
             key={w.id}
             wod={w}
-            paraQuien={w.tipo_clase_id ? (listos.tipos.get(w.tipo_clase_id) ?? '—') : t('editorWod.todasLasClases')}
+            paraQuien={
+              w.miembro_id
+                ? t('programa.de', { nombre: w.atleta ? [w.atleta.nombre, w.atleta.apellidos].filter(Boolean).join(' ') : '—' })
+                : w.tipo_clase_id
+                  ? (listos.tipos.get(w.tipo_clase_id) ?? '—')
+                  : t('editorWod.todasLasClases')
+            }
             resultados={listos.resultados.filter((r) => r.wod_id === w.id)}
             publicables={listos.publicables}
             alDestacar={() => setRecargas((n) => n + 1)}
