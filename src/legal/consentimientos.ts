@@ -34,8 +34,11 @@ export async function aceptarConsentimiento(gymId: string, tipo: TipoConsentimie
   if (error) throw error
 }
 
-/** Solo el permiso de datos de salud se revoca; al hacerlo se borra la ficha. */
-export async function revocarConsentimiento(gymId: string, tipo: 'datos_salud'): Promise<void> {
+/**
+ * Se revocan los permisos opcionales: datos de salud (se borra la ficha) y
+ * publicar resultados (F7-06: salen del muro). El descargo no se revoca.
+ */
+export async function revocarConsentimiento(gymId: string, tipo: 'datos_salud' | 'publicar_resultados'): Promise<void> {
   const { error } = await supabase.rpc('revocar_consentimiento', { p_gym_id: gymId, p_tipo: tipo })
   if (error) throw error
 }

@@ -20,11 +20,11 @@ import { FichaSalud } from '@/paginas/ficha-salud'
 import { Inicio } from '@/paginas/inicio'
 import { Invitacion } from '@/paginas/invitacion'
 import { MisDatos } from '@/paginas/mis-datos'
+import { Muro } from '@/paginas/muro'
 import { InicioApp } from '@/paginas/inicio-app'
 import { ErrorDeRuta, NoEncontrado } from '@/paginas/no-encontrado'
 import { NuevaClave } from '@/paginas/nueva-clave'
 import { Pagos } from '@/paginas/pagos'
-import { Pendiente } from '@/paginas/pendiente'
 import { Perfil } from '@/paginas/perfil'
 import { Recuperar } from '@/paginas/recuperar'
 import { Registro } from '@/paginas/registro'
@@ -66,7 +66,7 @@ export const router = createBrowserRouter([
                   { path: 'wod', Component: WodDelDia },
                   { path: 'wod/results', Component: MisResultados },
                   { path: 'records', Component: MisRecords },
-                  { path: 'feed', element: <Pendiente pantalla="muro" ticket="F7-07" /> },
+                  { path: 'feed', Component: Muro },
                   { path: 'profile', Component: Perfil },
                   { path: 'profile/health', Component: FichaSalud },
                   { path: 'profile/emergency-contacts', Component: ContactosEmergencia },
@@ -96,7 +96,7 @@ export const router = createBrowserRouter([
                       { path: 'athletes', Component: Atletas },
                       { path: 'payments', Component: PagosAdmin },
                       { path: 'plans', Component: Planes },
-                      { path: 'feed', element: <Pendiente pantalla="muroAdmin" ticket="F7-07" /> },
+                      { path: 'feed', Component: Muro },
                       { path: 'team', Component: Equipo },
                       // Mi perfil del staff: las mismas pantallas que el atleta.
                       { path: 'profile', Component: Perfil },

@@ -33,7 +33,7 @@ Toda la app vive en **un solo dominio**, y el gym va en la primera parte de la U
 | `/{gym}/admin/athletes` | Admin | Lista de atletas (`?filter=expiring`, `not-coming`...) | F6-02, F6-03 |
 | `/{gym}/admin/payments` | Admin (solo rol admin) | Bandeja de pagos: ver el comprobante, aprobar (con la fecha de inicio) o rechazar con motivo; los revisados hace poco | F2-07 |
 | `/{gym}/admin/plans` | Coach (solo ver) y admin | Crear, editar, desactivar y reactivar planes; tipos de clase | F2-02 |
-| `/{gym}/admin/feed` | Admin | Publicar en el muro | F7-07 |
+| `/{gym}/admin/feed` | Coach, admin | El muro, con el formulario para publicar noticias y eventos | F7-07 |
 | `/{gym}/admin/team` | Admin (solo rol admin) | Invitar coaches, asignar roles y estado, y asignar o renovar el plan | F1-04, F2-04 |
 | `/{gym}/admin/profile` (y `/health`, `/emergency-contacts`, `/consents`, `/personal-info`) | Coach y admin | Mi perfil: las mismas pantallas del perfil del atleta, sin salir de la administración | F1-05 |
 

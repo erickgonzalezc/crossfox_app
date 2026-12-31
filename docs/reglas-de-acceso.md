@@ -155,15 +155,16 @@ El `(select ...)` alrededor de cada función no es decorativo: hace que Postgres
 | `resultados` | L propio; C, E, B propio por función | L de su gym | L de su gym; B por función |
 | `records_personales` | L propio; C, E, B propio por función | L de su gym | L de su gym |
 | `metas` | L propio; C, E, B propio por función | L de su gym | L de su gym |
-| `publicaciones` | L (no ocultas) | L, C, E propio | L, C, E; ocultar |
-| `reacciones` | L, C, B propio | L, C, B propio | L, C, B |
+| `publicaciones` | L (no ocultas, por `muro()`) | L (también ocultas); C; B propio | L; C; B; ocultar y mostrar |
+| `reacciones` | L (cuentas); C, B la propia | L (cuentas); C, B la propia | L (cuentas); C, B la propia |
 | `notas_coach` | — | L; C; E, B las propias (por función) | L, C, E, B |
 
 - **Resultados (F7-01 a F7-03):** nadie escribe la tabla directo. El atleta guarda o corrige el suyo con `guardar_resultado()` (uno por WOD, solo de WOD de hoy o anteriores) y lo borra con `borrar_resultado()`; el admin también puede borrar uno de su gym, y eso queda en la auditoría. Coach y admin leen los resultados de su gym; un atleta nunca lee los de otro. Entran en "descargar mis datos" y se borran al aprobar la eliminación de la cuenta. F7-05 y F7-12: el staff ve los resultados en Clases → Resultados, por día y por cada WOD, ordenados como en la pizarra (Rx primero). No hizo falta cambiar la base: es la misma lectura.
 - **Récords personales (F7-04):** nadie escribe la tabla directo. El atleta anota, corrige y borra sus marcas con `guardar_marca()` y `borrar_marca()` (la unidad tiene que corresponder al movimiento; la fecha, hasta hoy). Coach y admin las leen. Entran en "descargar mis datos" y se borran al aprobar la eliminación de la cuenta.
 - **Constancia (F7-10):** el atleta fija su meta con `fijar_meta()` y ve su racha y las clases del mes con `mi_constancia()`, solo de sí mismo. La meta entra en "descargar mis datos" y se borra con la cuenta.
 - **Notas del coach (F7-11):** solo coach y admin las leen. Las escriben con `guardar_nota_coach()`; quien la escribió o el admin la corrige o la borra (`borrar_nota_coach()`). El atleta nunca las ve y no van en "descargar mis datos" (pendiente de la revisión legal); se borran al aprobar la eliminación de la cuenta.
-- **Publicar un resultado** exige el consentimiento `publicar_resultados` vigente del atleta. La política de `insert` lo comprueba.
+- **Muro (F7-06 a F7-08):** nadie lee ni escribe `publicaciones` ni `reacciones` directo. Todos los miembros leen con `muro()`, que arma cada publicación con lo justo: autor, texto y, en un resultado destacado, el nombre del atleta, el WOD y su resultado, nunca sus notas. Lo oculto solo lo ve el staff. Coach y admin publican con `publicar_en_muro()`; quien publicó o el admin borra (`borrar_publicacion()`); solo el admin oculta o muestra (`ocultar_publicacion()`, en la auditoría). Cada miembro tiene una reacción por publicación (`reaccionar()`). Sin imágenes por ahora.
+- **Publicar un resultado** exige el consentimiento `publicar_resultados` vigente del atleta: `publicar_en_muro()` lo comprueba y `muro()` no muestra un resultado sin permiso vigente. Retirarlo (`revocar_consentimiento()`) borra del muro sus resultados publicados. Las reacciones van en "descargar mis datos" y se borran con la cuenta.
 
 ### Auditoría
 

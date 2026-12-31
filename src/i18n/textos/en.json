@@ -49,9 +49,6 @@
     "biblioteca": "WOD library",
     "ciclos": "Programming cycles"
   },
-  "pendiente": {
-    "detalle": "Gym: {{gym}} · Screen coming soon ({{ticket}})."
-  },
   "errores": {
     "noEncontradaTitulo": "Page not found",
     "noEncontradaDetalle": "Check the address or ask your gym for the link.",
@@ -199,7 +196,8 @@
     "revocarConfirmar": "Withdrawing the permission deletes your health form, and you cannot fill it in until you give it again. The gym may ask for that information before you train.",
     "revocarSi": "Yes, withdraw and delete my form",
     "error": "Could not complete. Check your connection and try again.",
-    "errorCargar": "We could not load your consents. Reload the page."
+    "errorCargar": "We could not load your consents. Reload the page.",
+    "revocarPublicarConfirmar": "Withdrawing the permission removes your posted results from the feed, and the staff can't highlight new ones until you give it again."
   },
   "contactos": {
     "titulo": "Emergency contacts",
@@ -1324,5 +1322,46 @@
     "guardarCambios": "Save changes",
     "cancelar": "Cancel",
     "error": "Couldn't save the note. Please try again."
+  },
+  "muro": {
+    "tipos": {
+      "noticia": "News",
+      "evento": "Event",
+      "resultado": "Highlighted result"
+    },
+    "staff": "The staff",
+    "oculta": "Hidden",
+    "reacciones": "Reactions",
+    "reaccion": {
+      "fuego_one": "Fire, {{count}} reaction",
+      "fuego_other": "Fire, {{count}} reactions",
+      "fuerza_one": "Strength, {{count}} reaction",
+      "fuerza_other": "Strength, {{count}} reactions",
+      "aplauso_one": "Applause, {{count}} reaction",
+      "aplauso_other": "Applause, {{count}} reactions"
+    },
+    "ocultar": "Hide",
+    "mostrar": "Show",
+    "borrar": "Delete post",
+    "confirmarBorrar": "Delete this post? This can't be undone.",
+    "errorCarga": "Couldn't load the feed.",
+    "vacio": "No posts yet. Here you'll see the gym's news, events and highlighted results.",
+    "vacioStaff": "No posts yet. Post news or an event, or highlight a result from Classes → Results.",
+    "verMas": "See more",
+    "publicar": "Post to the feed",
+    "publicado": "Posted to the feed.",
+    "ayudaResultados": "To highlight an athlete's result, go to Classes → Results. Only possible if the athlete gave permission.",
+    "tipo": "Post type",
+    "texto": "Text",
+    "textoEvento": "What the event is",
+    "fechaEvento": "Event date",
+    "faltaFecha": "The event needs a date.",
+    "errorPublicar": "Couldn't post. Please try again.",
+    "cancelar": "Cancel",
+    "destacar": "Highlight on the feed",
+    "enElMuro": "On the feed",
+    "sinPermiso": "No permission to post",
+    "comentario": "Coach comment (optional)",
+    "errorDestacar": "Couldn't highlight the result."
   }
 }
