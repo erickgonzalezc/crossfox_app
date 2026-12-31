@@ -64,9 +64,10 @@ from (values
    (privado.hoy('00000000-0000-0000-0000-0000000000a0') + 1) + time '06:00', 10, 'programada')
 ) as x(n, tipo, inicio, cupo, estado);
 
-insert into public.reservas (gym_id, sesion_id, miembro_id, membresia_id, fecha_local, estado)
+insert into public.reservas (gym_id, sesion_id, miembro_id, membresia_id, fecha_local, estado, cancelada_en)
 select s.gym_id, s.id, ('00000000-0000-0000-0000-0000000a000' || x.m)::uuid,
-       ('00000000-0000-0000-0000-000000a0e00' || x.m)::uuid, s.fecha_local, x.estado
+       ('00000000-0000-0000-0000-000000a0e00' || x.m)::uuid, s.fecha_local, x.estado,
+       case when x.estado = 'cancelada' then now() end
 from (values
   ('1', '1', 'asistio'), ('1', '2', 'asistio'),
   ('2', '1', 'no_show'),
